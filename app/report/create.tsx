@@ -8,6 +8,8 @@ import {
   TextInput,
   TouchableOpacity,
   View,
+  ActivityIndicator,
+  StyleSheet,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ImageGallery } from "../../components/ImageGallery";
@@ -17,10 +19,15 @@ import {
   REPORT_CATEGORIES,
 } from "../../constants";
 import { useCameraStore } from "../../stores/cameraStore";
+import { useLocationStore } from "../../stores/locationStore";
+import { useAudioStore } from "../../stores/audioStore";
+import { createReport } from "../../lib/apiClient";
+import { syncService } from "../../lib/syncService";
 import { ValidationError } from "../../types";
 import { reportCreationRules } from "../../utils/validation";
 
 interface ReportFormData {
+  id: string; // Added for offline queue management
   title: string;
   description: string;
   category: {
@@ -35,11 +42,12 @@ interface ReportFormData {
     address: string;
     isAnonymized: boolean;
   };
+  audio?: string;
 }
 
 export default function CreateReportScreen() {
   const [currentStep, setCurrentStep] = useState(1);
-  const [formData, setFormData] = useState<ReportFormData>({
+  const [formData, setFormData] = useState<Omit<ReportFormData, 'id'>>({
     title: "",
     description: "",
     category: { main: "", sub: "" },
@@ -48,9 +56,11 @@ export default function CreateReportScreen() {
   });
   const [errors, setErrors] = useState<ValidationError[]>([]);
   const [showEmergencyConfirm, setShowEmergencyConfirm] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const { capturedImage, setCapturedImage } = useCameraStore();
-  const { selectedLocation, clearSelectedLocation } = useLocationStore();
+  const { location, address, anonymized } = useLocationStore();
+  const { recordingUri, reset: resetAudio } = useAudioStore();
 
   // Handle captured image from camera
   useEffect(() => {
@@ -60,26 +70,34 @@ export default function CreateReportScreen() {
         images: [...prev.images, capturedImage],
       }));
       setCapturedImage(null); // Clear the captured image
-      setErrors(errors.filter((error) => error.field !== "images"));
+      setErrors((prev) => prev.filter((error) => error.field !== "images"));
     }
-  }, [capturedImage, setCapturedImage, errors]);
+  }, [capturedImage, setCapturedImage]);
 
-  // Handle selected location from location picker
   useEffect(() => {
-    if (selectedLocation) {
+    if (location) {
       setFormData((prev) => ({
         ...prev,
         location: {
-          latitude: selectedLocation.latitude,
-          longitude: selectedLocation.longitude,
-          address: selectedLocation.address || "",
-          isAnonymized: selectedLocation.isAnonymized || false,
+          latitude: location.coords.latitude,
+          longitude: location.coords.longitude,
+          address: address || "",
+          isAnonymized: anonymized || false,
         },
       }));
-      clearSelectedLocation(); // Clear the selected location
-      setErrors(errors.filter((error) => error.field !== "location"));
+      setErrors((prev) => prev.filter((error) => error.field !== "location"));
     }
-  }, [selectedLocation, clearSelectedLocation, errors]);
+  }, [location, address, anonymized]);
+
+  // Handle recorded audio from audio store
+  useEffect(() => {
+    if (recordingUri) {
+      setFormData((prev) => ({
+        ...prev,
+        audio: recordingUri,
+      }));
+    }
+  }, [recordingUri]);
 
   const totalSteps = 5;
 
@@ -105,7 +123,7 @@ export default function CreateReportScreen() {
           });
         }
         break;
-      case 2: // Description
+      case 2: // Title, Description, Audio
         const titleError = reportCreationRules.title(formData.title);
         if (titleError) {
           stepErrors.push({ field: "title", message: titleError });
@@ -156,14 +174,44 @@ export default function CreateReportScreen() {
     }
   };
 
-  const handleSubmit = () => {
-    // TODO: Implement actual report submission
-    console.log("Submitting report:", formData);
-    Alert.alert(
-      "Report Created",
-      "Your report has been submitted successfully!",
-      [{ text: "OK", onPress: () => router.back() }]
-    );
+  const handleSubmit = async () => {
+    if (isSubmitting) return;
+    setIsSubmitting(true);
+
+    const reportData: ReportFormData = {
+      ...formData,
+      id: `report_${Date.now()}`,
+    };
+
+    if (syncService.isOnlineNow()) {
+      try {
+        const response: any = await createReport(reportData);
+        if (response.success) {
+          Alert.alert(
+            "Report Created",
+            "Your report has been submitted successfully!",
+            [{ text: "OK", onPress: () => router.back() }]
+          );
+          resetAudio();
+        } else {
+          Alert.alert("Submission Failed", "Could not submit the report. Please try again.");
+        }
+      } catch (error) {
+        console.error("Error submitting report:", error);
+        Alert.alert("An Error Occurred", "An unexpected error occurred. Please try again later.");
+      } finally {
+        setIsSubmitting(false);
+      }
+    } else {
+      await syncService.addToQueue(reportData);
+      Alert.alert(
+        "Offline Mode",
+        "You are currently offline. Your report has been saved and will be submitted automatically when you reconnect.",
+        [{ text: "OK", onPress: () => router.back() }]
+      );
+      resetAudio();
+      setIsSubmitting(false);
+    }
   };
 
   const handleTemplateSelect = (templateKey: string) => {
@@ -207,6 +255,10 @@ export default function CreateReportScreen() {
 
   const handleLocationPress = () => {
     router.push("/report/location");
+  };
+
+  const handleAudioPress = () => {
+    router.push("/report/audio");
   };
 
   const renderStepIndicator = () => (
@@ -465,42 +517,29 @@ export default function CreateReportScreen() {
         </View>
       </View>
 
-      {/* Summary */}
-      <View className="bg-gray-50 rounded-lg p-4">
-        <Text className="text-base font-semibold text-gray-900 mb-2">
-          Report Summary
-        </Text>
-        <View className="space-y-2">
-          <View className="flex-row">
-            <Text className="text-gray-600 w-20">Category:</Text>
-            <Text className="text-gray-900 flex-1">
-              {
-                REPORT_CATEGORIES[
-                  formData.category.main as keyof typeof REPORT_CATEGORIES
-                ]?.label
-              }{" "}
-              →{" "}
-              {
-                REPORT_CATEGORIES[
-                  formData.category.main as keyof typeof REPORT_CATEGORIES
-                ]?.subcategories[
-                  formData.category
-                    .sub as keyof (typeof REPORT_CATEGORIES)[keyof typeof REPORT_CATEGORIES]["subcategories"]
-                ]
-              }
+      {/* Audio Button */}
+      <View className="w-full space-y-4 mt-8">
+          <TouchableOpacity
+            onPress={handleAudioPress}
+            className="bg-purple-600 rounded-lg p-4 flex-row items-center justify-center"
+          >
+            <Ionicons name="mic" size={24} color="white" />
+            <Text className="text-white font-semibold ml-2 text-lg">
+              {formData.audio ? "Update Voice Note" : "Add Voice Note"}
             </Text>
-          </View>
-          <View className="flex-row">
-            <Text className="text-gray-600 w-20">Priority:</Text>
-            <Text
-              className="font-medium"
-              style={{ color: PRIORITY_LEVELS[formData.priority].color }}
-            >
-              {PRIORITY_LEVELS[formData.priority].label}
-            </Text>
-          </View>
+          </TouchableOpacity>
         </View>
-      </View>
+
+        {formData.audio && (
+            <View className="bg-green-50 border border-green-200 rounded-lg p-4 mt-4">
+              <View className="flex-row items-center mb-2">
+                <Ionicons name="checkmark-circle" size={20} color="#10b981" />
+                <Text className="ml-2 text-green-800 font-medium">
+                  Voice Note Added
+                </Text>
+              </View>
+            </View>
+          )}
     </ScrollView>
   );
 
@@ -538,12 +577,12 @@ export default function CreateReportScreen() {
           >
             <Ionicons name="map" size={24} color="white" />
             <Text className="text-white font-semibold ml-2 text-lg">
-              Select Location on Map
+              {formData.location ? "Update Location" : "Select Location on Map"}
             </Text>
           </TouchableOpacity>
 
           {formData.location && (
-            <View className="bg-green-50 border border-green-200 rounded-lg p-4">
+            <View className="bg-green-50 border border-green-200 rounded-lg p-4 mt-4">
               <View className="flex-row items-center mb-2">
                 <Ionicons name="checkmark-circle" size={20} color="#10b981" />
                 <Text className="ml-2 text-green-800 font-medium">
@@ -553,36 +592,16 @@ export default function CreateReportScreen() {
               <Text className="text-green-700 text-sm">
                 {formData.location.address}
               </Text>
-              <Text className="text-green-600 text-xs mt-1">
-                {formData.location.latitude.toFixed(6)},{" "}
-                {formData.location.longitude.toFixed(6)}
-                {formData.location.isAnonymized ? " (Anonymized)" : ""}
-              </Text>
             </View>
           )}
 
           {getFieldError("location") && (
-            <View className="bg-red-50 border border-red-200 rounded-lg p-3">
+            <View className="bg-red-50 border border-red-200 rounded-lg p-3 mt-4">
               <Text className="text-red-700 text-sm">
                 {getFieldError("location")}
               </Text>
             </View>
           )}
-        </View>
-
-        <View className="w-full mt-8">
-          <View className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-            <View className="flex-row items-center mb-2">
-              <Ionicons name="information-circle" size={20} color="#3b82f6" />
-              <Text className="ml-2 text-blue-800 font-medium">
-                Privacy Information
-              </Text>
-            </View>
-            <Text className="text-blue-700 text-sm">
-              You can choose to anonymize your location to protect your privacy
-              while still providing useful location data for the report.
-            </Text>
-          </View>
         </View>
       </View>
     </ScrollView>
@@ -690,6 +709,13 @@ export default function CreateReportScreen() {
                 </Text>
               )}
             </View>
+
+             <View>
+              <Text className="text-sm font-medium text-gray-600">Voice Note</Text>
+              <Text className="text-base text-gray-900">
+                {formData.audio ? "Voice note attached" : "No voice note"}
+              </Text>
+            </View>
           </View>
         </View>
 
@@ -702,6 +728,12 @@ export default function CreateReportScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-gray-50">
+      {isSubmitting && (
+        <View style={{...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', alignItems: 'center', zIndex: 10}}>
+          <ActivityIndicator size="large" color="#fff" />
+          <Text style={{color: '#fff', marginTop: 10}}>Submitting Report...</Text>
+        </View>
+      )}
       {/* Header */}
       <View className="bg-white border-b border-gray-200 px-4 py-3">
         <View className="flex-row items-center justify-between">
@@ -741,6 +773,7 @@ export default function CreateReportScreen() {
           <TouchableOpacity
             onPress={handleNext}
             className="flex-1 bg-blue-600 rounded-lg py-3 items-center"
+            disabled={isSubmitting}
           >
             <Text className="text-white font-semibold">
               {currentStep === totalSteps ? "Submit Report" : "Next"}

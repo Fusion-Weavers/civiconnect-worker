@@ -53,7 +53,7 @@
   - Add EXIF data stripping for privacy protection
   - _Requirements: 2.2, 2.6, 11.3_
 
-- [ ] 7. Build report creation wizard - Step 3: Location services
+- [x] 7. Build report creation wizard - Step 3: Location services
 
   - Implement GPS location capture with permission handling
   - Create manual location picker with interactive map
@@ -62,7 +62,7 @@
   - Create location validation and error handling
   - _Requirements: 2.3, 2.4, 11.2_
 
-- [ ] 8. Implement voice recording functionality
+- [x] 8. Implement voice recording functionality
 
   - Add voice note recording with audio compression
   - Create audio playback controls for review
@@ -71,7 +71,7 @@
   - Create audio permission handling and error states
   - _Requirements: 2.7_
 
-- [ ] 9. Build API client and network layer
+- [x] 9. Build API client and network layer
 
   - Create REST API client with authentication headers
   - Implement all report-related API endpoints (CRUD operations)
