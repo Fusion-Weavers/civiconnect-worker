@@ -113,6 +113,10 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
         AsyncStorage.getItem(STORAGE_KEYS.GUEST_MODE),
       ]);
 
+      console.log('storedToken', storedToken);
+      console.log('storedUser', storedUser);
+      console.log('guestMode', guestMode);
+
       if (storedToken && storedUser) {
         const user = JSON.parse(storedUser);
         dispatch({

@@ -1,73 +1,13 @@
-import { useEffect, useState } from "react";
-import {
-  databaseUtils,
-  initDatabase,
-  isDatabaseInitialized,
-} from "../database";
-import { syncService, SyncStatus } from "../syncService";
+import { useEffect, useState } from 'react';
+import { db } from '../firebase';
+import { collection, getDocs } from 'firebase/firestore';
 
 // Hook for database initialization
 export const useDatabase = () => {
-  const [isInitialized, setIsInitialized] = useState(false);
-  const [isInitializing, setIsInitializing] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    const initialize = async () => {
-      if (isDatabaseInitialized()) {
-        setIsInitialized(true);
-        return;
-      }
-
-      setIsInitializing(true);
-      setError(null);
-
-      try {
-        await initDatabase();
-        setIsInitialized(true);
-        console.log("Database initialized successfully");
-      } catch (err) {
-        const errorMessage =
-          err instanceof Error ? err.message : "Database initialization failed";
-        setError(errorMessage);
-        console.error("Database initialization error:", err);
-      } finally {
-        setIsInitializing(false);
-      }
-    };
-
-    initialize();
-  }, []);
-
   return {
-    isInitialized,
-    isInitializing,
-    error,
-  };
-};
-
-// Hook for sync status
-export const useSyncStatus = () => {
-  const [syncStatus, setSyncStatus] = useState<SyncStatus>(
-    syncService.getSyncStatus()
-  );
-
-  useEffect(() => {
-    const handleSyncStatusChange = (status: SyncStatus) => {
-      setSyncStatus(status);
-    };
-
-    syncService.addSyncListener(handleSyncStatusChange);
-
-    return () => {
-      syncService.removeSyncListener(handleSyncStatusChange);
-    };
-  }, []);
-
-  return {
-    ...syncStatus,
-    forceSync: () => syncService.forcSync(),
-    getPendingCount: () => syncService.getPendingSyncCount(),
+    isInitialized: true,
+    isInitializing: false,
+    error: null,
   };
 };
 
@@ -78,18 +18,27 @@ export const useDatabaseStats = () => {
     users: number;
     comments: number;
     notifications: number;
-    syncQueue: number;
-    cachedData: number;
   } | null>(null);
   const [loading, setLoading] = useState(false);
 
   const refreshStats = async () => {
     setLoading(true);
     try {
-      const newStats = await databaseUtils.getStats();
-      setStats(newStats);
+      const users = await getDocs(collection(db, 'users'));
+      const reports = await getDocs(collection(db, 'reports'));
+      // Note: This is not an efficient way to get all comments and notifications.
+      // In a real application, you would likely use a different approach.
+      const comments = await getDocs(collection(db, 'comments'));
+      const notifications = await getDocs(collection(db, 'notifications'));
+
+      setStats({
+        users: users.size,
+        reports: reports.size,
+        comments: comments.size,
+        notifications: notifications.size,
+      });
     } catch (error) {
-      console.error("Error fetching database stats:", error);
+      console.error('Error fetching database stats:', error);
     } finally {
       setLoading(false);
     }
@@ -103,36 +52,5 @@ export const useDatabaseStats = () => {
     stats,
     loading,
     refreshStats,
-  };
-};
-
-// Hook for offline operations
-export const useOfflineOperations = () => {
-  const { isOnline, isSyncing } = useSyncStatus();
-  const [pendingCount, setPendingCount] = useState(0);
-
-  useEffect(() => {
-    const updatePendingCount = async () => {
-      try {
-        const count = await syncService.getPendingSyncCount();
-        setPendingCount(count);
-      } catch (error) {
-        console.error("Error getting pending sync count:", error);
-      }
-    };
-
-    updatePendingCount();
-
-    // Update count when sync status changes
-    if (!isSyncing) {
-      updatePendingCount();
-    }
-  }, [isSyncing]);
-
-  return {
-    isOnline,
-    isSyncing,
-    pendingCount,
-    canPerformOnlineOperations: isOnline && !isSyncing,
   };
 };
