@@ -46,6 +46,7 @@ export interface Report {
   voiceNote?: string;
   assignedDepartment?: string;
   supportCount: number;
+  supportedBy: string[];
   createdAt: Date;
   updatedAt: Date;
   resolvedAt?: Date;

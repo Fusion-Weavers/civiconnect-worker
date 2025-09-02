@@ -1,4 +1,4 @@
-import { db } from './firebase';
+import { db } from '../firebase';
 import {
   collection,
   doc,
@@ -87,6 +87,37 @@ export const reportDB = {
     return reportSnap.data() as Report;
   },
 
+  getAll: async (): Promise<Report[]> => {
+    const q = query(collection(db, 'reports'), orderBy('createdAt', 'desc'));
+    const querySnapshot = await getDocs(q);
+    return querySnapshot.docs.map((doc) => doc.data() as Report);
+  },
+
+  getReportsByLocation: async (latitude: number, longitude: number, radius: number): Promise<Report[]> => {
+    // This is a simplified implementation. For production, use a geo-hashing library.
+    const lat = 0.0144927536231884; // degrees per mile
+    const lon = 0.0181818181818182;
+
+    const lowerLat = latitude - lat * radius;
+    const upperLat = latitude + lat * radius;
+    const lowerLon = longitude - lon * radius;
+    const upperLon = longitude + lon * radius;
+
+    const q = query(
+      collection(db, 'reports'),
+      where('location.latitude', '>', lowerLat),
+      where('location.latitude', '<', upperLat)
+    );
+
+    const querySnapshot = await getDocs(q);
+    const reports = querySnapshot.docs.map((doc) => doc.data() as Report);
+
+    // Filter by longitude client-side
+    return reports.filter(report => {
+      return report.location.longitude > lowerLon && report.location.longitude < upperLon;
+    });
+  },
+
   update: async (reportId: string, updates: Partial<Report>): Promise<void> => {
     const reportRef = doc(db, 'reports', reportId);
     await updateDoc(reportRef, { ...updates, updatedAt: serverTimestamp() });
@@ -141,5 +172,21 @@ export const notificationDB = {
     );
     const querySnapshot = await getDocs(q);
     return querySnapshot.size;
+  },
+
+  sendSupportNotification: async (report: Report, supporterId: string): Promise<void> => {
+    if (!report.userId) return;
+
+    const supporter = await userDB.getById(supporterId);
+    const notification: Omit<Notification, 'id' | 'createdAt'> = {
+        userId: report.userId,
+        type: "status_update",
+        title: "New Support on Your Report",
+        body: `${supporter?.name || 'Someone'} supported your report: "${report.title}"`, 
+        data: { reportId: report.id },
+        read: false,
+    };
+
+    await notificationDB.insert(report.userId, notification as Notification);
   },
 };

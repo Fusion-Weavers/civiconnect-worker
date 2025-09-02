@@ -130,7 +130,7 @@ export default function ProfileScreen() {
 
           <View className="border-t border-gray-200 pt-4">
             <Text className="text-gray-500 text-sm">
-              Member since {user.createdAt.toLocaleDateString()}
+              Member since {user.createdAt ? new Date(user.createdAt).toLocaleDateString() : 'Unknown'}
             </Text>
           </View>
         </View>

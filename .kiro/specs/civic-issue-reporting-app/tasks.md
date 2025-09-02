@@ -89,7 +89,7 @@
   - Create status change notification system
   - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5_
 
-- [ ] 11. Build interactive map with issue visualization
+- [x] 11. Build interactive map with issue visualization
 
   - Implement map component with custom markers for issues
   - Add marker clustering for high-density areas
@@ -98,7 +98,7 @@
   - Implement marker tap handling with issue details popup
   - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5, 5.6_
 
-- [ ] 12. Implement community engagement features
+- [x] 12. Implement community engagement features
 
   - Add upvote/support functionality for existing reports
   - Create comment system for community discussion

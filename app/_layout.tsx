@@ -4,6 +4,7 @@ import { StatusBar } from "expo-status-bar";
 import "../polyfills";
 import { AppProviders } from "../providers/AppProviders";
 import "./globals.css";
+import "../firebase";
 
 export default function RootLayout() {
   return (
