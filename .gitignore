@@ -4,7 +4,48 @@
 node_modules/
 
 # Expo
+node_modules
 .expo/
+.DS_Store
+*.js.map
+*.d.ts
+.env
+
+# metro
+.expo/
+.expo-shared/
+
+# yarn
+yarn-debug.log*
+.yarn/
+
+# npm
+npm-debug.log*
+
+# misc
+.vscode/
+
+# Android
+android/
+
+# iOS
+ios/
+
+# macOS
+.DS_Store
+
+# Windows
+Thumbs.db
+
+# Expo
+.expo/
+
+# TypeScript
+*.tsbuildinfo
+
+# Kiro
+.kiro/
+
 dist/
 web-build/
 expo-env.d.ts

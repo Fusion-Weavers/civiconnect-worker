@@ -4,7 +4,7 @@ import { getAnalytics } from "firebase/analytics";
 import { getFirestore } from "firebase/firestore";
 // Your web app's Firebase configuration
 const firebaseConfig = {
-  apiKey: "AIzaSyBcLdpT0N3w3OBdp11wYZlA0t6MBKdt0Y4",
+  apiKey: process.env.EXPO_PUBLIC_FIREBASE_API_KEY,
   authDomain: "civic-report-e8c9b.firebaseapp.com",
   projectId: "civic-report-e8c9b",
   storageBucket: "civic-report-e8c9b.firebasestorage.app",

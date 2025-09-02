@@ -1,50 +1,60 @@
-# Welcome to your Expo app 👋
+# Civic Report App 📱
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A React Native Expo app for reporting and viewing civic issues in your area. Users can submit reports with location data, and view them on an interactive map powered by Google Maps.
 
-## Get started
+## Features
 
-1. Install dependencies
+- **Report Issues**: Submit civic reports (e.g., potholes, litter) with photos, descriptions, and priority levels.
+- **Interactive Map**: View all reports on a map with color-coded markers based on priority (high/emergency: red, medium: orange, low: green).
+- **Real-Time Data**: Reports are stored and fetched from Firebase Firestore for real-time updates.
+- **Cross-Platform**: Runs on Android, iOS, and web (with limitations for map on web).
+- **Location Services**: Integrates user location for accurate reporting.
 
+## Tech Stack
+
+- **Framework**: Expo (React Native)
+- **Navigation**: Expo Router (file-based routing)
+- **Mapping**: React Native Maps with Google Maps provider
+- **Database**: Firebase Firestore
+- **Styling**: Tailwind CSS (via NativeWind)
+- **Icons**: Ionicons
+
+## Getting Started
+
+### Prerequisites
+
+- Node.js (v18 or later)
+- Expo CLI: `npm install -g @expo/cli`
+- Android Studio (for Android emulator) or Xcode (for iOS simulator)
+- Firebase project with Firestore enabled
+
+### Installation
+
+1. Clone the repository:
+   ```bash
+   git clone <your-repo-url>
+   cd civic-report-app
+   ```
+2. Install dependencies:
    ```bash
    npm install
    ```
+3. Configure Firebase:
 
-2. Start the app
+   - Create a Firebase project in the [Firebase Console](https://console.firebase.google.com/).
+   - Enable Firestore in the Firebase Console.
+   - Obtain your Firebase config object and add it to your app (usually in a `firebaseConfig.js` file).
 
+4. Start the app:
    ```bash
    npx expo start
    ```
+   - Scan the QR code with Expo Go on your device, or run on an emulator/simulator.
 
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
-```
-
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## Contributing
+   ```
+   Fork the repo.
+   Create a feature branch: git checkout -b feature/your-feature.
+   Commit changes: git commit -m 'Add your feature'.
+   Push and create a PR.
+   ```

@@ -1,13 +1,12 @@
-import { useLocalSearchParams, useRouter } from "expo-router";
-import React, { useEffect, useState } from "react";
-import { View, Text, ActivityIndicator, ScrollView, TouchableOpacity } from "react-native";
-import { reportDB, commentDB } from "../../lib/database";
-import { Report } from "../../types";
 import { Ionicons } from "@expo/vector-icons";
-import { useAuth } from "../../contexts/AuthContext";
-import CommentList from "../../components/CommentList";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { useEffect, useState } from "react";
+import { ActivityIndicator, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import CommentForm from "../../components/CommentForm";
-import { Comment } from "../../types";
+import CommentList from "../../components/CommentList";
+import { useAuth } from "../../contexts/AuthContext";
+import { commentDB, reportDB } from "../../lib/database";
+import { Comment, Report } from "../../types";
 
 export default function ReportDetailsScreen() {
   const { id } = useLocalSearchParams();
