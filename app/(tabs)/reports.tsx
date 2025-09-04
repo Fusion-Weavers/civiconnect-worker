@@ -1,119 +1,136 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import React from "react";
-import { ScrollView, Text, TouchableOpacity, View } from "react-native";
+import { ScrollView, Text, TouchableOpacity, View, StatusBar } from "react-native";
 import { useAuth } from "../../contexts/AuthContext";
+
+// --- Type Definition ---
+// Defines the structure for a single report object
+type Report = {
+  id: string;
+  title: string;
+  location: string;
+  status: 'Pending' | 'Resolved' | 'InProgress'; // Use a union type for specific statuses
+  date: string;
+};
+
+// --- Mock Data ---
+// Explicitly type the array as an array of Reports
+const mockReports: Report[] = [];
+
+// --- A reusable component for displaying a single report ---
+// Type the props for the ReportCard component
+const ReportCard = ({ report }: { report: Report }) => {
+  const statusColors: Record<Report['status'], string> = {
+    Pending: "bg-amber-100 text-amber-800",
+    Resolved: "bg-emerald-100 text-emerald-800",
+    InProgress: "bg-sky-100 text-sky-800",
+  };
+  return (
+    <TouchableOpacity className="bg-white/90 p-4 rounded-2xl mb-3 flex-row items-center">
+      <View className="flex-1">
+        <Text className="text-base font-bold text-slate-800">{report.title}</Text>
+        <Text className="text-sm text-slate-500 mt-1">{report.location}</Text>
+        <View className={`rounded-full px-2 py-1 mt-2 self-start ${statusColors[report.status]}`}>
+          <Text className="text-xs font-semibold">{report.status}</Text>
+        </View>
+      </View>
+      <Ionicons name="chevron-forward" size={24} color="#94a3b8" />
+    </TouchableOpacity>
+  );
+};
 
 export default function ReportsScreen() {
   const { isAuthenticated, isGuestMode } = useAuth();
 
-  const handleSignIn = () => {
-    router.push("/(auth)/login");
-  };
+  const handleSignIn = () => router.push("/(auth)/login");
+  const handleCreateReport = () => router.push("/report/create");
 
-  const handleCreateReport = () => {
-    // TODO: Navigate to report creation when implemented
-    console.log("Navigate to report creation");
-  };
-
+  // 1. Logged Out State
   if (!isAuthenticated && !isGuestMode) {
     return (
-      <View className="flex-1 bg-gray-50">
-        {/* Header */}
-        <View className="bg-white border-b border-gray-200 px-6 py-4 pt-12">
-          <Text className="text-xl font-bold text-gray-900">My Reports</Text>
-          <Text className="text-gray-600 text-sm">
-            Track your civic issue reports
+      <View className="flex-1 justify-center items-center bg-[#C0D6FB] p-8">
+        <StatusBar barStyle="dark-content" />
+        <View className="bg-white/80 p-8 rounded-2xl items-center w-full">
+          <Ionicons name="lock-closed-outline" size={54} color="#D2812F" />
+          <Text className="text-xl font-bold text-slate-800 mt-4 mb-2">
+            Sign In Required
           </Text>
-        </View>
-
-        {/* Sign In Prompt */}
-        <View className="flex-1 justify-center items-center p-6">
-          <View className="bg-white p-8 rounded-lg border border-gray-200 items-center">
-            <Ionicons name="lock-closed-outline" size={64} color="#9ca3af" />
-            <Text className="text-xl font-semibold text-gray-900 mt-4 mb-2">
-              Sign In Required
-            </Text>
-            <Text className="text-gray-600 text-center mb-6">
-              Sign in to view and track your reported issues
-            </Text>
-            <TouchableOpacity
-              className="bg-blue-600 px-6 py-3 rounded-lg"
-              onPress={handleSignIn}
-            >
-              <Text className="text-white font-semibold">Sign In</Text>
-            </TouchableOpacity>
-          </View>
+          <Text className="text-slate-600 text-center mb-6">
+            Please sign in to view and manage your reports.
+          </Text>
+          <TouchableOpacity
+            className="bg-[#D2812F] px-8 py-3 rounded-xl flex-row items-center"
+            onPress={handleSignIn}
+          >
+            <Ionicons name="log-in-outline" size={20} color="white" />
+            <Text className="text-white font-semibold ml-2">Sign In</Text>
+          </TouchableOpacity>
         </View>
       </View>
     );
   }
 
+  // 2. Logged In / Guest Mode State
   return (
-    <View className="flex-1 bg-gray-50">
+    <View className="flex-1 bg-[#C0D6FB]">
+      <StatusBar barStyle="light-content" />
+
       {/* Header */}
-      <View className="bg-white border-b border-gray-200 px-6 py-4 pt-12">
-        <View className="flex-row justify-between items-center">
-          <View>
-            <Text className="text-xl font-bold text-gray-900">My Reports</Text>
-            <Text className="text-gray-600 text-sm">
-              {isAuthenticated
-                ? "Track your civic contributions"
-                : "Guest mode - limited tracking"}
-            </Text>
-          </View>
-          <TouchableOpacity
-            className="bg-blue-600 px-4 py-2 rounded-lg"
-            onPress={handleCreateReport}
-          >
-            <Ionicons name="add" size={20} color="white" />
-          </TouchableOpacity>
+      <View className="bg-[#D2812F] px-6 pb-6 pt-16 rounded-b-3xl flex-row justify-between items-center">
+        <View>
+          <Text className="text-2xl font-bold text-white/90">My Reports</Text>
+          <Text className="text-sm text-white/70">
+            {isAuthenticated ? "Track your civic contributions" : "Guest mode"}
+          </Text>
         </View>
+        <TouchableOpacity 
+          className="bg-white/20 p-3 rounded-full"
+          onPress={handleCreateReport}
+        >
+          <Ionicons name="add-outline" size={24} color="white" />
+        </TouchableOpacity>
       </View>
-
-      <ScrollView className="flex-1">
-        {/* Filter/Sort Controls */}
-        <View className="bg-white border-b border-gray-200 px-6 py-3">
-          <View className="flex-row justify-between items-center">
-            <TouchableOpacity className="flex-row items-center">
-              <Ionicons name="filter" size={16} color="#374151" />
-              <Text className="text-gray-700 ml-1 text-sm">All Status</Text>
-              <Ionicons name="chevron-down" size={16} color="#374151" />
+      
+      <ScrollView showsVerticalScrollIndicator={false}>
+        <View className="p-6">
+          
+          {/* Filter/Sort Controls */}
+          <View className="bg-white/80 p-2 rounded-xl flex-row justify-around items-center mb-6">
+            <TouchableOpacity className="flex-row items-center px-4 py-2">
+              <Ionicons name="filter-outline" size={18} color="#475569" />
+              <Text className="text-slate-600 font-medium ml-2">All Statuses</Text>
             </TouchableOpacity>
-
-            <TouchableOpacity className="flex-row items-center">
-              <Ionicons name="swap-vertical" size={16} color="#374151" />
-              <Text className="text-gray-700 ml-1 text-sm">Recent</Text>
+            <TouchableOpacity className="flex-row items-center px-4 py-2">
+              <Ionicons name="swap-vertical-outline" size={18} color="#475569" />
+              <Text className="text-slate-600 font-medium ml-2">Most Recent</Text>
             </TouchableOpacity>
           </View>
-        </View>
 
-        {/* Empty State */}
-        <View className="flex-1 justify-center items-center p-6">
-          <View className="bg-white p-8 rounded-lg border border-gray-200 items-center">
-            <Ionicons name="document-text-outline" size={64} color="#9ca3af" />
-            <Text className="text-xl font-semibold text-gray-900 mt-4 mb-2">
-              No Reports Yet
-            </Text>
-            <Text className="text-gray-600 text-center mb-6">
-              {isAuthenticated
-                ? "Start making a difference by reporting your first civic issue"
-                : "Your reports will appear here once you create them"}
-            </Text>
-
-            <TouchableOpacity
-              className="bg-blue-600 px-6 py-3 rounded-lg flex-row items-center"
-              onPress={handleCreateReport}
-            >
-              <Ionicons name="add-circle" size={20} color="white" />
-              <Text className="text-white font-semibold ml-2">
-                Report First Issue
+          {/* Conditional Content: Empty State or Report List */}
+          {mockReports.length === 0 ? (
+            <View className="bg-white/80 p-8 rounded-2xl items-center mt-4">
+              <Ionicons name="document-text-outline" size={54} color="#D2812F" />
+              <Text className="text-xl font-bold text-slate-800 mt-4 mb-2">
+                No Reports Yet
               </Text>
-            </TouchableOpacity>
-          </View>
+              <Text className="text-slate-600 text-center mb-6">
+                Your submitted reports will appear here.
+              </Text>
+              <TouchableOpacity
+                className="bg-[#D2812F] px-6 py-3 rounded-xl flex-row items-center"
+                onPress={handleCreateReport}
+              >
+                <Ionicons name="add-circle-outline" size={20} color="white" />
+                <Text className="text-white font-semibold ml-2">
+                  Report Your First Issue
+                </Text>
+              </TouchableOpacity>
+            </View>
+          ) : (
+            mockReports.map(report => <ReportCard key={report.id} report={report} />)
+          )}
         </View>
-
-        {/* Future: Report List will be rendered here */}
       </ScrollView>
     </View>
   );
