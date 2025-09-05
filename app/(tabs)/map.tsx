@@ -1,23 +1,20 @@
-import { Ionicons } from "@expo/vector-icons";
-import React, { useEffect, useState } from "react";
-import { Text, View, ActivityIndicator } from "react-native";
-import { useRouter } from "expo-router";
-import MapView, { Callout, Marker, PROVIDER_GOOGLE } from "react-native-maps";
+import { useEffect, useState } from "react";
+import { ActivityIndicator, Text, View } from "react-native";
+import MapView, { Marker, PROVIDER_GOOGLE } from "react-native-maps";
 import { reportDB } from "../../lib/database";
 import { Report } from "../../types";
 
 const getMarkerColor = (priority: Report["priority"]) => {
   switch (priority) {
     case "high":
-      return "red";
     case "emergency":
-      return "red";
+      return "#EF4444"; // danger
     case "medium":
-      return "orange";
+      return "#D97706"; // warning
     case "low":
-      return "green";
+      return "#059669"; // success
     default:
-      return "blue";
+      return "#2F58D2"; // accent
   }
 };
 
@@ -42,18 +39,18 @@ export default function MapScreen() {
 
   if (loading) {
     return (
-      <View className="flex-1 justify-center items-center">
+      <View className="flex-1 justify-center items-center bg-secondary">
         <ActivityIndicator size="large" />
-        <Text>Loading map...</Text>
+        <Text className="text-neutral">Loading map...</Text>
       </View>
     );
   }
 
   return (
-    <View className="flex-1 bg-gray-50">
-      <View className="bg-white border-b border-gray-200 px-6 py-4 pt-12">
-        <Text className="text-xl font-bold text-gray-900">Issue Map</Text>
-        <Text className="text-gray-600 text-sm">
+    <View className="flex-1 bg-secondary">
+      <View className="bg-white border-b border-neutral px-6 py-4 pt-12">
+        <Text className="text-xl font-bold text-neutral">Issue Map</Text>
+        <Text className="text-neutral text-sm">
           View reported issues in your area
         </Text>
       </View>

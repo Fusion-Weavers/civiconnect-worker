@@ -1,10 +1,10 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import React, { useState, useEffect, FC } from "react";
-import { ScrollView, Text, TouchableOpacity, View, StatusBar } from "react-native";
-import { useAuth } from "../../contexts/AuthContext";
+import React, { FC, useEffect, useState } from "react";
+import { ScrollView, StatusBar, Text, TouchableOpacity, View } from "react-native";
+import { ActionRow, SettingRow } from "../../components/InfoRows";
 import { LoadingScreen } from "../../components/LoadingScreen";
-import { SettingRow, ActionRow } from "../../components/InfoRows";
+import { useAuth } from "../../contexts/AuthContext";
 
 // Type Definition and Component for the Impact Stats
 type ImpactStatProps = { value: number; label: string; color: string; };
@@ -59,9 +59,9 @@ export default function ProfileScreen() {
   }
 
   return (
-    <View className="flex-1 bg-[#C0D6FB]">
+    <View className="flex-1 bg-secondary">
       <StatusBar barStyle="light-content" />
-      <View className="bg-[#D2812F] px-6 pb-6 pt-16 rounded-b-3xl">
+      <View className="bg-primary px-6 pb-6 pt-16 rounded-b-3xl">
         <View className="mb-6">
           <Text className="text-2xl font-bold text-white/90">Profile</Text>
           <Text className="text-sm text-white/70">Manage your account and preferences</Text>
@@ -87,9 +87,9 @@ export default function ProfileScreen() {
           <View className="bg-white/80 p-4 rounded-2xl mb-6">
             <Text className="text-lg font-semibold text-slate-800 mb-4">Your Impact</Text>
             <View className="flex-row justify-around">
-              <ImpactStat value={0} label="Reports" color="text-[#D2812F]" />
-              <ImpactStat value={0} label="Resolved" color="text-emerald-600" />
-              <ImpactStat value={0} label="Pending" color="text-amber-600" />
+              <ImpactStat value={0} label="Reports" color="text-primary" />
+              <ImpactStat value={0} label="Resolved" color="text-success" />
+              <ImpactStat value={0} label="Pending" color="text-warning" />
             </View>
           </View>
           
@@ -109,7 +109,7 @@ export default function ProfileScreen() {
             onPress={logout}
           >
             <Ionicons name="log-out-outline" size={20} color="#ef4444" />
-            <Text className="text-red-500 font-semibold ml-2">Sign Out</Text>
+            <Text className="text-danger font-semibold ml-2">Sign Out</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>

@@ -1,7 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import React from "react";
-import { ScrollView, Text, TouchableOpacity, View, StatusBar } from "react-native";
+import { ScrollView, StatusBar, Text, TouchableOpacity, View } from "react-native";
 import { useAuth } from "../../contexts/AuthContext";
 
 export default function HomeScreen() {
@@ -24,11 +23,11 @@ export default function HomeScreen() {
   };
 
   return (
-    <View className="flex-1 bg-[#C0D6FB]">
+    <View className="flex-1 bg-secondary">
       <StatusBar barStyle="light-content" />
 
       {/* Header */}
-      <View className="bg-[#D2812F] px-6 pb-8 pt-16 rounded-b-3xl">
+      <View className="bg-primary px-6 pb-8 pt-16 rounded-b-3xl">
         <Text className="text-3xl font-bold text-white/90 mb-1">
           {isAuthenticated && user
             ? `Welcome, ${user.name}!`
@@ -47,7 +46,7 @@ export default function HomeScreen() {
               Quick Actions
             </Text>
             <TouchableOpacity
-              className="bg-[#D2812F] p-4 rounded-xl flex-row items-center justify-center mb-3"
+              className="bg-primary p-4 rounded-xl flex-row items-center justify-center mb-3"
               onPress={handleReportIssue}
             >
               <Ionicons name="add-circle-outline" size={22} color="white" />
@@ -56,7 +55,7 @@ export default function HomeScreen() {
               </Text>
             </TouchableOpacity>
 
-            <View className="flex-row space-x-3">
+            <View className="flex-row space-x-10 gap-3">
               <TouchableOpacity
                 className="flex-1 bg-white/70 border border-slate-200 p-4 rounded-xl items-center justify-center"
                 onPress={handleViewMap}
@@ -81,15 +80,15 @@ export default function HomeScreen() {
             </Text>
             <View className="flex-row justify-around">
               <View className="items-center">
-                <Text className="text-3xl font-bold text-[#D2812F]">0</Text>
+                <Text className="text-3xl font-bold text-primary">0</Text>
                 <Text className="text-slate-500 text-sm mt-1">Reports</Text>
               </View>
               <View className="items-center">
-                <Text className="text-3xl font-bold text-emerald-600">0</Text>
+                <Text className="text-3xl font-bold text-success">0</Text>
                 <Text className="text-slate-500 text-sm mt-1">Resolved</Text>
               </View>
               <View className="items-center">
-                <Text className="text-3xl font-bold text-amber-600">0</Text>
+                <Text className="text-3xl font-bold text-warning">0</Text>
                 <Text className="text-slate-500 text-sm mt-1">Pending</Text>
               </View>
             </View>
@@ -105,7 +104,7 @@ export default function HomeScreen() {
                 Sign in or create an account to track your contributions and get full access.
               </Text>
               <TouchableOpacity
-                className="bg-[#D2812F] p-3 rounded-xl flex-row items-center justify-center"
+                className="bg-primary p-3 rounded-xl flex-row items-center justify-center"
                 onPress={handleSignIn}
               >
                 <Ionicons name="log-in-outline" size={20} color="white" />

@@ -1,5 +1,5 @@
 import { Link, router } from "expo-router";
-import React, { useState } from "react";
+import { useState } from "react";
 import {
   Alert,
   KeyboardAvoidingView,
@@ -133,15 +133,15 @@ export default function RegisterScreen() {
       <ScrollView
         contentContainerStyle={{ flexGrow: 1 }}
         keyboardShouldPersistTaps="handled"
-        className="flex-1 bg-gray-50"
+        className="flex-1 bg-secondary"
       >
         <View className="flex-1 px-6 py-12">
           {/* Header */}
           <View className="mb-8">
-            <Text className="text-3xl font-bold text-gray-900 text-center mb-2">
+            <Text className="text-3xl font-bold text-neutral text-center mb-2">
               Create Account
             </Text>
-            <Text className="text-gray-600 text-center">
+            <Text className="text-neutral/70 text-center">
               Join the community to report civic issues
             </Text>
           </View>
@@ -150,12 +150,12 @@ export default function RegisterScreen() {
           <View className="space-y-4">
             {/* Name Input */}
             <View>
-              <Text className="text-sm font-medium text-gray-700 mb-2">
+              <Text className="text-sm font-medium text-neutral mb-2">
                 Full Name *
               </Text>
               <TextInput
                 className={`w-full px-4 py-3 border rounded-lg bg-white ${
-                  getFieldError("name") ? "border-red-500" : "border-gray-300"
+                  getFieldError("name") ? "border-danger" : "border-neutral/30"
                 }`}
                 placeholder="Enter your full name"
                 value={form.name}
@@ -165,7 +165,7 @@ export default function RegisterScreen() {
                 editable={!isSubmitting && !isLoading}
               />
               {getFieldError("name") && (
-                <Text className="text-red-500 text-sm mt-1">
+                <Text className="text-danger text-sm mt-1">
                   {getFieldError("name")}
                 </Text>
               )}
@@ -173,12 +173,12 @@ export default function RegisterScreen() {
 
             {/* Email Input */}
             <View>
-              <Text className="text-sm font-medium text-gray-700 mb-2">
+              <Text className="text-sm font-medium text-neutral mb-2">
                 Email Address
               </Text>
               <TextInput
                 className={`w-full px-4 py-3 border rounded-lg bg-white ${
-                  getFieldError("email") ? "border-red-500" : "border-gray-300"
+                  getFieldError("email") ? "border-danger" : "border-neutral/30"
                 }`}
                 placeholder="Enter your email address"
                 value={form.email}
@@ -189,7 +189,7 @@ export default function RegisterScreen() {
                 editable={!isSubmitting && !isLoading}
               />
               {getFieldError("email") && (
-                <Text className="text-red-500 text-sm mt-1">
+                <Text className="text-danger text-sm mt-1">
                   {getFieldError("email")}
                 </Text>
               )}
@@ -197,12 +197,12 @@ export default function RegisterScreen() {
 
             {/* Phone Input */}
             <View>
-              <Text className="text-sm font-medium text-gray-700 mb-2">
+              <Text className="text-sm font-medium text-neutral mb-2">
                 Phone Number
               </Text>
               <TextInput
                 className={`w-full px-4 py-3 border rounded-lg bg-white ${
-                  getFieldError("phone") ? "border-red-500" : "border-gray-300"
+                  getFieldError("phone") ? "border-danger" : "border-neutral/30"
                 }`}
                 placeholder="Enter your phone number"
                 value={form.phone}
@@ -212,7 +212,7 @@ export default function RegisterScreen() {
                 editable={!isSubmitting && !isLoading}
               />
               {getFieldError("phone") && (
-                <Text className="text-red-500 text-sm mt-1">
+                <Text className="text-danger text-sm mt-1">
                   {getFieldError("phone")}
                 </Text>
               )}
@@ -220,21 +220,21 @@ export default function RegisterScreen() {
 
             {/* Contact Method Error */}
             {getFieldError("contact") && (
-              <Text className="text-red-500 text-sm">
+              <Text className="text-danger text-sm">
                 {getFieldError("contact")}
               </Text>
             )}
 
             {/* Password Input */}
             <View>
-              <Text className="text-sm font-medium text-gray-700 mb-2">
+              <Text className="text-sm font-medium text-neutral mb-2">
                 Password *
               </Text>
               <TextInput
                 className={`w-full px-4 py-3 border rounded-lg bg-white ${
                   getFieldError("password")
-                    ? "border-red-500"
-                    : "border-gray-300"
+                    ? "border-danger"
+                    : "border-neutral/30"
                 }`}
                 placeholder="Create a password"
                 value={form.password}
@@ -244,7 +244,7 @@ export default function RegisterScreen() {
                 editable={!isSubmitting && !isLoading}
               />
               {getFieldError("password") && (
-                <Text className="text-red-500 text-sm mt-1">
+                <Text className="text-danger text-sm mt-1">
                   {getFieldError("password")}
                 </Text>
               )}
@@ -252,14 +252,14 @@ export default function RegisterScreen() {
 
             {/* Confirm Password Input */}
             <View>
-              <Text className="text-sm font-medium text-gray-700 mb-2">
+              <Text className="text-sm font-medium text-neutral mb-2">
                 Confirm Password *
               </Text>
               <TextInput
                 className={`w-full px-4 py-3 border rounded-lg bg-white ${
                   getFieldError("confirmPassword")
-                    ? "border-red-500"
-                    : "border-gray-300"
+                    ? "border-danger"
+                    : "border-neutral/30"
                 }`}
                 placeholder="Confirm your password"
                 value={form.confirmPassword}
@@ -271,7 +271,7 @@ export default function RegisterScreen() {
                 editable={!isSubmitting && !isLoading}
               />
               {getFieldError("confirmPassword") && (
-                <Text className="text-red-500 text-sm mt-1">
+                <Text className="text-danger text-sm mt-1">
                   {getFieldError("confirmPassword")}
                 </Text>
               )}
@@ -279,17 +279,17 @@ export default function RegisterScreen() {
 
             {/* Preferences Section */}
             <View className="mt-6">
-              <Text className="text-lg font-semibold text-gray-900 mb-4">
+              <Text className="text-lg font-semibold text-neutral mb-4">
                 Privacy Preferences
               </Text>
 
               {/* Notifications */}
               <View className="flex-row justify-between items-center py-3">
                 <View className="flex-1 mr-4">
-                  <Text className="text-gray-900 font-medium">
+                  <Text className="text-neutral font-medium">
                     Push Notifications
                   </Text>
-                  <Text className="text-gray-600 text-sm">
+                  <Text className="text-neutral/70 text-sm">
                     Receive updates about your reports
                   </Text>
                 </View>
@@ -305,10 +305,10 @@ export default function RegisterScreen() {
               {/* Location Sharing */}
               <View className="flex-row justify-between items-center py-3">
                 <View className="flex-1 mr-4">
-                  <Text className="text-gray-900 font-medium">
+                  <Text className="text-neutral font-medium">
                     Location Sharing
                   </Text>
-                  <Text className="text-gray-600 text-sm">
+                  <Text className="text-neutral/70 text-sm">
                     Share precise location for better issue tracking
                   </Text>
                 </View>
@@ -324,10 +324,10 @@ export default function RegisterScreen() {
               {/* Anonymous Reporting */}
               <View className="flex-row justify-between items-center py-3">
                 <View className="flex-1 mr-4">
-                  <Text className="text-gray-900 font-medium">
+                  <Text className="text-neutral font-medium">
                     Anonymous Reporting
                   </Text>
-                  <Text className="text-gray-600 text-sm">
+                  <Text className="text-neutral/70 text-sm">
                     Hide your identity when reporting issues
                   </Text>
                 </View>
@@ -344,7 +344,7 @@ export default function RegisterScreen() {
             {/* Register Button */}
             <TouchableOpacity
               className={`w-full py-3 rounded-lg mt-6 ${
-                isSubmitting || isLoading ? "bg-blue-300" : "bg-blue-600"
+                isSubmitting || isLoading ? "bg-primary/60" : "bg-primary"
               }`}
               onPress={handleRegister}
               disabled={isSubmitting || isLoading}
@@ -359,10 +359,10 @@ export default function RegisterScreen() {
 
           {/* Login Link */}
           <View className="mt-8">
-            <Text className="text-center text-gray-600">
+            <Text className="text-center text-neutral/70">
               Already have an account?{" "}
               <Link href="/(auth)/login" asChild>
-                <Text className="text-blue-600 font-semibold">Sign In</Text>
+                <Text className="text-primary font-semibold">Sign In</Text>
               </Link>
             </Text>
           </View>

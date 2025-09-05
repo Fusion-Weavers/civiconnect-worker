@@ -1,7 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import React from "react";
-import { ScrollView, Text, TouchableOpacity, View, StatusBar } from "react-native";
+import { ScrollView, StatusBar, Text, TouchableOpacity, View } from "react-native";
 import { useAuth } from "../../contexts/AuthContext";
 
 // --- Type Definition ---
@@ -22,9 +21,9 @@ const mockReports: Report[] = [];
 // Type the props for the ReportCard component
 const ReportCard = ({ report }: { report: Report }) => {
   const statusColors: Record<Report['status'], string> = {
-    Pending: "bg-amber-100 text-amber-800",
-    Resolved: "bg-emerald-100 text-emerald-800",
-    InProgress: "bg-sky-100 text-sky-800",
+    Pending: "bg-warning/20 text-warning",
+    Resolved: "bg-success/20 text-success",
+    InProgress: "bg-accent/20 text-accent",
   };
   return (
     <TouchableOpacity className="bg-white/90 p-4 rounded-2xl mb-3 flex-row items-center">
@@ -49,7 +48,7 @@ export default function ReportsScreen() {
   // 1. Logged Out State
   if (!isAuthenticated && !isGuestMode) {
     return (
-      <View className="flex-1 justify-center items-center bg-[#C0D6FB] p-8">
+      <View className="flex-1 justify-center items-center bg-secondary p-8">
         <StatusBar barStyle="dark-content" />
         <View className="bg-white/80 p-8 rounded-2xl items-center w-full">
           <Ionicons name="lock-closed-outline" size={54} color="#D2812F" />
@@ -60,7 +59,7 @@ export default function ReportsScreen() {
             Please sign in to view and manage your reports.
           </Text>
           <TouchableOpacity
-            className="bg-[#D2812F] px-8 py-3 rounded-xl flex-row items-center"
+            className="bg-primary px-8 py-3 rounded-xl flex-row items-center"
             onPress={handleSignIn}
           >
             <Ionicons name="log-in-outline" size={20} color="white" />
@@ -73,11 +72,11 @@ export default function ReportsScreen() {
 
   // 2. Logged In / Guest Mode State
   return (
-    <View className="flex-1 bg-[#C0D6FB]">
+    <View className="flex-1 bg-secondary">
       <StatusBar barStyle="light-content" />
 
       {/* Header */}
-      <View className="bg-[#D2812F] px-6 pb-6 pt-16 rounded-b-3xl flex-row justify-between items-center">
+      <View className="bg-primary px-6 pb-6 pt-16 rounded-b-3xl flex-row justify-between items-center">
         <View>
           <Text className="text-2xl font-bold text-white/90">My Reports</Text>
           <Text className="text-sm text-white/70">
@@ -118,7 +117,7 @@ export default function ReportsScreen() {
                 Your submitted reports will appear here.
               </Text>
               <TouchableOpacity
-                className="bg-[#D2812F] px-6 py-3 rounded-xl flex-row items-center"
+                className="bg-primary px-6 py-3 rounded-xl flex-row items-center"
                 onPress={handleCreateReport}
               >
                 <Ionicons name="add-circle-outline" size={20} color="white" />
