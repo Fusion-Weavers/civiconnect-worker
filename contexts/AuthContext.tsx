@@ -1,4 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { getAuth } from "firebase/auth";
 import React, {
   createContext,
   ReactNode,
@@ -7,6 +8,9 @@ import React, {
   useReducer,
 } from "react";
 import { AuthService } from "../lib/auth";
+import { auth } from "../lib/firebase";
+import { signInWithEmailAndPassword } from "firebase/auth";
+import { getUserProfile } from "../lib/user"; // <-- implement this to fetch user profile from Firestore/DB
 import { AuthState, User } from "../types";
 
 // Auth actions
@@ -98,83 +102,39 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
   const [state, dispatch] = useReducer(authReducer, initialState);
   const [isGuestMode, setIsGuestMode] = React.useState(false);
 
-  // Load stored auth data on app start
   useEffect(() => {
-    loadStoredAuth();
+    const unsubscribe = AuthService.onAuthStateChanged(async (user) => {
+      if (user) {
+        const token = await getAuth().currentUser?.getIdToken();
+        if (token) {
+          await AsyncStorage.setItem(STORAGE_KEYS.TOKEN, token);
+          await AsyncStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(user));
+          dispatch({ type: "LOGIN_SUCCESS", payload: { user, token } });
+        } else {
+          dispatch({ type: "LOGOUT" });
+        }
+      } else {
+        dispatch({ type: "LOGOUT" });
+      }
+    });
+
+    return () => unsubscribe();
   }, []);
 
-  const loadStoredAuth = async () => {
-    try {
-      dispatch({ type: "SET_LOADING", payload: true });
-
-      const [storedToken, storedUser, guestMode] = await Promise.all([
-        AsyncStorage.getItem(STORAGE_KEYS.TOKEN),
-        AsyncStorage.getItem(STORAGE_KEYS.USER),
-        AsyncStorage.getItem(STORAGE_KEYS.GUEST_MODE),
-      ]);
-
-      console.log('storedToken', storedToken);
-      console.log('storedUser', storedUser);
-      console.log('guestMode', guestMode);
-
-      if (storedToken && storedUser) {
-        const user = JSON.parse(storedUser);
-        dispatch({
-          type: "LOGIN_SUCCESS",
-          payload: { user, token: storedToken },
-        });
-        setIsGuestMode(false);
-      } else if (guestMode === "true") {
-        dispatch({ type: "ENTER_GUEST_MODE" });
-        setIsGuestMode(true);
-      } else {
-        dispatch({ type: "SET_LOADING", payload: false });
-      }
-    } catch (error) {
-      console.error("Error loading stored auth:", error);
-      dispatch({ type: "SET_LOADING", payload: false });
-    }
-  };
-
   const login = async (emailOrPhone: string, password: string) => {
-    try {
-      dispatch({ type: "SET_LOADING", payload: true });
-
-      // Use AuthService for login
-      const response = await AuthService.login({ emailOrPhone, password });
-
-      // Clear guest mode and store auth data
-      await Promise.all([
-        AsyncStorage.setItem(STORAGE_KEYS.TOKEN, response.token),
-        AsyncStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(response.user)),
-        AsyncStorage.removeItem(STORAGE_KEYS.GUEST_MODE),
-      ]);
-
-      dispatch({
-        type: "LOGIN_SUCCESS",
-        payload: { user: response.user, token: response.token },
-      });
-      setIsGuestMode(false);
-    } catch (error) {
-      dispatch({ type: "SET_LOADING", payload: false });
-      throw error;
-    }
+    // Only email login is supported by Firebase Auth by default
+    // If you want phone login, you need to implement phone auth separately
+    await signInWithEmailAndPassword(auth, emailOrPhone, password);
+    // The onAuthStateChanged will handle updating state and storage
   };
 
   const register = async (userData: Partial<User>, password: string) => {
     try {
       dispatch({ type: "SET_LOADING", payload: true });
-
-      // Use AuthService for registration
       const response = await AuthService.register({ userData, password });
-
-      // Clear guest mode and store auth data
-      await Promise.all([
-        AsyncStorage.setItem(STORAGE_KEYS.TOKEN, response.token),
-        AsyncStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(response.user)),
-        AsyncStorage.removeItem(STORAGE_KEYS.GUEST_MODE),
-      ]);
-
+      await AsyncStorage.setItem(STORAGE_KEYS.TOKEN, response.token);
+      await AsyncStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(response.user));
+      await AsyncStorage.removeItem(STORAGE_KEYS.GUEST_MODE);
       dispatch({
         type: "LOGIN_SUCCESS",
         payload: { user: response.user, token: response.token },
@@ -188,18 +148,16 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
 
   const logout = async () => {
     try {
-      // Clear stored data
+      await AuthService.logout();
       await Promise.all([
         AsyncStorage.removeItem(STORAGE_KEYS.TOKEN),
         AsyncStorage.removeItem(STORAGE_KEYS.USER),
         AsyncStorage.removeItem(STORAGE_KEYS.GUEST_MODE),
       ]);
-
       dispatch({ type: "LOGOUT" });
       setIsGuestMode(false);
     } catch (error) {
       console.error("Error during logout:", error);
-      // Still dispatch logout even if storage clear fails
       dispatch({ type: "LOGOUT" });
       setIsGuestMode(false);
     }
@@ -215,7 +173,6 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
         updatedAt: new Date(),
       };
 
-      // Store updated user data
       await AsyncStorage.setItem(
         STORAGE_KEYS.USER,
         JSON.stringify(updatedUser)
@@ -230,37 +187,35 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
 
   const refreshToken = async () => {
     try {
-      if (!state.token) {
-        throw new Error("No token to refresh");
+      const user = getAuth().currentUser;
+      if (user) {
+        const token = await AuthService.refreshToken(user);
+        if (token) {
+          await AsyncStorage.setItem(STORAGE_KEYS.TOKEN, token);
+          dispatch({ type: "SET_TOKEN", payload: token });
+        } else {
+          await logout();
+        }
+      } else {
+        await logout();
       }
-
-      const newToken = await AuthService.refreshToken(state.token);
-
-      // Store new token
-      await AsyncStorage.setItem(STORAGE_KEYS.TOKEN, newToken);
-
-      dispatch({ type: "SET_TOKEN", payload: newToken });
     } catch (error) {
       console.error("Error refreshing token:", error);
-      // If refresh fails, logout user
       await logout();
     }
   };
 
   const enterGuestMode = async () => {
     try {
-      // Clear any existing auth data and set guest mode
       await Promise.all([
         AsyncStorage.removeItem(STORAGE_KEYS.TOKEN),
         AsyncStorage.removeItem(STORAGE_KEYS.USER),
         AsyncStorage.setItem(STORAGE_KEYS.GUEST_MODE, "true"),
       ]);
-
       dispatch({ type: "ENTER_GUEST_MODE" });
       setIsGuestMode(true);
     } catch (error) {
       console.error("Error entering guest mode:", error);
-      // Still enter guest mode even if storage fails
       dispatch({ type: "ENTER_GUEST_MODE" });
       setIsGuestMode(true);
     }

@@ -1,6 +1,9 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import React, { useEffect, useState } from "react";
+import { useAuth } from "../../contexts/AuthContext";
+import { addDoc, collection } from "firebase/firestore";
+import { db } from "../../lib/firebase";
 import {
   Alert,
   ScrollView,
@@ -23,8 +26,6 @@ import {
 import { useCameraStore } from "../../stores/cameraStore";
 import { useLocationStore } from "../../stores/locationStore";
 import { useAudioStore } from "../../stores/audioStore";
-import { createReport } from "../../lib/apiClient";
-import { syncService } from "../../lib/syncService";
 import { ValidationError } from "../../types";
 import { reportCreationRules } from "../../utils/validation";
 
@@ -239,44 +240,32 @@ export default function CreateReportScreen() {
     if (isSubmitting) return;
     setIsSubmitting(true);
 
-    const reportData: ReportFormData = {
+    const { user } = useAuth();
+
+    // Compose the report data
+    const reportData = {
       ...formData,
-      id: `report_${Date.now()}`,
+      userId: user?.id,
+      createdAt: new Date(),
     };
 
-    if (syncService.isOnlineNow()) {
-      try {
-        const response: any = await createReport(reportData);
-        if (response.success) {
-          Alert.alert(
-            "Report Created",
-            "Your report has been submitted successfully!",
-            [{ text: "OK", onPress: () => router.back() }]
-          );
-          resetAudio();
-        } else {
-          Alert.alert(
-            "Submission Failed",
-            "Could not submit the report. Please try again."
-          );
-        }
-      } catch (error) {
-        console.error("Error submitting report:", error);
-        Alert.alert(
-          "An Error Occurred",
-          "An unexpected error occurred. Please try again later."
-        );
-      } finally {
-        setIsSubmitting(false);
-      }
-    } else {
-      await syncService.addToQueue(reportData);
+    try {
+      // Save to Firestore
+      await addDoc(collection(db, "reports"), reportData);
+
       Alert.alert(
-        "Offline Mode",
-        "You are currently offline. Your report has been saved and will be submitted automatically when you reconnect.",
+        "Report Created",
+        "Your report has been submitted successfully!",
         [{ text: "OK", onPress: () => router.back() }]
       );
       resetAudio();
+    } catch (error) {
+      console.error("Error submitting report:", error);
+      Alert.alert(
+        "An Error Occurred",
+        "An unexpected error occurred. Please try again later."
+      );
+    } finally {
       setIsSubmitting(false);
     }
   };

@@ -1,7 +1,16 @@
+import {
+  createUserWithEmailAndPassword,
+  User as FirebaseUser,
+  getAuth,
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  signOut,
+  updateProfile,
+} from "firebase/auth";
+import { doc, getDoc, setDoc } from "firebase/firestore";
 import { User } from "../types";
-import { isValidEmail, isValidPhone } from "../utils/validation";
+import { app, db } from "./firebase"; // Assuming firebase is initialized in this file
 
-// Mock API responses - replace with actual API calls
 export interface LoginRequest {
   emailOrPhone: string;
   password: string;
@@ -17,118 +26,100 @@ export interface AuthResponse {
   token: string;
 }
 
-// Mock authentication service
 export class AuthService {
-  private static readonly MOCK_DELAY = 1000; // Simulate network delay
+  static auth = getAuth(app);
 
   static async login(request: LoginRequest): Promise<AuthResponse> {
-    // Simulate API delay
-    await new Promise((resolve) => setTimeout(resolve, this.MOCK_DELAY));
+    const { emailOrPhone, password } = request;
+    const userCredential = await signInWithEmailAndPassword(
+      this.auth,
+      emailOrPhone,
+      password
+    );
+    const firebaseUser = userCredential.user;
+    const token = await firebaseUser.getIdToken();
+    const user = await this.getUserProfile(firebaseUser.uid);
 
-    // Mock validation
-    if (!request.emailOrPhone || !request.password) {
-      throw new Error("Email/phone and password are required");
+    if (!user) {
+      throw new Error("User profile not found.");
     }
 
-    // Mock authentication logic
-    if (request.password === "wrongpassword") {
-      throw new Error("Invalid credentials");
-    }
-
-    const isEmail = isValidEmail(request.emailOrPhone);
-    const isPhone = isValidPhone(request.emailOrPhone);
-
-    if (!isEmail && !isPhone) {
-      throw new Error("Invalid email or phone number format");
-    }
-
-    // Create mock user
-    const mockUser: User = {
-      id: Date.now().toString(),
-      email: isEmail ? request.emailOrPhone : undefined,
-      phone: isPhone ? request.emailOrPhone : undefined,
-      name: "Test User",
-      preferences: {
-        notifications: true,
-        locationSharing: true,
-        anonymousReporting: false,
-      },
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    };
-
-    return {
-      user: mockUser,
-      token: `mock_jwt_token_${Date.now()}`,
-    };
+    return { user, token };
   }
 
   static async register(request: RegisterRequest): Promise<AuthResponse> {
-    // Simulate API delay
-    await new Promise((resolve) => setTimeout(resolve, this.MOCK_DELAY));
-
-    // Mock validation
-    if (!request.userData.name) {
-      throw new Error("Name is required");
+    const { userData, password } = request;
+    if (!userData.email) {
+      throw new Error("Email is required for registration.");
     }
 
-    if (!request.userData.email && !request.userData.phone) {
-      throw new Error("Either email or phone number is required");
-    }
+    const userCredential = await createUserWithEmailAndPassword(
+      this.auth,
+      userData.email,
+      password
+    );
+    const firebaseUser = userCredential.user;
+    const token = await firebaseUser.getIdToken();
 
-    if (!request.password) {
-      throw new Error("Password is required");
-    }
+    // Update Firebase user profile
+    await updateProfile(firebaseUser, {
+      displayName: userData.name,
+    });
 
-    // Mock duplicate check
-    if (request.userData.email === "test@example.com") {
-      throw new Error("Email already exists");
-    }
-
-    if (request.userData.phone === "+1234567890") {
-      throw new Error("Phone number already exists");
-    }
-
-    // Create mock user
-    const mockUser: User = {
-      id: Date.now().toString(),
-      ...request.userData,
+    // Create user profile in Firestore
+    const userProfile: User = {
+      id: firebaseUser.uid,
+      name: userData.name || "",
+      email: userData.email,
+      phone: userData.phone,
       preferences: {
         notifications: true,
         locationSharing: true,
         anonymousReporting: false,
-        ...request.userData.preferences,
+        ...userData.preferences,
       },
       createdAt: new Date(),
       updatedAt: new Date(),
-    } as User;
-
-    return {
-      user: mockUser,
-      token: `mock_jwt_token_${Date.now()}`,
     };
+
+    await setDoc(doc(db, "users", firebaseUser.uid), userProfile);
+
+    return { user: userProfile, token };
   }
 
-  static async refreshToken(currentToken: string): Promise<string> {
-    // Simulate API delay
-    await new Promise((resolve) => setTimeout(resolve, 500));
+  static async logout(): Promise<void> {
+    await signOut(this.auth);
+  }
 
-    // Mock token refresh
-    if (!currentToken || currentToken === "invalid_token") {
-      throw new Error("Invalid token");
+  static onAuthStateChanged(callback: (user: User | null) => void): () => void {
+    return onAuthStateChanged(this.auth, async (firebaseUser) => {
+      if (firebaseUser) {
+        const user = await this.getUserProfile(firebaseUser.uid);
+        callback(user);
+      } else {
+        callback(null);
+      }
+    });
+  }
+
+  static async getUserProfile(uid: string): Promise<User | null> {
+    const userDoc = await getDoc(doc(db, "users", uid));
+    if (userDoc.exists()) {
+      return userDoc.data() as User;
     }
+    return null;
+  }
 
-    return `refreshed_jwt_token_${Date.now()}`;
+  static async refreshToken(
+    firebaseUser: FirebaseUser | null
+  ): Promise<string | null> {
+    if (!firebaseUser) return null;
+    return await firebaseUser.getIdToken(true);
   }
 
   static async validateToken(token: string): Promise<boolean> {
-    // Simulate API delay
-    await new Promise((resolve) => setTimeout(resolve, 300));
-
-    // Mock token validation
-    return (
-      token.startsWith("mock_jwt_token") ||
-      token.startsWith("refreshed_jwt_token")
-    );
+    // Firebase handles token validation automatically,
+    // but you could add custom validation here if needed.
+    return !!token;
   }
 }

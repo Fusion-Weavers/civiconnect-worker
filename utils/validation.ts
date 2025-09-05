@@ -6,18 +6,15 @@ export const isValidEmail = (email: string): boolean => {
   return emailRegex.test(email);
 };
 
-// Phone validation (supports various formats)
+// Phone validation (added back for registration)
 export const isValidPhone = (phone: string): boolean => {
-  const cleanPhone = phone.replace(/[\s\-\(\)]/g, "");
-  const phoneRegex = /^[\+]?[1-9][\d]{6,15}$/; // At least 7 digits total
-  return phoneRegex.test(cleanPhone) && cleanPhone.length >= 7;
+  const phoneRegex = /^\+?[1-9]\d{1,14}$/; // Basic international phone regex
+  return phoneRegex.test(phone.replace(/\s|-/g, ""));
 };
 
-// Password validation
+// Password validation (updated to match login.tsx: at least 6 characters)
 export const isValidPassword = (password: string): boolean => {
-  // At least 8 characters, one uppercase, one lowercase, one number
-  const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[a-zA-Z\d@$!%*?&]{8,}$/;
-  return passwordRegex.test(password);
+  return password.length >= 6;
 };
 
 // Name validation
@@ -57,7 +54,7 @@ export const validateForm = <T extends Record<string, any>>(
   return errors;
 };
 
-// User registration validation rules
+// User registration validation rules (added phone back for registration)
 export const userRegistrationRules = {
   name: (value: string) => {
     if (!value || !isValidName(value)) {
@@ -66,20 +63,20 @@ export const userRegistrationRules = {
     return null;
   },
   email: (value: string) => {
-    if (value && !isValidEmail(value)) {
+    if (!value || !isValidEmail(value)) {
       return "Please enter a valid email address";
     }
     return null;
   },
   phone: (value: string) => {
-    if (value && !isValidPhone(value)) {
+    if (!value || !isValidPhone(value)) {
       return "Please enter a valid phone number";
     }
     return null;
   },
   password: (value: string) => {
     if (!value || !isValidPassword(value)) {
-      return "Password must be at least 8 characters with uppercase, lowercase, and number";
+      return "Password must be at least 6 characters";
     }
     return null;
   },

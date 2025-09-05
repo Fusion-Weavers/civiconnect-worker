@@ -14,31 +14,30 @@ import { useAuth } from "../../contexts/AuthContext";
 import { ValidationError } from "../../types";
 import {
   isValidEmail,
-  isValidPhone,
   validateForm,
 } from "../../utils/validation";
 
 interface LoginForm {
-  emailOrPhone: string;
+  email: string;
   password: string;
 }
 
 export default function LoginScreen() {
   const { login, enterGuestMode, isLoading } = useAuth();
   const [form, setForm] = useState<LoginForm>({
-    emailOrPhone: "",
+    email: "",
     password: "",
   });
   const [errors, setErrors] = useState<ValidationError[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const loginValidationRules = {
-    emailOrPhone: (value: string) => {
+    email: (value: string) => {
       if (!value) {
-        return "Email or phone number is required";
+        return "Email is required";
       }
-      if (!isValidEmail(value) && !isValidPhone(value)) {
-        return "Please enter a valid email or phone number";
+      if (!isValidEmail(value)) {
+        return "Please enter a valid email";
       }
       return null;
     },
@@ -80,7 +79,7 @@ export default function LoginScreen() {
       setErrors([]);
 
       // Attempt login
-      await login(form.emailOrPhone, form.password);
+      await login(form.email, form.password);
 
       // Navigate to main app on success
       router.replace("/(tabs)");
@@ -88,7 +87,7 @@ export default function LoginScreen() {
       console.error("Login error:", error);
       Alert.alert(
         "Login Failed",
-        "Invalid credentials. Please check your email/phone and password.",
+        "Invalid credentials. Please check your email and password.",
         [{ text: "OK" }]
       );
     } finally {
@@ -130,30 +129,30 @@ export default function LoginScreen() {
 
           {/* Login Form */}
           <View className="space-y-4">
-            {/* Email/Phone Input */}
+            {/* Email Input */}
             <View>
               <Text className="text-sm font-medium text-neutral mb-2">
-                Email or Phone Number
+                Email
               </Text>
               <TextInput
                 className={`w-full px-4 py-3 border rounded-lg bg-white ${
-                  getFieldError("emailOrPhone")
+                  getFieldError("email")
                     ? "border-danger"
                     : "border-neutral/30"
                 }`}
-                placeholder="Enter your email or phone number"
-                value={form.emailOrPhone}
+                placeholder="Enter your email"
+                value={form.email}
                 onChangeText={(value) =>
-                  handleInputChange("emailOrPhone", value)
+                  handleInputChange("email", value)
                 }
                 keyboardType="email-address"
                 autoCapitalize="none"
                 autoComplete="email"
                 editable={!isSubmitting && !isLoading}
               />
-              {getFieldError("emailOrPhone") && (
+              {getFieldError("email") && (
                 <Text className="text-danger text-sm mt-1">
-                  {getFieldError("emailOrPhone")}
+                  {getFieldError("email")}
                 </Text>
               )}
             </View>

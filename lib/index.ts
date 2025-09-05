@@ -2,7 +2,7 @@
 export * from "./database";
 export * from "./hooks/useDatabase";
 export * from "./queryClient";
-export * from "./syncService";
+
 
 // Context providers
 export * from "../contexts/AppContext";

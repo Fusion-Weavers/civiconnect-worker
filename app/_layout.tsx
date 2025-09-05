@@ -1,10 +1,9 @@
-import React from "react";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import "../lib/firebase";
 import "../polyfills";
 import { AppProviders } from "../providers/AppProviders";
 import "./globals.css";
-import "../firebase";
 
 export default function RootLayout() {
   return (

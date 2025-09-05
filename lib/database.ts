@@ -1,18 +1,18 @@
-import { db } from '../firebase';
 import {
   collection,
+  deleteDoc,
   doc,
-  setDoc,
   getDoc,
   getDocs,
-  updateDoc,
-  deleteDoc,
-  query,
-  where,
   orderBy,
+  query,
   serverTimestamp,
+  setDoc,
+  updateDoc,
+  where,
 } from 'firebase/firestore';
 import { Comment, Notification, Report, User } from '../types';
+import { db } from './firebase';
 
 // --- DATABASE OPERATIONS (USERS) ---
 
