@@ -10,9 +10,11 @@ import {
   View,
   ActivityIndicator,
   StyleSheet,
+  Image,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { ImageGallery } from "../../components/ImageGallery";
+import * as ImagePicker from 'expo-image-picker';
+
 import {
   PRIORITY_LEVELS,
   QUICK_TEMPLATES,
@@ -27,7 +29,7 @@ import { ValidationError } from "../../types";
 import { reportCreationRules } from "../../utils/validation";
 
 interface ReportFormData {
-  id: string; // Added for offline queue management
+  id: string; 
   title: string;
   description: string;
   category: {
@@ -45,9 +47,70 @@ interface ReportFormData {
   audio?: string;
 }
 
+// Dynamic Image Gallery component with a masonry layout
+const DynamicImageGallery = ({ images, onImagesChange, onCameraPress, onUploadPress }: {
+  images: string[];
+  onImagesChange: (images: string[]) => void;
+  onCameraPress: () => void;
+  onUploadPress: () => void;
+}) => {
+  const handleDeleteImage = (indexToDelete: number) => {
+    onImagesChange(images.filter((_, index) => index !== indexToDelete));
+  };
+
+  const columns = [[], []] as string[][];
+  images.forEach((image, index) => {
+    columns[index % 2].push(image);
+  });
+
+  return (
+    <View>
+       <View className="flex-row space-x-3 mb-4">
+           <TouchableOpacity
+            onPress={onCameraPress}
+            className="flex-1 bg-blue-600 rounded-xl p-4 flex-row items-center justify-center"
+          >
+            <Ionicons name="camera-outline" size={22} color="white" />
+            <Text className="text-white font-semibold ml-2 text-base">Take Photo</Text>
+          </TouchableOpacity>
+           <TouchableOpacity
+            onPress={onUploadPress}
+            className="flex-1 bg-gray-100 rounded-xl p-4 flex-row items-center justify-center"
+          >
+            <Ionicons name="image-outline" size={22} color="#374151" />
+            <Text className="text-gray-800 font-semibold ml-2 text-base">Upload</Text>
+          </TouchableOpacity>
+        </View>
+
+      <View className="flex-row justify-between">
+        {columns.map((column, colIndex) => (
+          <View key={colIndex} className="w-[48%]">
+            {column.map((uri, index) => (
+              <View key={index} className="mb-3 rounded-lg overflow-hidden">
+                <Image
+                  source={{ uri }}
+                  className="w-full"
+                  style={{ aspectRatio: Math.random() * 0.5 + 0.8 }} // Dynamic height
+                />
+                <TouchableOpacity
+                  onPress={() => handleDeleteImage(images.indexOf(uri))}
+                  className="absolute top-1 right-1 bg-black/50 rounded-full p-1"
+                >
+                  <Ionicons name="close" size={18} color="white" />
+                </TouchableOpacity>
+              </View>
+            ))}
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+};
+
+
 export default function CreateReportScreen() {
   const [currentStep, setCurrentStep] = useState(1);
-  const [formData, setFormData] = useState<Omit<ReportFormData, 'id'>>({
+  const [formData, setFormData] = useState<Omit<ReportFormData, "id">>({
     title: "",
     description: "",
     category: { main: "", sub: "" },
@@ -62,14 +125,13 @@ export default function CreateReportScreen() {
   const { location, address, anonymized } = useLocationStore();
   const { recordingUri, reset: resetAudio } = useAudioStore();
 
-  // Handle captured image from camera
   useEffect(() => {
     if (capturedImage) {
       setFormData((prev) => ({
         ...prev,
         images: [...prev.images, capturedImage],
       }));
-      setCapturedImage(null); // Clear the captured image
+      setCapturedImage(null); 
       setErrors((prev) => prev.filter((error) => error.field !== "images"));
     }
   }, [capturedImage, setCapturedImage]);
@@ -89,7 +151,6 @@ export default function CreateReportScreen() {
     }
   }, [location, address, anonymized]);
 
-  // Handle recorded audio from audio store
   useEffect(() => {
     if (recordingUri) {
       setFormData((prev) => ({
@@ -109,7 +170,7 @@ export default function CreateReportScreen() {
     let stepErrors: ValidationError[] = [];
 
     switch (currentStep) {
-      case 1: // Category and Priority
+      case 1: 
         if (!formData.category.main) {
           stepErrors.push({
             field: "category",
@@ -123,7 +184,7 @@ export default function CreateReportScreen() {
           });
         }
         break;
-      case 2: // Title, Description, Audio
+      case 2: 
         const titleError = reportCreationRules.title(formData.title);
         if (titleError) {
           stepErrors.push({ field: "title", message: titleError });
@@ -133,7 +194,7 @@ export default function CreateReportScreen() {
           stepErrors.push({ field: "description", message: descError });
         }
         break;
-      case 3: // Images
+      case 3: 
         if (formData.images.length === 0) {
           stepErrors.push({
             field: "images",
@@ -141,7 +202,7 @@ export default function CreateReportScreen() {
           });
         }
         break;
-      case 4: // Location
+      case 4:
         if (!formData.location) {
           stepErrors.push({
             field: "location",
@@ -168,7 +229,7 @@ export default function CreateReportScreen() {
   const handleBack = () => {
     if (currentStep > 1) {
       setCurrentStep(currentStep - 1);
-      setErrors([]); // Clear errors when going back
+      setErrors([]); 
     } else {
       router.back();
     }
@@ -194,11 +255,17 @@ export default function CreateReportScreen() {
           );
           resetAudio();
         } else {
-          Alert.alert("Submission Failed", "Could not submit the report. Please try again.");
+          Alert.alert(
+            "Submission Failed",
+            "Could not submit the report. Please try again."
+          );
         }
       } catch (error) {
         console.error("Error submitting report:", error);
-        Alert.alert("An Error Occurred", "An unexpected error occurred. Please try again later.");
+        Alert.alert(
+          "An Error Occurred",
+          "An unexpected error occurred. Please try again later."
+        );
       } finally {
         setIsSubmitting(false);
       }
@@ -253,6 +320,25 @@ export default function CreateReportScreen() {
     router.push("/report/camera");
   };
 
+  const handleImagePicker = async () => {
+    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (status !== 'granted') {
+      Alert.alert('Permission Required', 'Sorry, we need camera roll permissions to make this work!');
+      return;
+    }
+
+    let result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      allowsMultipleSelection: true,
+      quality: 0.8,
+    });
+
+    if (!result.canceled) {
+        const uris = result.assets.map(asset => asset.uri);
+        setFormData(prev => ({ ...prev, images: [...prev.images, ...uris] }));
+    }
+  };
+
   const handleLocationPress = () => {
     router.push("/report/location");
   };
@@ -260,6 +346,11 @@ export default function CreateReportScreen() {
   const handleAudioPress = () => {
     router.push("/report/audio");
   };
+
+  const handleDeleteAudio = () => {
+    setFormData(prev => ({...prev, audio: undefined}));
+    resetAudio();
+  }
 
   const renderStepIndicator = () => (
     <View className="flex-row justify-center items-center mb-6">
@@ -270,13 +361,17 @@ export default function CreateReportScreen() {
               index + 1 <= currentStep ? "bg-blue-600" : "bg-gray-300"
             }`}
           >
-            <Text
-              className={`text-sm font-semibold ${
-                index + 1 <= currentStep ? "text-white" : "text-gray-600"
-              }`}
-            >
-              {index + 1}
-            </Text>
+            {index + 1 < currentStep ? (
+              <Ionicons name="checkmark" size={18} color="white" />
+            ) : (
+              <Text
+                className={`text-sm font-semibold ${
+                  index + 1 <= currentStep ? "text-white" : "text-gray-600"
+                }`}
+              >
+                {index + 1}
+              </Text>
+            )}
           </View>
           {index < totalSteps - 1 && (
             <View
@@ -291,36 +386,35 @@ export default function CreateReportScreen() {
   );
 
   const renderStep1 = () => (
-    <ScrollView className="flex-1">
+    <ScrollView showsVerticalScrollIndicator={false}>
       {/* Quick Templates */}
       <View className="mb-6">
-        <Text className="text-lg font-semibold text-gray-900 mb-3">
+        <Text className="text-lg font-semibold text-gray-800 mb-3 px-1">
           Quick Templates
         </Text>
-        <Text className="text-sm text-gray-600 mb-4">
-          Select a template to quickly fill out common issues
-        </Text>
-        <View className="flex-row flex-wrap gap-2">
-          {Object.entries(QUICK_TEMPLATES).map(([key, template]) => (
-            <TouchableOpacity
-              key={key}
-              onPress={() => handleTemplateSelect(key)}
-              className="bg-blue-50 border border-blue-200 rounded-lg px-3 py-2"
-            >
-              <Text className="text-blue-700 text-sm font-medium">
-                {template.title}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </View>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+          <View className="flex-row gap-2 px-1">
+            {Object.entries(QUICK_TEMPLATES).map(([key, template]) => (
+              <TouchableOpacity
+                key={key}
+                onPress={() => handleTemplateSelect(key)}
+                className="bg-white border border-gray-200 rounded-full px-4 py-2"
+              >
+                <Text className="text-gray-700 text-sm font-medium">
+                  {template.title}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </ScrollView>
       </View>
 
       {/* Category Selection */}
-      <View className="mb-6">
-        <Text className="text-lg font-semibold text-gray-900 mb-3">
-          Issue Category *
+      <View className="bg-white rounded-2xl shadow-sm p-5 mb-6">
+        <Text className="text-lg font-semibold text-gray-900 mb-4">
+          What is the issue about? *
         </Text>
-        <View className="space-y-2">
+        <View className="flex-row flex-wrap justify-between">
           {Object.entries(REPORT_CATEGORIES).map(([key, category]) => (
             <TouchableOpacity
               key={key}
@@ -330,22 +424,24 @@ export default function CreateReportScreen() {
                   category: { main: key, sub: "" },
                 })
               }
-              className={`flex-row items-center p-4 rounded-lg border ${
+              className={`w-[48%] p-4 rounded-xl items-center justify-center mb-3 ${
                 formData.category.main === key
-                  ? "border-blue-500 bg-blue-50"
-                  : "border-gray-200 bg-white"
+                  ? "bg-blue-100 border border-blue-400"
+                  : "bg-gray-50 border border-gray-200"
               }`}
             >
               <Ionicons
                 name={category.icon}
-                size={24}
-                color={formData.category.main === key ? "#3b82f6" : "#6b7280"}
+                size={28}
+                color={
+                  formData.category.main === key ? "#3b82f6" : "#4b5563"
+                }
               />
               <Text
-                className={`ml-3 text-base font-medium ${
+                className={`mt-2 text-center text-sm font-semibold ${
                   formData.category.main === key
-                    ? "text-blue-700"
-                    : "text-gray-900"
+                    ? "text-blue-800"
+                    : "text-gray-800"
                 }`}
               >
                 {category.label}
@@ -353,96 +449,96 @@ export default function CreateReportScreen() {
             </TouchableOpacity>
           ))}
         </View>
-        {getFieldError("category") && (
-          <Text className="text-red-500 text-sm mt-1">
+        {getFieldError("category") && !formData.category.main && (
+          <Text className="text-red-500 text-sm mt-2">
             {getFieldError("category")}
           </Text>
         )}
-      </View>
 
-      {/* Subcategory Selection */}
-      {formData.category.main && (
-        <View className="mb-6">
-          <Text className="text-lg font-semibold text-gray-900 mb-3">
-            Specific Issue *
-          </Text>
-          <View className="space-y-2">
-            {Object.entries(
-              REPORT_CATEGORIES[
-                formData.category.main as keyof typeof REPORT_CATEGORIES
-              ].subcategories
-            ).map(([key, label]) => (
-              <TouchableOpacity
-                key={key}
-                onPress={() =>
-                  setFormData({
-                    ...formData,
-                    category: { ...formData.category, sub: key },
-                  })
-                }
-                className={`p-3 rounded-lg border ${
-                  formData.category.sub === key
-                    ? "border-blue-500 bg-blue-50"
-                    : "border-gray-200 bg-white"
-                }`}
-              >
-                <Text
-                  className={`text-base ${
+        {/* Subcategory Selection */}
+        {formData.category.main && (
+          <View className="mt-5 pt-5 border-t border-gray-200">
+            <Text className="text-md font-semibold text-gray-800 mb-3">
+              Can you be more specific? *
+            </Text>
+            <View className="flex-row flex-wrap gap-2">
+              {Object.entries(
+                REPORT_CATEGORIES[
+                  formData.category.main as keyof typeof REPORT_CATEGORIES
+                ].subcategories
+              ).map(([key, label]) => (
+                <TouchableOpacity
+                  key={key}
+                  onPress={() =>
+                    setFormData({
+                      ...formData,
+                      category: { ...formData.category, sub: key },
+                    })
+                  }
+                  className={`px-4 py-2 rounded-full ${
                     formData.category.sub === key
-                      ? "text-blue-700 font-medium"
-                      : "text-gray-900"
+                      ? "bg-blue-600"
+                      : "bg-gray-100"
                   }`}
                 >
-                  {label}
-                </Text>
-              </TouchableOpacity>
-            ))}
+                  <Text
+                    className={`text-sm font-semibold ${
+                      formData.category.sub === key
+                        ? "text-white"
+                        : "text-gray-700"
+                    }`}
+                  >
+                    {label}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+            {getFieldError("subcategory") && (
+              <Text className="text-red-500 text-sm mt-2">
+                {getFieldError("subcategory")}
+              </Text>
+            )}
           </View>
-          {getFieldError("subcategory") && (
-            <Text className="text-red-500 text-sm mt-1">
-              {getFieldError("subcategory")}
-            </Text>
-          )}
-        </View>
-      )}
+        )}
+      </View>
 
       {/* Priority Selection */}
-      <View className="mb-6">
+      <View className="bg-white rounded-2xl shadow-sm p-5 mb-6">
         <Text className="text-lg font-semibold text-gray-900 mb-3">
-          Priority Level
+          How urgent is this?
         </Text>
         <View className="space-y-3">
           {Object.entries(PRIORITY_LEVELS).map(([key, priority]) => (
             <TouchableOpacity
               key={key}
               onPress={() => handlePrioritySelect(key as any)}
-              className={`p-4 rounded-lg border ${
-                formData.priority === key
-                  ? "border-blue-500 bg-blue-50"
-                  : "border-gray-200 bg-white"
+              className={`p-4 rounded-xl flex-row items-center ${
+                formData.priority === key ? "bg-blue-100" : "bg-gray-50"
               }`}
             >
-              <View className="flex-row items-center">
-                <Ionicons
-                  name={priority.icon}
-                  size={20}
-                  color={priority.color}
-                />
-                <View className="ml-3 flex-1">
-                  <Text
-                    className={`text-base font-medium ${
-                      formData.priority === key
-                        ? "text-blue-700"
-                        : "text-gray-900"
-                    }`}
-                  >
-                    {priority.label}
-                  </Text>
-                  <Text className="text-sm text-gray-600 mt-1">
-                    {priority.description}
-                  </Text>
-                </View>
+              <Ionicons
+                name={priority.icon}
+                size={22}
+                color={priority.color}
+              />
+              <View className="ml-4 flex-1">
+                <Text
+                  className={`text-base font-semibold ${
+                    formData.priority === key
+                      ? "text-blue-800"
+                      : "text-gray-800"
+                  }`}
+                >
+                  {priority.label}
+                </Text>
               </View>
+              {formData.priority === key && (
+                <Ionicons
+                  name="checkmark-circle"
+                  size={22}
+                  color="#3b82f6"
+                />
+              )}
             </TouchableOpacity>
           ))}
         </View>
@@ -451,158 +547,182 @@ export default function CreateReportScreen() {
   );
 
   const renderStep2 = () => (
-    <ScrollView className="flex-1">
-      {/* Title Input */}
-      <View className="mb-6">
-        <Text className="text-lg font-semibold text-gray-900 mb-3">
-          Issue Title *
-        </Text>
-        <TextInput
-          value={formData.title}
-          onChangeText={(text) => setFormData({ ...formData, title: text })}
-          placeholder="Brief title describing the issue"
-          className={`border rounded-lg p-4 text-base ${
-            getFieldError("title") ? "border-red-500" : "border-gray-300"
-          }`}
-          maxLength={100}
-        />
-        <View className="flex-row justify-between items-center mt-1">
-          {getFieldError("title") ? (
-            <Text className="text-red-500 text-sm">
-              {getFieldError("title")}
-            </Text>
-          ) : (
-            <Text className="text-gray-500 text-sm">
-              Minimum 5 characters required
-            </Text>
-          )}
-          <Text className="text-gray-500 text-sm">
-            {formData.title.length}/100
+    <ScrollView showsVerticalScrollIndicator={false}>
+      {/* Details Card */}
+      <View className="bg-white rounded-2xl shadow-sm p-5 mb-6">
+        {/* Title Input */}
+        <View className="mb-6">
+          <Text className="text-lg font-semibold text-gray-900 mb-3">
+            Issue Title *
           </Text>
+          <TextInput
+            value={formData.title}
+            onChangeText={(text) => setFormData({ ...formData, title: text })}
+            placeholder="e.g., Large Pothole on Main Street"
+            className={`bg-gray-50 border border-gray-200 rounded-xl p-4 text-base ${
+              getFieldError("title") ? "border-red-500" : "border-gray-200"
+            }`}
+            maxLength={100}
+          />
+          <View className="flex-row justify-between items-center mt-1 px-1">
+            {getFieldError("title") ? (
+              <Text className="text-red-500 text-sm">
+                {getFieldError("title")}
+              </Text>
+            ) : (
+              <Text className="text-gray-500 text-sm">Min 5 characters</Text>
+            )}
+            <Text className="text-gray-500 text-sm">
+              {formData.title.length}/100
+            </Text>
+          </View>
+        </View>
+
+        {/* Description Input */}
+        <View>
+          <Text className="text-lg font-semibold text-gray-900 mb-3">
+            Detailed Description *
+          </Text>
+          <TextInput
+            value={formData.description}
+            onChangeText={(text) =>
+              setFormData({ ...formData, description: text })
+            }
+            placeholder="Provide all relevant details about the issue..."
+            multiline
+            numberOfLines={6}
+            textAlignVertical="top"
+            className={`bg-gray-50 border border-gray-200 rounded-xl p-4 text-base ${
+              getFieldError("description")
+                ? "border-red-500"
+                : "border-gray-200"
+            }`}
+            maxLength={1000}
+          />
+          <View className="flex-row justify-between items-center mt-1 px-1">
+            {getFieldError("description") ? (
+              <Text className="text-red-500 text-sm">
+                {getFieldError("description")}
+              </Text>
+            ) : (
+              <Text className="text-gray-500 text-sm">Min 10 characters</Text>
+            )}
+            <Text className="text-gray-500 text-sm">
+              {formData.description.length}/1000
+            </Text>
+          </View>
         </View>
       </View>
 
-      {/* Description Input */}
-      <View className="mb-6">
-        <Text className="text-lg font-semibold text-gray-900 mb-3">
-          Detailed Description *
+      {/* Audio Card */}
+      <View className="bg-white rounded-2xl shadow-sm p-5 mb-6">
+        <Text className="text-lg font-semibold text-gray-900 mb-4">
+          Add a Voice Note (Optional)
         </Text>
-        <TextInput
-          value={formData.description}
-          onChangeText={(text) =>
-            setFormData({ ...formData, description: text })
-          }
-          placeholder="Provide detailed information about the issue, including when you noticed it and any relevant details..."
-          multiline
-          numberOfLines={6}
-          textAlignVertical="top"
-          className={`border rounded-lg p-4 text-base ${
-            getFieldError("description") ? "border-red-500" : "border-gray-300"
-          }`}
-          maxLength={1000}
-        />
-        <View className="flex-row justify-between items-center mt-1">
-          {getFieldError("description") ? (
-            <Text className="text-red-500 text-sm">
-              {getFieldError("description")}
-            </Text>
-          ) : (
-            <Text className="text-gray-500 text-sm">
-              Minimum 10 characters required
-            </Text>
-          )}
-          <Text className="text-gray-500 text-sm">
-            {formData.description.length}/1000
-          </Text>
-        </View>
-      </View>
-
-      {/* Audio Button */}
-      <View className="w-full space-y-4 mt-8">
-          <TouchableOpacity
+        {!formData.audio ? (
+           <TouchableOpacity
             onPress={handleAudioPress}
-            className="bg-purple-600 rounded-lg p-4 flex-row items-center justify-center"
+            className="bg-gray-50 border border-dashed border-gray-300 rounded-xl p-6 flex-col items-center justify-center"
           >
-            <Ionicons name="mic" size={24} color="white" />
-            <Text className="text-white font-semibold ml-2 text-lg">
-              {formData.audio ? "Update Voice Note" : "Add Voice Note"}
-            </Text>
+            <Ionicons name="mic-outline" size={32} color="#6b7280" />
+            <Text className="text-gray-600 font-semibold mt-2">Tap to Record</Text>
           </TouchableOpacity>
-        </View>
-
-        {formData.audio && (
-            <View className="bg-green-50 border border-green-200 rounded-lg p-4 mt-4">
-              <View className="flex-row items-center mb-2">
-                <Ionicons name="checkmark-circle" size={20} color="#10b981" />
-                <Text className="ml-2 text-green-800 font-medium">
-                  Voice Note Added
-                </Text>
-              </View>
+        ) : (
+          <View>
+            <View className="bg-blue-50 border border-blue-200 rounded-xl p-4 flex-row items-center">
+                <Ionicons name="mic" size={24} color="#2563eb" />
+                <View className="flex-1 h-1 bg-blue-200 mx-4 rounded-full" />
+                <Text className="text-blue-700 font-semibold">Attached</Text>
             </View>
-          )}
+             <View className="flex-row space-x-3 mt-3">
+                <TouchableOpacity
+                    onPress={handleAudioPress}
+                    className="flex-1 bg-gray-100 rounded-xl py-3 items-center justify-center"
+                >
+                    <Text className="text-gray-800 font-semibold">Record New</Text>
+                </TouchableOpacity>
+                 <TouchableOpacity
+                    onPress={handleDeleteAudio}
+                    className="flex-1 bg-red-50 border border-red-200 rounded-xl py-3 items-center justify-center"
+                >
+                    <Text className="text-red-700 font-semibold">Delete</Text>
+                </TouchableOpacity>
+            </View>
+          </View>
+        )}
+      </View>
     </ScrollView>
   );
 
   const renderStep3 = () => (
-    <ScrollView className="flex-1">
-      <ImageGallery
-        images={formData.images}
-        onImagesChange={handleImagesChange}
-        onCameraPress={handleCameraPress}
-      />
-      {getFieldError("images") && (
-        <Text className="text-red-500 text-sm mt-2">
-          {getFieldError("images")}
+    <ScrollView showsVerticalScrollIndicator={false}>
+      <View className="bg-white rounded-2xl shadow-sm p-5 mb-6">
+        <Text className="text-lg font-semibold text-gray-900 mb-2">
+          Add Photos *
         </Text>
-      )}
+        <Text className="text-gray-600 mb-4">
+          A picture is worth a thousand words. Add photos to help us understand
+          the issue.
+        </Text>
+
+        <DynamicImageGallery
+          images={formData.images}
+          onImagesChange={handleImagesChange}
+          onCameraPress={handleCameraPress}
+          onUploadPress={handleImagePicker}
+        />
+
+        {getFieldError("images") && (
+          <Text className="text-red-500 text-sm mt-2">
+            {getFieldError("images")}
+          </Text>
+        )}
+      </View>
     </ScrollView>
   );
 
   const renderStep4 = () => (
-    <ScrollView className="flex-1">
-      <View className="flex-1 justify-center items-center px-4">
-        <Ionicons name="location" size={80} color="#3b82f6" />
-        <Text className="text-2xl font-bold text-gray-900 mt-4 mb-2 text-center">
-          Add Location
-        </Text>
-        <Text className="text-gray-600 text-center mb-8">
-          Help us locate the issue by adding location information
-        </Text>
-
-        {/* Location Options */}
-        <View className="w-full space-y-4">
-          <TouchableOpacity
-            onPress={handleLocationPress}
-            className="bg-blue-600 rounded-lg p-4 flex-row items-center justify-center"
-          >
-            <Ionicons name="map" size={24} color="white" />
-            <Text className="text-white font-semibold ml-2 text-lg">
-              {formData.location ? "Update Location" : "Select Location on Map"}
-            </Text>
-          </TouchableOpacity>
-
-          {formData.location && (
-            <View className="bg-green-50 border border-green-200 rounded-lg p-4 mt-4">
-              <View className="flex-row items-center mb-2">
-                <Ionicons name="checkmark-circle" size={20} color="#10b981" />
-                <Text className="ml-2 text-green-800 font-medium">
-                  Location Selected
-                </Text>
-              </View>
-              <Text className="text-green-700 text-sm">
-                {formData.location.address}
-              </Text>
-            </View>
-          )}
-
-          {getFieldError("location") && (
-            <View className="bg-red-50 border border-red-200 rounded-lg p-3 mt-4">
-              <Text className="text-red-700 text-sm">
-                {getFieldError("location")}
-              </Text>
-            </View>
-          )}
+    <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center' }}>
+      <View className="bg-white rounded-2xl shadow-sm p-5 mb-6 items-center">
+        <View className="bg-blue-100 p-4 rounded-full mb-4">
+          <Ionicons name="location-outline" size={40} color="#2563eb" />
         </View>
+        <Text className="text-xl font-bold text-gray-900 mb-2 text-center">
+          Confirm Issue Location
+        </Text>
+        <Text className="text-gray-600 text-center mb-6">
+          Pinpoint the location on a map to ensure we can find it.
+        </Text>
+
+        <TouchableOpacity
+          onPress={handleLocationPress}
+          className="bg-blue-600 w-full rounded-xl p-4 flex-row items-center justify-center"
+        >
+          <Ionicons name="map-outline" size={22} color="white" />
+          <Text className="text-white font-semibold ml-2 text-base">
+            {formData.location ? "Update Location" : "Select on Map"}
+          </Text>
+        </TouchableOpacity>
+
+        {formData.location && (
+          <View className="bg-green-100 w-full rounded-xl p-3 mt-4">
+            <View className="flex-row items-center mb-1">
+              <Ionicons name="checkmark-circle" size={20} color="#166534" />
+              <Text className="ml-2 text-green-800 font-bold">
+                Location Added
+              </Text>
+            </View>
+            <Text className="text-green-800 text-sm ml-1">
+              {formData.location.address}
+            </Text>
+          </View>
+        )}
+
+        {getFieldError("location") && (
+          <Text className="text-red-500 text-sm mt-2">
+            {getFieldError("location")}
+          </Text>
+        )}
       </View>
     </ScrollView>
   );
@@ -627,7 +747,9 @@ export default function CreateReportScreen() {
           <View className="space-y-3">
             <View>
               <Text className="text-sm font-medium text-gray-600">Title</Text>
-              <Text className="text-base text-gray-900">{formData.title}</Text>
+              <Text className="text-base text-gray-900">
+                {formData.title}
+              </Text>
             </View>
 
             <View>
@@ -681,7 +803,9 @@ export default function CreateReportScreen() {
             </View>
 
             <View>
-              <Text className="text-sm font-medium text-gray-600">Photos</Text>
+              <Text className="text-sm font-medium text-gray-600">
+                Photos
+              </Text>
               <Text className="text-base text-gray-900">
                 {formData.images.length} photo
                 {formData.images.length !== 1 ? "s" : ""} attached
@@ -710,8 +834,10 @@ export default function CreateReportScreen() {
               )}
             </View>
 
-             <View>
-              <Text className="text-sm font-medium text-gray-600">Voice Note</Text>
+            <View>
+              <Text className="text-sm font-medium text-gray-600">
+                Voice Note
+              </Text>
               <Text className="text-base text-gray-900">
                 {formData.audio ? "Voice note attached" : "No voice note"}
               </Text>
@@ -729,9 +855,19 @@ export default function CreateReportScreen() {
   return (
     <SafeAreaView className="flex-1 bg-gray-50">
       {isSubmitting && (
-        <View style={{...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', alignItems: 'center', zIndex: 10}}>
+        <View
+          style={{
+            ...StyleSheet.absoluteFillObject,
+            backgroundColor: "rgba(0,0,0,0.5)",
+            justifyContent: "center",
+            alignItems: "center",
+            zIndex: 10,
+          }}
+        >
           <ActivityIndicator size="large" color="#fff" />
-          <Text style={{color: '#fff', marginTop: 10}}>Submitting Report...</Text>
+          <Text style={{ color: "#fff", marginTop: 10 }}>
+            Submitting Report...
+          </Text>
         </View>
       )}
       {/* Header */}
@@ -760,22 +896,22 @@ export default function CreateReportScreen() {
       </View>
 
       {/* Navigation Buttons */}
-      <View className="bg-white border-t border-gray-200 px-4 py-4">
-        <View className="flex-row space-x-3">
+      <View className="bg-white border-t border-gray-200 px-6 py-4">
+        <View className="flex-row space-x-4">
           <TouchableOpacity
             onPress={handleBack}
-            className="flex-1 bg-gray-100 rounded-lg py-3 items-center"
+            className="flex-1 bg-gray-100 rounded-xl py-4 items-center"
           >
-            <Text className="text-gray-700 font-semibold">
+            <Text className="text-gray-800 font-semibold text-base">
               {currentStep === 1 ? "Cancel" : "Back"}
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
             onPress={handleNext}
-            className="flex-1 bg-blue-600 rounded-lg py-3 items-center"
+            className="flex-1 bg-blue-600 rounded-xl py-4 items-center"
             disabled={isSubmitting}
           >
-            <Text className="text-white font-semibold">
+            <Text className="text-white font-semibold text-base">
               {currentStep === totalSteps ? "Submit Report" : "Next"}
             </Text>
           </TouchableOpacity>

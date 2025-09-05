@@ -1,269 +1,115 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import React from "react";
-import { ScrollView, Text, TouchableOpacity, View } from "react-native";
-import { LoadingScreen } from "../../components/LoadingScreen";
+import React, { useState, useEffect, FC } from "react";
+import { ScrollView, Text, TouchableOpacity, View, StatusBar } from "react-native";
 import { useAuth } from "../../contexts/AuthContext";
+import { LoadingScreen } from "../../components/LoadingScreen";
+import { SettingRow, ActionRow } from "../../components/InfoRows";
+
+// Type Definition and Component for the Impact Stats
+type ImpactStatProps = { value: number; label: string; color: string; };
+const ImpactStat: FC<ImpactStatProps> = ({ value, label, color }) => (
+  <View className="items-center">
+    <Text className={`text-3xl font-bold ${color}`}>{value}</Text>
+    <Text className="text-slate-500 text-sm mt-1">{label}</Text>
+  </View>
+);
 
 export default function ProfileScreen() {
-  const {
-    user,
-    isAuthenticated,
-    isGuestMode,
-    isLoading,
-    logout,
-    enterGuestMode,
-  } = useAuth();
+  const { user, isAuthenticated, isLoading, logout } = useAuth();
+  const [notifications, setNotifications] = useState(true);
+  const [locationSharing, setLocationSharing] = useState(true);
+  const [anonymousReporting, setAnonymousReporting] = useState(false);
 
-  const handleSignIn = () => {
-    router.push("/(auth)/login");
+  useEffect(() => {
+    if (user?.preferences) {
+      setNotifications(user.preferences.notifications);
+      setLocationSharing(user.preferences.locationSharing);
+      setAnonymousReporting(user.preferences.anonymousReporting);
+    }
+  }, [user]);
+
+  const handlePreferenceChange = (
+    setter: React.Dispatch<React.SetStateAction<boolean>>,
+    value: boolean
+  ) => {
+    setter(value);
   };
 
-  const handleSignUp = () => {
-    router.push("/(auth)/register");
-  };
+  if (isLoading) return <LoadingScreen message="Loading profile..." />;
 
-  const handleEnterGuestMode = () => {
-    enterGuestMode();
-  };
-
-  // Show loading screen while checking auth state
-  if (isLoading) {
-    return <LoadingScreen message="Loading profile..." />;
-  }
-
-  // Guest mode or not authenticated
-  if (!isAuthenticated || !user) {
+  if (!isAuthenticated) {
     return (
-      <View className="flex-1 bg-gray-50">
-        {/* Header */}
-        <View className="bg-white border-b border-gray-200 px-6 py-4 pt-12">
-          <Text className="text-xl font-bold text-gray-900">Profile</Text>
-          <Text className="text-gray-600 text-sm">
-            {isGuestMode ? "Guest mode active" : "Sign in for full access"}
-          </Text>
-        </View>
-
-        <View className="flex-1 justify-center items-center p-6">
-          <View className="bg-white p-8 rounded-lg border border-gray-200 items-center w-full">
-            <Ionicons
-              name={isGuestMode ? "person-outline" : "person-add-outline"}
-              size={64}
-              color="#9ca3af"
-            />
-            <Text className="text-xl font-semibold text-gray-900 mb-2 mt-4">
-              {isGuestMode ? "Guest Mode" : "Welcome!"}
-            </Text>
-            <Text className="text-gray-600 text-center mb-8">
-              {isGuestMode
-                ? "You're using guest mode with limited features. Sign in for full access to track your reports and preferences."
-                : "Sign in or create an account to access full features and track your civic contributions."}
-            </Text>
-
-            <View className="w-full space-y-3">
-              <TouchableOpacity
-                className="bg-blue-600 p-4 rounded-lg flex-row items-center justify-center"
-                onPress={handleSignIn}
-              >
-                <Ionicons name="log-in" size={20} color="white" />
-                <Text className="text-white font-semibold ml-2">Sign In</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                className="bg-white border border-gray-300 p-4 rounded-lg flex-row items-center justify-center"
-                onPress={handleSignUp}
-              >
-                <Ionicons name="person-add" size={20} color="#374151" />
-                <Text className="text-gray-700 font-semibold ml-2">
-                  Create Account
-                </Text>
-              </TouchableOpacity>
-
-              {!isGuestMode && (
-                <TouchableOpacity
-                  className="bg-gray-100 p-4 rounded-lg flex-row items-center justify-center"
-                  onPress={handleEnterGuestMode}
-                >
-                  <Ionicons name="eye-off" size={20} color="#6b7280" />
-                  <Text className="text-gray-600 font-semibold ml-2">
-                    Continue as Guest
-                  </Text>
-                </TouchableOpacity>
-              )}
-            </View>
-          </View>
-        </View>
+      <View className="flex-1 justify-center items-center bg-slate-50 p-8">
+        <Text className="text-2xl font-bold mb-4">Join the Community</Text>
+        <Text className="text-slate-600 text-center mb-8">Sign in to track your impact and manage your profile.</Text>
+        <TouchableOpacity
+          className="bg-[#D2812F] w-full py-4 rounded-xl flex-row items-center justify-center"
+          onPress={() => router.push("/(auth)/login")}
+        >
+          <Ionicons name="log-in-outline" size={20} color="white" />
+          <Text className="text-white font-semibold ml-2">Sign In or Register</Text>
+        </TouchableOpacity>
       </View>
     );
   }
 
-  // Authenticated user profile
+  if (!user) {
+    return <LoadingScreen message="Loading user data..." />;
+  }
+
   return (
-    <View className="flex-1 bg-gray-50">
-      {/* Header */}
-      <View className="bg-white border-b border-gray-200 px-6 py-4 pt-12">
-        <Text className="text-xl font-bold text-gray-900">Profile</Text>
-        <Text className="text-gray-600 text-sm">
-          Manage your account and preferences
-        </Text>
+    <View className="flex-1 bg-[#C0D6FB]">
+      <StatusBar barStyle="light-content" />
+      <View className="bg-[#D2812F] px-6 pb-6 pt-16 rounded-b-3xl">
+        <View className="mb-6">
+          <Text className="text-2xl font-bold text-white/90">Profile</Text>
+          <Text className="text-sm text-white/70">Manage your account and preferences</Text>
+        </View>
+        <View className="flex-row items-center">
+          <View className="border-4 border-white/30 rounded-full">
+            <View className="w-16 h-16 bg-white/30 rounded-full items-center justify-center">
+              <Ionicons name="person-outline" size={32} color="white" />
+            </View>
+          </View>
+          <View className="ml-4 flex-1">
+            <Text className="text-xl font-bold text-white shadow-sm">{user.name}</Text>
+            <Text className="text-sm text-white/80">{user.email}</Text>
+          </View>
+          <TouchableOpacity className="bg-white/20 p-2 rounded-full">
+            <Ionicons name="pencil-outline" size={20} color="white" />
+          </TouchableOpacity>
+        </View>
       </View>
 
-      <ScrollView className="flex-1">
-        {/* User Info Card */}
-        <View className="bg-white mx-6 mt-6 p-6 rounded-lg border border-gray-200">
-          <View className="flex-row items-center mb-4">
-            <View className="bg-blue-100 p-3 rounded-full">
-              <Ionicons name="person" size={24} color="#2563eb" />
-            </View>
-            <View className="ml-4 flex-1">
-              <Text className="text-lg font-semibold text-gray-900">
-                {user.name}
-              </Text>
-              <Text className="text-gray-600 text-sm">
-                {user.email || user.phone}
-              </Text>
-            </View>
-            <TouchableOpacity className="p-2">
-              <Ionicons name="pencil" size={20} color="#6b7280" />
-            </TouchableOpacity>
-          </View>
-
-          <View className="border-t border-gray-200 pt-4">
-            <Text className="text-gray-500 text-sm">
-              Member since {user.createdAt ? new Date(user.createdAt).toLocaleDateString() : 'Unknown'}
-            </Text>
-          </View>
-        </View>
-
-        {/* Stats Card */}
-        <View className="bg-white mx-6 mt-4 p-6 rounded-lg border border-gray-200">
-          <Text className="text-lg font-semibold text-gray-900 mb-4">
-            Your Impact
-          </Text>
-          <View className="flex-row justify-between">
-            <View className="items-center">
-              <Text className="text-2xl font-bold text-blue-600">0</Text>
-              <Text className="text-gray-600 text-sm">Reports</Text>
-            </View>
-            <View className="items-center">
-              <Text className="text-2xl font-bold text-green-600">0</Text>
-              <Text className="text-gray-600 text-sm">Resolved</Text>
-            </View>
-            <View className="items-center">
-              <Text className="text-2xl font-bold text-orange-600">0</Text>
-              <Text className="text-gray-600 text-sm">Pending</Text>
+      <ScrollView showsVerticalScrollIndicator={false}>
+        <View className="p-6 pb-12">
+          <View className="bg-white/80 p-4 rounded-2xl mb-6">
+            <Text className="text-lg font-semibold text-slate-800 mb-4">Your Impact</Text>
+            <View className="flex-row justify-around">
+              <ImpactStat value={0} label="Reports" color="text-[#D2812F]" />
+              <ImpactStat value={0} label="Resolved" color="text-emerald-600" />
+              <ImpactStat value={0} label="Pending" color="text-amber-600" />
             </View>
           </View>
-        </View>
-
-        {/* Preferences Card */}
-        <View className="bg-white mx-6 mt-4 p-6 rounded-lg border border-gray-200">
-          <Text className="text-lg font-semibold text-gray-900 mb-4">
-            Preferences
-          </Text>
-
-          <View className="space-y-4">
-            <View className="flex-row items-center justify-between">
-              <View className="flex-row items-center">
-                <Ionicons name="notifications" size={20} color="#6b7280" />
-                <Text className="text-gray-700 ml-3">Notifications</Text>
-              </View>
-              <View className="flex-row items-center">
-                <Text className="text-gray-600 text-sm mr-2">
-                  {user.preferences.notifications ? "On" : "Off"}
-                </Text>
-                <Ionicons
-                  name={
-                    user.preferences.notifications ? "toggle" : "toggle-outline"
-                  }
-                  size={24}
-                  color={user.preferences.notifications ? "#10b981" : "#6b7280"}
-                />
-              </View>
-            </View>
-
-            <View className="flex-row items-center justify-between">
-              <View className="flex-row items-center">
-                <Ionicons name="location" size={20} color="#6b7280" />
-                <Text className="text-gray-700 ml-3">Location Sharing</Text>
-              </View>
-              <View className="flex-row items-center">
-                <Text className="text-gray-600 text-sm mr-2">
-                  {user.preferences.locationSharing ? "On" : "Off"}
-                </Text>
-                <Ionicons
-                  name={
-                    user.preferences.locationSharing
-                      ? "toggle"
-                      : "toggle-outline"
-                  }
-                  size={24}
-                  color={
-                    user.preferences.locationSharing ? "#10b981" : "#6b7280"
-                  }
-                />
-              </View>
-            </View>
-
-            <View className="flex-row items-center justify-between">
-              <View className="flex-row items-center">
-                <Ionicons name="eye-off" size={20} color="#6b7280" />
-                <Text className="text-gray-700 ml-3">Anonymous Reporting</Text>
-              </View>
-              <View className="flex-row items-center">
-                <Text className="text-gray-600 text-sm mr-2">
-                  {user.preferences.anonymousReporting ? "On" : "Off"}
-                </Text>
-                <Ionicons
-                  name={
-                    user.preferences.anonymousReporting
-                      ? "toggle"
-                      : "toggle-outline"
-                  }
-                  size={24}
-                  color={
-                    user.preferences.anonymousReporting ? "#10b981" : "#6b7280"
-                  }
-                />
-              </View>
-            </View>
+          
+          <View className="bg-white/80 rounded-2xl mb-6">
+            <SettingRow icon="notifications-outline" label="Notifications" value={notifications} onValueChange={(val) => handlePreferenceChange(setNotifications, val)} />
+            <SettingRow icon="location-outline" label="Location Sharing" value={locationSharing} onValueChange={(val) => handlePreferenceChange(setLocationSharing, val)} />
+            <SettingRow icon="eye-off-outline" label="Anonymous Reporting" value={anonymousReporting} onValueChange={(val) => handlePreferenceChange(setAnonymousReporting, val)} />
           </View>
-        </View>
-
-        {/* Actions */}
-        <View className="mx-6 mt-6 mb-8 space-y-3">
-          <TouchableOpacity className="bg-white border border-gray-300 p-4 rounded-lg flex-row items-center">
-            <Ionicons name="help-circle" size={20} color="#6b7280" />
-            <Text className="text-gray-700 font-medium ml-3">
-              Help & Support
-            </Text>
-            <Ionicons
-              name="chevron-forward"
-              size={20}
-              color="#6b7280"
-              className="ml-auto"
-            />
-          </TouchableOpacity>
-
-          <TouchableOpacity className="bg-white border border-gray-300 p-4 rounded-lg flex-row items-center">
-            <Ionicons name="shield-checkmark" size={20} color="#6b7280" />
-            <Text className="text-gray-700 font-medium ml-3">
-              Privacy Policy
-            </Text>
-            <Ionicons
-              name="chevron-forward"
-              size={20}
-              color="#6b7280"
-              className="ml-auto"
-            />
-          </TouchableOpacity>
-
+          
+          <View className="bg-white/80 rounded-2xl mb-6">
+            <ActionRow icon="help-circle-outline" label="Help & Support" onPress={() => {}} />
+            <ActionRow icon="shield-checkmark-outline" label="Privacy Policy" onPress={() => {}} />
+          </View>
+          
           <TouchableOpacity
-            className="bg-red-600 p-4 rounded-lg flex-row items-center justify-center"
+            className="bg-white/80 py-4 rounded-xl flex-row items-center justify-center"
             onPress={logout}
           >
-            <Ionicons name="log-out" size={20} color="white" />
-            <Text className="text-white font-semibold ml-2">Sign Out</Text>
+            <Ionicons name="log-out-outline" size={20} color="#ef4444" />
+            <Text className="text-red-500 font-semibold ml-2">Sign Out</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>

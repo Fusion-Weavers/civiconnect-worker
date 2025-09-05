@@ -4,13 +4,13 @@ import { getAnalytics } from "firebase/analytics";
 import { getFirestore } from "firebase/firestore";
 // Your web app's Firebase configuration
 const firebaseConfig = {
-  apiKey: process.env.EXPO_PUBLIC_FIREBASE_API_KEY,
-  authDomain: "civic-report-e8c9b.firebaseapp.com",
-  projectId: "civic-report-e8c9b",
-  storageBucket: "civic-report-e8c9b.firebasestorage.app",
-  messagingSenderId: "1075720720311",
-  appId: "1:1075720720311:web:c6c233ab76a5b38457e232",
-  measurementId: "G-DZJQWRWZ3E"
+  apiKey: "AIzaSyD96hotpJWFh3jkIqpXVbehgKeWec8a0Uk",
+  authDomain: "civic-report-app-25f5c.firebaseapp.com",
+  projectId: "civic-report-app-25f5c",
+  storageBucket: "civic-report-app-25f5c.firebasestorage.app",
+  messagingSenderId: "509469658963",
+  appId: "1:509469658963:web:00aa93fcb38ca4e86e1ba6",
+  measurementId: "G-NHE8FPNMLC"
 };
 
 // Initialize Firebase
