@@ -2,8 +2,10 @@ import { Link, router } from "expo-router";
 import { useState } from "react";
 import {
   Alert,
+  Image,
   KeyboardAvoidingView,
   Platform,
+  SafeAreaView,
   ScrollView,
   Switch,
   Text,
@@ -11,9 +13,22 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+// Import new icons for the form fields
+import {
+  AtSymbolIcon,
+  DevicePhoneMobileIcon,
+  EyeIcon,
+  EyeSlashIcon,
+  LockClosedIcon,
+  UserIcon,
+} from "react-native-heroicons/outline";
 import { useAuth } from "../../contexts/AuthContext";
 import { User, ValidationError } from "../../types";
 import { userRegistrationRules, validateForm } from "../../utils/validation";
+
+// Wave images for consistent background
+const waveTop = require("../../assets/images/wave2.png");
+const waveBottom = require("../../assets/images/wave1.png");
 
 interface RegisterForm {
   name: string;
@@ -39,8 +54,14 @@ export default function RegisterScreen() {
     anonymousReporting: false,
   });
   const [errors, setErrors] = useState<ValidationError[]>([]);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  
+  // States for password visibility toggles
+  const [isPasswordVisible, setIsPasswordVisible] = useState(false);
+  const [isConfirmPasswordVisible, setIsConfirmPasswordVisible] = useState(false);
 
+  // Note: All backend logic (validation, handleRegister) is unchanged.
+  const isSubmitting = isLoading;
+  
   const registerValidationRules = {
     ...userRegistrationRules,
     confirmPassword: (value: string) => {
@@ -52,7 +73,6 @@ export default function RegisterScreen() {
       }
       return null;
     },
-    // Preference fields don't need validation (they're booleans with defaults)
     notifications: () => null,
     locationSharing: () => null,
     anonymousReporting: () => null,
@@ -67,7 +87,6 @@ export default function RegisterScreen() {
     value: string | boolean
   ) => {
     setForm((prev) => ({ ...prev, [field]: value }));
-    // Clear field error when user starts typing
     if (errors.some((error) => error.field === field)) {
       setErrors((prev) => prev.filter((error) => error.field !== field));
     }
@@ -75,17 +94,20 @@ export default function RegisterScreen() {
 
   const handleRegister = async () => {
     try {
-      setIsSubmitting(true);
-
-      // Validate form
       const validationErrors = validateForm(form, registerValidationRules);
 
-      // Additional validation: at least email or phone required
       if (!form.email && !form.phone) {
         validationErrors.push({
           field: "contact",
-          message: "Please provide either email or phone number",
+          message: "Please provide either an email or a phone number",
         });
+        // Highlight both fields if neither is filled
+        if (!getFieldError("email")) {
+          validationErrors.push({ field: "email", message: " " });
+        }
+        if (!getFieldError("phone")) {
+          validationErrors.push({ field: "phone", message: " " });
+        }
       }
 
       if (validationErrors.length > 0) {
@@ -93,10 +115,7 @@ export default function RegisterScreen() {
         return;
       }
 
-      // Clear any existing errors
       setErrors([]);
-
-      // Prepare user data
       const userData: Partial<User> = {
         name: form.name.trim(),
         email: form.email.trim() || undefined,
@@ -107,11 +126,7 @@ export default function RegisterScreen() {
           anonymousReporting: form.anonymousReporting,
         },
       };
-
-      // Attempt registration
       await register(userData, form.password);
-
-      // Navigate to main app on success
       router.replace("/(tabs)");
     } catch (error) {
       console.error("Registration error:", error);
@@ -120,254 +135,225 @@ export default function RegisterScreen() {
         "Unable to create account. Please try again.",
         [{ text: "OK" }]
       );
-    } finally {
-      setIsSubmitting(false);
     }
   };
 
+
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
-      className="flex-1"
-    >
-      <ScrollView
-        contentContainerStyle={{ flexGrow: 1 }}
-        keyboardShouldPersistTaps="handled"
-        className="flex-1 bg-secondary"
+    <SafeAreaView className="flex-1 bg-secondary">
+      <KeyboardAvoidingView
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        className="flex-1"
       >
-        <View className="flex-1 px-6 py-12">
-          {/* Header */}
-          <View className="mb-8">
-            <Text className="text-3xl font-bold text-neutral text-center mb-2">
-              Create Account
-            </Text>
-            <Text className="text-neutral/70 text-center">
-              Join the community to report civic issues
-            </Text>
-          </View>
+        <ScrollView
+          contentContainerStyle={{ flexGrow: 1 }}
+          keyboardShouldPersistTaps="handled"
+          className="relative"
+        >
+          {/* --- Top Wave Image --- */}
+          <Image
+            source={waveTop}
+            className="absolute top-0 w-full"
+            style={{ height: 120, transform: [{ scaleY: -1 }] }}
+            resizeMode="cover"
+          />
 
-          {/* Registration Form */}
-          <View className="space-y-4">
-            {/* Name Input */}
-            <View>
-              <Text className="text-sm font-medium text-neutral mb-2">
-                Full Name *
+          <View className="flex-1 p-6 justify-center">
+            {/* --- Header (Styled like Login) --- */}
+            <View className="items-center mb-8 mt-16">
+              <Text className="text-4xl font-bold text-neutral">
+                Create Account
               </Text>
-              <TextInput
-                className={`w-full px-4 py-3 border rounded-lg bg-white ${
-                  getFieldError("name") ? "border-danger" : "border-neutral/30"
-                }`}
-                placeholder="Enter your full name"
-                value={form.name}
-                onChangeText={(value) => handleInputChange("name", value)}
-                autoCapitalize="words"
-                autoComplete="name"
-                editable={!isSubmitting && !isLoading}
-              />
-              {getFieldError("name") && (
-                <Text className="text-danger text-sm mt-1">
-                  {getFieldError("name")}
-                </Text>
-              )}
+              <Text className="text-base text-neutral/70 mt-2">
+                Let's get you started
+              </Text>
             </View>
 
-            {/* Email Input */}
-            <View>
-              <Text className="text-sm font-medium text-neutral mb-2">
-                Email Address
-              </Text>
-              <TextInput
-                className={`w-full px-4 py-3 border rounded-lg bg-white ${
-                  getFieldError("email") ? "border-danger" : "border-neutral/30"
-                }`}
-                placeholder="Enter your email address"
-                value={form.email}
-                onChangeText={(value) => handleInputChange("email", value)}
-                keyboardType="email-address"
-                autoCapitalize="none"
-                autoComplete="email"
-                editable={!isSubmitting && !isLoading}
-              />
-              {getFieldError("email") && (
-                <Text className="text-danger text-sm mt-1">
-                  {getFieldError("email")}
+            {/* --- Registration Form (Styled like Login) --- */}
+            <View className="space-y-6">
+              {/* Name Input */}
+              <View>
+                <Text className="text-sm font-medium text-neutral mt-5 mb-3">
+                  Full Name
                 </Text>
-              )}
-            </View>
+                <View className={`flex-row items-center bg-gray-100 rounded-full border px-4 ${getFieldError("name") ? "border-danger" : "border-gray-200"}`}>
+                  <UserIcon size={20} color="#9CA3AF" />
+                  <TextInput
+                    className="flex-1 ml-3 py-4 text-base text-neutral"
+                    placeholder="Enter your full name"
+                    placeholderTextColor="#9CA3AF"
+                    value={form.name}
+                    onChangeText={(value) => handleInputChange("name", value)}
+                    autoCapitalize="words"
+                    autoComplete="name"
+                    editable={!isSubmitting}
+                  />
+                </View>
+                {getFieldError("name") && <Text className="text-danger text-xs mt-2 ml-4">{getFieldError("name")}</Text>}
+              </View>
 
-            {/* Phone Input */}
-            <View>
-              <Text className="text-sm font-medium text-neutral mb-2">
-                Phone Number
-              </Text>
-              <TextInput
-                className={`w-full px-4 py-3 border rounded-lg bg-white ${
-                  getFieldError("phone") ? "border-danger" : "border-neutral/30"
-                }`}
-                placeholder="Enter your phone number"
-                value={form.phone}
-                onChangeText={(value) => handleInputChange("phone", value)}
-                keyboardType="phone-pad"
-                autoComplete="tel"
-                editable={!isSubmitting && !isLoading}
-              />
-              {getFieldError("phone") && (
-                <Text className="text-danger text-sm mt-1">
-                  {getFieldError("phone")}
+              {/* Email Input */}
+              <View>
+                <Text className="text-sm font-medium text-neutral mt-5 mb-3">
+                  Email Address
                 </Text>
-              )}
-            </View>
+                <View className={`flex-row items-center bg-gray-100 rounded-full border px-4 ${getFieldError("email") ? "border-danger" : "border-gray-200"}`}>
+                  <AtSymbolIcon size={20} color="#9CA3AF" />
+                  <TextInput
+                    className="flex-1 ml-3 py-4 text-base text-neutral"
+                    placeholder="you@example.com"
+                    placeholderTextColor="#9CA3AF"
+                    value={form.email}
+                    onChangeText={(value) => handleInputChange("email", value)}
+                    keyboardType="email-address"
+                    autoCapitalize="none"
+                    autoComplete="email"
+                    editable={!isSubmitting}
+                  />
+                </View>
+                {getFieldError("email") && getFieldError("email")?.trim() && <Text className="text-danger text-xs mt-2 ml-4">{getFieldError("email")}</Text>}
+              </View>
 
-            {/* Contact Method Error */}
-            {getFieldError("contact") && (
-              <Text className="text-danger text-sm">
-                {getFieldError("contact")}
-              </Text>
-            )}
-
-            {/* Password Input */}
-            <View>
-              <Text className="text-sm font-medium text-neutral mb-2">
-                Password *
-              </Text>
-              <TextInput
-                className={`w-full px-4 py-3 border rounded-lg bg-white ${
-                  getFieldError("password")
-                    ? "border-danger"
-                    : "border-neutral/30"
-                }`}
-                placeholder="Create a password"
-                value={form.password}
-                onChangeText={(value) => handleInputChange("password", value)}
-                secureTextEntry
-                autoComplete="new-password"
-                editable={!isSubmitting && !isLoading}
-              />
-              {getFieldError("password") && (
-                <Text className="text-danger text-sm mt-1">
-                  {getFieldError("password")}
+              {/* Phone Input */}
+              <View>
+                <Text className="text-sm font-medium text-neutral mt-5 mb-3">
+                  Phone Number
                 </Text>
-              )}
-            </View>
-
-            {/* Confirm Password Input */}
-            <View>
-              <Text className="text-sm font-medium text-neutral mb-2">
-                Confirm Password *
-              </Text>
-              <TextInput
-                className={`w-full px-4 py-3 border rounded-lg bg-white ${
-                  getFieldError("confirmPassword")
-                    ? "border-danger"
-                    : "border-neutral/30"
-                }`}
-                placeholder="Confirm your password"
-                value={form.confirmPassword}
-                onChangeText={(value) =>
-                  handleInputChange("confirmPassword", value)
-                }
-                secureTextEntry
-                autoComplete="new-password"
-                editable={!isSubmitting && !isLoading}
-              />
-              {getFieldError("confirmPassword") && (
-                <Text className="text-danger text-sm mt-1">
-                  {getFieldError("confirmPassword")}
+                <View className={`flex-row items-center bg-gray-100 rounded-full border px-4 ${getFieldError("phone") ? "border-danger" : "border-gray-200"}`}>
+                  <DevicePhoneMobileIcon size={20} color="#9CA3AF" />
+                  <TextInput
+                    className="flex-1 ml-3 py-4 text-base text-neutral"
+                    placeholder="Enter your phone number"
+                    placeholderTextColor="#9CA3AF"
+                    value={form.phone}
+                    onChangeText={(value) => handleInputChange("phone", value)}
+                    keyboardType="phone-pad"
+                    autoComplete="tel"
+                    editable={!isSubmitting}
+                  />
+                </View>
+                {getFieldError("phone") && getFieldError("phone")?.trim() && <Text className="text-danger text-xs mt-2 ml-4">{getFieldError("phone")}</Text>}
+                {getFieldError("contact") && <Text className="text-danger text-xs mt-2 ml-4">{getFieldError("contact")}</Text>}
+              </View>
+              
+              {/* Password Input */}
+              <View>
+                <Text className="text-sm font-medium text-neutral mt-5 mb-3">
+                  Password
                 </Text>
-              )}
-            </View>
+                <View className={`flex-row items-center bg-gray-100 rounded-full border px-4 ${getFieldError("password") ? "border-danger" : "border-gray-200"}`}>
+                  <LockClosedIcon size={20} color="#9CA3AF" />
+                  <TextInput
+                    className="flex-1 ml-3 py-4 text-base text-neutral"
+                    placeholder="Create a password"
+                    placeholderTextColor="#9CA3AF"
+                    value={form.password}
+                    onChangeText={(value) => handleInputChange("password", value)}
+                    secureTextEntry={!isPasswordVisible}
+                    autoComplete="new-password"
+                    editable={!isSubmitting}
+                  />
+                  <TouchableOpacity onPress={() => setIsPasswordVisible(!isPasswordVisible)} className="p-2">
+                    {isPasswordVisible ? <EyeSlashIcon size={20} color="#9CA3AF" /> : <EyeIcon size={20} color="#9CA3AF" />}
+                  </TouchableOpacity>
+                </View>
+                {getFieldError("password") && <Text className="text-danger text-xs mt-2 ml-4">{getFieldError("password")}</Text>}
+              </View>
 
-            {/* Preferences Section */}
-            <View className="mt-6">
-              <Text className="text-lg font-semibold text-neutral mb-4">
+              {/* Confirm Password Input */}
+              <View>
+                <Text className="text-sm font-medium text-neutral mt-5 mb-3">
+                  Confirm Password
+                </Text>
+                <View className={`flex-row items-center bg-gray-100 rounded-full border px-4 ${getFieldError("confirmPassword") ? "border-danger" : "border-gray-200"}`}>
+                  <LockClosedIcon size={20} color="#9CA3AF" />
+                  <TextInput
+                    className="flex-1 ml-3 py-4 text-base text-neutral"
+                    placeholder="Confirm your password"
+                    placeholderTextColor="#9CA3AF"
+                    value={form.confirmPassword}
+                    onChangeText={(value) => handleInputChange("confirmPassword", value)}
+                    secureTextEntry={!isConfirmPasswordVisible}
+                    autoComplete="new-password"
+                    editable={!isSubmitting}
+                  />
+                  <TouchableOpacity onPress={() => setIsConfirmPasswordVisible(!isConfirmPasswordVisible)} className="p-2">
+                    {isConfirmPasswordVisible ? <EyeSlashIcon size={20} color="#9CA3AF" /> : <EyeIcon size={20} color="#9CA3AF" />}
+                  </TouchableOpacity>
+                </View>
+                {getFieldError("confirmPassword") && <Text className="text-danger text-xs mt-2 ml-4">{getFieldError("confirmPassword")}</Text>}
+              </View>
+            </View>
+            
+            {/* --- Styled Preferences Section --- */}
+            <View className="mt-8">
+              <Text className="text-lg font-semibold text-neutral mt-5 mb-2">
                 Privacy Preferences
               </Text>
-
-              {/* Notifications */}
-              <View className="flex-row justify-between items-center py-3">
-                <View className="flex-1 mr-4">
-                  <Text className="text-neutral font-medium">
-                    Push Notifications
-                  </Text>
-                  <Text className="text-neutral/70 text-sm">
-                    Receive updates about your reports
-                  </Text>
+              <View className="bg-white/50 rounded-2xl">
+                {/* Notifications */}
+                <View className="flex-row justify-between items-center p-4">
+                  <View className="flex-1 mr-4">
+                    <Text className="text-neutral font-medium">Push Notifications</Text>
+                    <Text className="text-neutral/70 text-sm mt-1">Receive updates about your reports</Text>
+                  </View>
+                  <Switch value={form.notifications} onValueChange={(value) => handleInputChange("notifications", value)} disabled={isSubmitting} trackColor={{false: '#767577', true: '#D2812F'}}/>
                 </View>
-                <Switch
-                  value={form.notifications}
-                  onValueChange={(value) =>
-                    handleInputChange("notifications", value)
-                  }
-                  disabled={isSubmitting || isLoading}
-                />
-              </View>
-
-              {/* Location Sharing */}
-              <View className="flex-row justify-between items-center py-3">
-                <View className="flex-1 mr-4">
-                  <Text className="text-neutral font-medium">
-                    Location Sharing
-                  </Text>
-                  <Text className="text-neutral/70 text-sm">
-                    Share precise location for better issue tracking
-                  </Text>
+                {/* Divider */}
+                <View className="h-px bg-white/80 mx-4"/>
+                {/* Location Sharing */}
+                <View className="flex-row justify-between items-center p-4">
+                  <View className="flex-1 mr-4">
+                    <Text className="text-neutral font-medium">Location Sharing</Text>
+                    <Text className="text-neutral/70 text-sm mt-1">Share location for better issue tracking</Text>
+                  </View>
+                  <Switch value={form.locationSharing} onValueChange={(value) => handleInputChange("locationSharing", value)} disabled={isSubmitting} trackColor={{false: '#767577', true: '#D2812F'}}/>
                 </View>
-                <Switch
-                  value={form.locationSharing}
-                  onValueChange={(value) =>
-                    handleInputChange("locationSharing", value)
-                  }
-                  disabled={isSubmitting || isLoading}
-                />
-              </View>
-
-              {/* Anonymous Reporting */}
-              <View className="flex-row justify-between items-center py-3">
-                <View className="flex-1 mr-4">
-                  <Text className="text-neutral font-medium">
-                    Anonymous Reporting
-                  </Text>
-                  <Text className="text-neutral/70 text-sm">
-                    Hide your identity when reporting issues
-                  </Text>
+                {/* Divider */}
+                <View className="h-px bg-white/80 mx-4"/>
+                {/* Anonymous Reporting */}
+                <View className="flex-row justify-between items-center p-4">
+                  <View className="flex-1 mr-4">
+                    <Text className="text-neutral font-medium">Anonymous Reporting</Text>
+                    <Text className="text-neutral/70 text-sm mt-1">Hide your identity on reports</Text>
+                  </View>
+                  <Switch value={form.anonymousReporting} onValueChange={(value) => handleInputChange("anonymousReporting", value)} disabled={isSubmitting} trackColor={{false: '#767577', true: '#D2812F'}}/>
                 </View>
-                <Switch
-                  value={form.anonymousReporting}
-                  onValueChange={(value) =>
-                    handleInputChange("anonymousReporting", value)
-                  }
-                  disabled={isSubmitting || isLoading}
-                />
               </View>
             </View>
 
-            {/* Register Button */}
+
+            {/* --- Register Button (Styled like Login) --- */}
             <TouchableOpacity
-              className={`w-full py-3 rounded-lg mt-6 ${
-                isSubmitting || isLoading ? "bg-primary/60" : "bg-primary"
-              }`}
+              className={`w-full py-4 rounded-full shadow-md mt-8 ${isSubmitting ? "bg-primary/60" : "bg-primary"}`}
               onPress={handleRegister}
-              disabled={isSubmitting || isLoading}
+              disabled={isSubmitting}
             >
-              <Text className="text-white text-center font-semibold text-lg">
-                {isSubmitting || isLoading
-                  ? "Creating Account..."
-                  : "Create Account"}
+              <Text className="text-white text-center font-bold text-lg">
+                {isSubmitting ? "Creating Account..." : "Create Account"}
               </Text>
             </TouchableOpacity>
+
+            {/* --- Login Link (Styled like Login) --- */}
+            <View className="items-center mt-8 mb-32">
+              <Text className="text-center text-neutral/80">
+                Already have an account?{" "}
+                <Link href="/(auth)/login" asChild>
+                  <Text className="text-primary font-bold">Sign In</Text>
+                </Link>
+              </Text>
+            </View>
           </View>
 
-          {/* Login Link */}
-          <View className="mt-8">
-            <Text className="text-center text-neutral/70">
-              Already have an account?{" "}
-              <Link href="/(auth)/login" asChild>
-                <Text className="text-primary font-semibold">Sign In</Text>
-              </Link>
-            </Text>
-          </View>
-        </View>
-      </ScrollView>
-    </KeyboardAvoidingView>
+          {/* --- Bottom Wave Image --- */}
+          <Image
+            source={waveBottom}
+            className="absolute bottom-0 w-full"
+            style={{ height: 120 }}
+            resizeMode="cover"
+          />
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }

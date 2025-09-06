@@ -2,20 +2,32 @@ import { Link, router } from "expo-router";
 import { useState } from "react";
 import {
   Alert,
+  Image,
   KeyboardAvoidingView,
   Platform,
+  SafeAreaView,
   ScrollView,
   Text,
   TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
+import {
+  AtSymbolIcon,
+  EyeIcon,
+  EyeSlashIcon,
+  LockClosedIcon,
+} from "react-native-heroicons/outline";
 import { useAuth } from "../../contexts/AuthContext";
 import { ValidationError } from "../../types";
 import {
   isValidEmail,
   validateForm,
 } from "../../utils/validation";
+
+// Define BOTH wave images from your new UI
+const waveTop = require("../../assets/images/wave2.png");
+const waveBottom = require("../../assets/images/wave1.png");
 
 interface LoginForm {
   email: string;
@@ -28,9 +40,11 @@ export default function LoginScreen() {
     email: "",
     password: "",
   });
+  const [isPasswordVisible, setIsPasswordVisible] = useState(false); // Kept from new UI for better UX
   const [errors, setErrors] = useState<ValidationError[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  // --- Using the original validation rules for EMAIL only ---
   const loginValidationRules = {
     email: (value: string) => {
       if (!value) {
@@ -58,7 +72,6 @@ export default function LoginScreen() {
 
   const handleInputChange = (field: keyof LoginForm, value: string) => {
     setForm((prev) => ({ ...prev, [field]: value }));
-    // Clear field error when user starts typing
     if (errors.some((error) => error.field === field)) {
       setErrors((prev) => prev.filter((error) => error.field !== field));
     }
@@ -67,27 +80,19 @@ export default function LoginScreen() {
   const handleLogin = async () => {
     try {
       setIsSubmitting(true);
-
-      // Validate form
       const validationErrors = validateForm(form, loginValidationRules);
       if (validationErrors.length > 0) {
         setErrors(validationErrors);
         return;
       }
-
-      // Clear any existing errors
       setErrors([]);
-
-      // Attempt login
-      await login(form.email, form.password);
-
-      // Navigate to main app on success
+      await login(form.email, form.password); // Correctly calls with form.email
       router.replace("/(tabs)");
     } catch (error) {
       console.error("Login error:", error);
       Alert.alert(
         "Login Failed",
-        "Invalid credentials. Please check your email and password.",
+        "Invalid credentials. Please check your email and password.", // Updated error message
         [{ text: "OK" }]
       );
     } finally {
@@ -101,123 +106,161 @@ export default function LoginScreen() {
       router.replace("/(tabs)");
     } catch (error) {
       console.error("Error entering guest mode:", error);
-      // Still navigate even if there's an error
       router.replace("/(tabs)");
     }
   };
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
-      className="flex-1"
-    >
-      <ScrollView
-        contentContainerStyle={{ flexGrow: 1 }}
-        keyboardShouldPersistTaps="handled"
-        className="flex-1 bg-secondary"
+    <SafeAreaView className="flex-1 bg-secondary">
+      <KeyboardAvoidingView
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        className="flex-1"
       >
-        <View className="flex-1 justify-center px-6 py-12">
-          {/* Header */}
-          <View className="mb-8">
-            <Text className="text-3xl font-bold text-neutral text-center mb-2">
-              Welcome Back
-            </Text>
-            <Text className="text-neutral/70 text-center">
-              Sign in to report and track civic issues
-            </Text>
-          </View>
+        <ScrollView
+          contentContainerStyle={{ flexGrow: 1 }}
+          keyboardShouldPersistTaps="handled"
+          className="relative"
+        >
+          {/* --- Top Wave Image --- */}
+          <Image
+            source={waveTop}
+            className="absolute top-0 w-full"
+            style={{ height: 120, transform: [{ scaleY: -1 }] }}
+            resizeMode="cover"
+          />
 
-          {/* Login Form */}
-          <View className="space-y-4">
-            {/* Email Input */}
-            <View>
-              <Text className="text-sm font-medium text-neutral mb-2">
-                Email
+          <View className="flex-1 p-6 justify-center">
+            {/* --- Header --- */}
+            <View className="items-center mb-8">
+              <Text className="text-4xl font-bold text-neutral">
+                Welcome Back
               </Text>
-              <TextInput
-                className={`w-full px-4 py-3 border rounded-lg bg-white ${
-                  getFieldError("email")
-                    ? "border-danger"
-                    : "border-neutral/30"
-                }`}
-                placeholder="Enter your email"
-                value={form.email}
-                onChangeText={(value) =>
-                  handleInputChange("email", value)
-                }
-                keyboardType="email-address"
-                autoCapitalize="none"
-                autoComplete="email"
-                editable={!isSubmitting && !isLoading}
-              />
-              {getFieldError("email") && (
-                <Text className="text-danger text-sm mt-1">
-                  {getFieldError("email")}
-                </Text>
-              )}
+              <Text className="text-base text-neutral/70 mt-2">
+                Sign in to continue
+              </Text>
             </View>
 
-            {/* Password Input */}
-            <View>
-              <Text className="text-sm font-medium text-neutral mb-2">
-                Password
-              </Text>
-              <TextInput
-                className={`w-full px-4 py-3 border rounded-lg bg-white ${
-                  getFieldError("password")
-                    ? "border-danger"
-                    : "border-neutral/30"
-                }`}
-                placeholder="Enter your password"
-                value={form.password}
-                onChangeText={(value) => handleInputChange("password", value)}
-                secureTextEntry
-                autoComplete="password"
-                editable={!isSubmitting && !isLoading}
-              />
-              {getFieldError("password") && (
-                <Text className="text-danger text-sm mt-1">
-                  {getFieldError("password")}
+            {/* --- Input Fields --- */}
+            <View className="space-y-6">
+              {/* Email Input - Adapted for 'email' field */}
+              <View>
+                <Text className="text-sm font-medium text-neutral mt-5 mb-3">
+                  Email
                 </Text>
-              )}
+                <View
+                  className={`flex-row items-center bg-gray-100 rounded-full border px-4 ${
+                    getFieldError("email")
+                      ? "border-danger"
+                      : "border-gray-200"
+                  }`}
+                >
+                  <AtSymbolIcon size={20} color="#9CA3AF" />
+                  <TextInput
+                    className="flex-1 ml-3 py-4 text-base text-neutral"
+                    placeholder="you@example.com"
+                    placeholderTextColor="#9CA3AF"
+                    value={form.email}
+                    onChangeText={(value) => handleInputChange("email", value)}
+                    keyboardType="email-address"
+                    autoCapitalize="none"
+                    autoComplete="email"
+                    editable={!isSubmitting && !isLoading}
+                  />
+                </View>
+                {getFieldError("email") && (
+                  <Text className="text-danger text-xs mt-2 ml-4">
+                    {getFieldError("email")}
+                  </Text>
+                )}
+              </View>
+
+              {/* Password Input */}
+              <View>
+                <Text className="text-sm font-medium text-neutral mt-5 mb-3">
+                  Password
+                </Text>
+                <View
+                  className={`flex-row items-center bg-gray-100 rounded-full border px-4 ${
+                    getFieldError("password")
+                      ? "border-danger"
+                      : "border-gray-200"
+                  }`}
+                >
+                  <LockClosedIcon size={20} color="#9CA3AF" />
+                  <TextInput
+                    className="flex-1 ml-3 py-4 text-base text-neutral"
+                    placeholder="••••••••"
+                    placeholderTextColor="#9CA3AF"
+                    value={form.password}
+                    onChangeText={(value) =>
+                      handleInputChange("password", value)
+                    }
+                    secureTextEntry={!isPasswordVisible}
+                    autoComplete="password"
+                    editable={!isSubmitting && !isLoading}
+                  />
+                  <TouchableOpacity
+                    onPress={() => setIsPasswordVisible(!isPasswordVisible)}
+                    className="p-2"
+                  >
+                    {isPasswordVisible ? (
+                      <EyeSlashIcon size={20} color="#9CA3AF" />
+                    ) : (
+                      <EyeIcon size={20} color="#9CA3AF" />
+                    )}
+                  </TouchableOpacity>
+                </View>
+                {getFieldError("password") && (
+                  <Text className="text-danger text-xs mt-2 ml-4">
+                    {getFieldError("password")}
+                  </Text>
+                )}
+              </View>
             </View>
 
-            {/* Login Button */}
+            {/* --- Sign In Button --- */}
             <TouchableOpacity
-              className={`w-full py-3 rounded-lg ${
+              className={`w-full py-4 rounded-full shadow-md mt-8 ${
                 isSubmitting || isLoading ? "bg-primary/60" : "bg-primary"
               }`}
               onPress={handleLogin}
               disabled={isSubmitting || isLoading}
             >
-              <Text className="text-white text-center font-semibold text-lg">
+              <Text className="text-white text-center font-bold text-lg">
                 {isSubmitting || isLoading ? "Signing In..." : "Sign In"}
               </Text>
             </TouchableOpacity>
 
-            {/* Guest Mode Button */}
-            <TouchableOpacity
-              className="w-full py-3 border border-neutral/30 rounded-lg bg-white"
-              onPress={handleGuestMode}
-              disabled={isSubmitting || isLoading}
-            >
-              <Text className="text-neutral text-center font-semibold text-lg">
-                Continue as Guest
+            {/* --- Guest & Sign Up Links --- */}
+            <View className="items-center mt-8">
+              <Text className="text-center text-neutral/80">
+                Don't have an account?{" "}
+                <Link href="/(auth)/register" asChild>
+                  <Text className="text-primary font-bold">Sign Up</Text>
+                </Link>
               </Text>
-            </TouchableOpacity>
+
+              <TouchableOpacity
+                onPress={handleGuestMode}
+                disabled={isSubmitting || isLoading}
+                className="mt-3"
+              >
+                <Text className="text-neutral font-semibold text-base">
+                  Continue as Guest
+                </Text>
+              </TouchableOpacity>
+            </View>
           </View>
 
-          {/* Register Link */}
-          <View className="mt-8">
-            <Text className="text-center text-neutral/70">
-              Don't have an account?{" "}
-              <Link href="/(auth)/register" asChild>
-                <Text className="text-primary font-semibold">Sign Up</Text>
-              </Link>
-            </Text>
-          </View>
-        </View>
-      </ScrollView>
-    </KeyboardAvoidingView>
+          {/* --- Bottom Wave Image --- */}
+          <Image
+            source={waveBottom}
+            className="absolute bottom-0 w-full"
+            style={{ height: 120 }}
+            resizeMode="cover"
+          />
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }

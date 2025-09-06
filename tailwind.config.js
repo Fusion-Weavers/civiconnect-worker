@@ -12,7 +12,7 @@ module.exports = {
         success: "#059669",   // Emerald
         warning: "#D97706",   // Amber
         danger: "#EF4444",    // Red
-        neutral: "#64748B",   // Slate
+        neutral: "#404c5c",   // Slate
       },
     },
   },
