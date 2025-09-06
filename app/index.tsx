@@ -1,21 +1,25 @@
-import { Redirect } from "expo-router";
-import React from "react";
+import { useRouter } from "expo-router";
+import React, { useEffect } from "react";
 import { LoadingScreen } from "../components/LoadingScreen";
 import { useAuth } from "../contexts/AuthContext";
 
 export default function Index() {
   const { isLoading, isAuthenticated, isGuestMode } = useAuth();
+  const router = useRouter();
 
-  // Show loading spinner while checking auth state
-  if (isLoading) {
-    return <LoadingScreen message="Checking authentication..." />;
-  }
+  useEffect(() => {
+    // Wait until auth state is loaded
+    if (!isLoading) {
+      if (isAuthenticated || isGuestMode) {
+        // User is authenticated or in guest mode, go to the main app
+        router.replace("/(tabs)");
+      } else {
+        // User is not authenticated, go to the login screen
+        router.replace("/(auth)/login");
+      }
+    }
+  }, [isLoading, isAuthenticated, isGuestMode, router]);
 
-  // Redirect based on authentication state
-  if (isAuthenticated || isGuestMode) {
-    return <Redirect href="/(tabs)" />;
-  }
-
-  // Not authenticated and not in guest mode - show auth screens
-  return <Redirect href="/(auth)/login" />;
+  // Show a loading screen while we determine the auth state
+  return <LoadingScreen message="Initializing..." />;
 }

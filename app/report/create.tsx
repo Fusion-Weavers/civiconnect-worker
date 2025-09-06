@@ -122,6 +122,7 @@ export default function CreateReportScreen() {
   const [showEmergencyConfirm, setShowEmergencyConfirm] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  const { user } = useAuth();
   const { capturedImage, setCapturedImage } = useCameraStore();
   const { location, address, anonymized } = useLocationStore();
   const { recordingUri, reset: resetAudio } = useAudioStore();
@@ -239,8 +240,6 @@ export default function CreateReportScreen() {
   const handleSubmit = async () => {
     if (isSubmitting) return;
     setIsSubmitting(true);
-
-    const { user } = useAuth();
 
     // Compose the report data
     const reportData = {
