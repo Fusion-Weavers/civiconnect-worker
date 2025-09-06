@@ -22,41 +22,46 @@ import { useAuth } from "../../contexts/AuthContext";
 import { ValidationError } from "../../types";
 import {
   isValidEmail,
-  isValidPhone,
   validateForm,
 } from "../../utils/validation";
 
-// Define BOTH wave images
+// Define BOTH wave images from your new UI
 const waveTop = require("../../assets/images/wave2.png");
 const waveBottom = require("../../assets/images/wave1.png");
 
 interface LoginForm {
-  emailOrPhone: string;
+  email: string;
   password: string;
 }
 
 export default function LoginScreen() {
   const { login, enterGuestMode, isLoading } = useAuth();
   const [form, setForm] = useState<LoginForm>({
-    emailOrPhone: "",
+    email: "",
     password: "",
   });
-  const [isPasswordVisible, setIsPasswordVisible] = useState(false);
+  const [isPasswordVisible, setIsPasswordVisible] = useState(false); // Kept from new UI for better UX
   const [errors, setErrors] = useState<ValidationError[]>([]);
-  const isSubmitting = isLoading;
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // --- Backend logic remains unchanged ---
+  // --- Using the original validation rules for EMAIL only ---
   const loginValidationRules = {
-    emailOrPhone: (value: string) => {
-      if (!value) return "Email or phone number is required";
-      if (!isValidEmail(value) && !isValidPhone(value)) {
-        return "Please enter a valid email or phone number";
+    email: (value: string) => {
+      if (!value) {
+        return "Email is required";
+      }
+      if (!isValidEmail(value)) {
+        return "Please enter a valid email";
       }
       return null;
     },
     password: (value: string) => {
-      if (!value) return "Password is required";
-      if (value.length < 6) return "Password must be at least 6 characters";
+      if (!value) {
+        return "Password is required";
+      }
+      if (value.length < 6) {
+        return "Password must be at least 6 characters";
+      }
       return null;
     },
   };
@@ -73,22 +78,25 @@ export default function LoginScreen() {
   };
 
   const handleLogin = async () => {
-    const validationErrors = validateForm(form, loginValidationRules);
-    if (validationErrors.length > 0) {
-      setErrors(validationErrors);
-      return;
-    }
-    setErrors([]);
     try {
-      await login(form.emailOrPhone, form.password);
+      setIsSubmitting(true);
+      const validationErrors = validateForm(form, loginValidationRules);
+      if (validationErrors.length > 0) {
+        setErrors(validationErrors);
+        return;
+      }
+      setErrors([]);
+      await login(form.email, form.password); // Correctly calls with form.email
       router.replace("/(tabs)");
     } catch (error) {
       console.error("Login error:", error);
       Alert.alert(
         "Login Failed",
-        "Invalid credentials. Please check your email/phone and password.",
+        "Invalid credentials. Please check your email and password.", // Updated error message
         [{ text: "OK" }]
       );
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -134,14 +142,14 @@ export default function LoginScreen() {
 
             {/* --- Input Fields --- */}
             <View className="space-y-6">
-              {/* Email Input */}
+              {/* Email Input - Adapted for 'email' field */}
               <View>
                 <Text className="text-sm font-medium text-neutral mt-5 mb-3">
-                  Email or Phone
+                  Email
                 </Text>
                 <View
                   className={`flex-row items-center bg-gray-100 rounded-full border px-4 ${
-                    getFieldError("emailOrPhone")
+                    getFieldError("email")
                       ? "border-danger"
                       : "border-gray-200"
                   }`}
@@ -151,20 +159,17 @@ export default function LoginScreen() {
                     className="flex-1 ml-3 py-4 text-base text-neutral"
                     placeholder="you@example.com"
                     placeholderTextColor="#9CA3AF"
-                    value={form.emailOrPhone}
-                    onChangeText={(value) =>
-                      handleInputChange("emailOrPhone", value)
-                    }
+                    value={form.email}
+                    onChangeText={(value) => handleInputChange("email", value)}
                     keyboardType="email-address"
                     autoCapitalize="none"
                     autoComplete="email"
-                    editable={!isSubmitting}
+                    editable={!isSubmitting && !isLoading}
                   />
                 </View>
-                {/* --- ERROR MESSAGE DISPLAY --- */}
-                {getFieldError("emailOrPhone") && (
+                {getFieldError("email") && (
                   <Text className="text-danger text-xs mt-2 ml-4">
-                    {getFieldError("emailOrPhone")}
+                    {getFieldError("email")}
                   </Text>
                 )}
               </View>
@@ -192,7 +197,7 @@ export default function LoginScreen() {
                     }
                     secureTextEntry={!isPasswordVisible}
                     autoComplete="password"
-                    editable={!isSubmitting}
+                    editable={!isSubmitting && !isLoading}
                   />
                   <TouchableOpacity
                     onPress={() => setIsPasswordVisible(!isPasswordVisible)}
@@ -205,7 +210,6 @@ export default function LoginScreen() {
                     )}
                   </TouchableOpacity>
                 </View>
-                {/* --- ERROR MESSAGE DISPLAY --- */}
                 {getFieldError("password") && (
                   <Text className="text-danger text-xs mt-2 ml-4">
                     {getFieldError("password")}
@@ -217,13 +221,13 @@ export default function LoginScreen() {
             {/* --- Sign In Button --- */}
             <TouchableOpacity
               className={`w-full py-4 rounded-full shadow-md mt-8 ${
-                isSubmitting ? "bg-primary/60" : "bg-primary"
+                isSubmitting || isLoading ? "bg-primary/60" : "bg-primary"
               }`}
               onPress={handleLogin}
-              disabled={isSubmitting}
+              disabled={isSubmitting || isLoading}
             >
               <Text className="text-white text-center font-bold text-lg">
-                {isSubmitting ? "Signing In..." : "Sign In"}
+                {isSubmitting || isLoading ? "Signing In..." : "Sign In"}
               </Text>
             </TouchableOpacity>
 
@@ -238,7 +242,7 @@ export default function LoginScreen() {
 
               <TouchableOpacity
                 onPress={handleGuestMode}
-                disabled={isSubmitting}
+                disabled={isSubmitting || isLoading}
                 className="mt-3"
               >
                 <Text className="text-neutral font-semibold text-base">
@@ -260,4 +264,3 @@ export default function LoginScreen() {
     </SafeAreaView>
   );
 }
-
