@@ -100,8 +100,16 @@ export default function ProfileScreen() {
           </View>
           
           <View className="bg-white/80 rounded-2xl mb-6">
-            <ActionRow icon="help-circle-outline" label="Help & Support" onPress={() => {}} />
-            <ActionRow icon="shield-checkmark-outline" label="Privacy Policy" onPress={() => {}} />
+            <ActionRow 
+              icon="help-circle-outline" 
+              label="Help & Support" 
+              onPress={() => router.push("/settings/help")} 
+            />
+            <ActionRow 
+              icon="shield-checkmark-outline" 
+              label="Privacy Policy" 
+              onPress={() => router.push("/settings/privacy")} 
+            />
           </View>
           
           <TouchableOpacity
