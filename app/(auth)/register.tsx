@@ -16,6 +16,8 @@ import {
 // Import new icons for the form fields
 import {
   AtSymbolIcon,
+  ChevronDownIcon,
+  ChevronUpIcon,
   DevicePhoneMobileIcon,
   EyeIcon,
   EyeSlashIcon,
@@ -54,7 +56,8 @@ export default function RegisterScreen() {
     anonymousReporting: false,
   });
   const [errors, setErrors] = useState<ValidationError[]>([]);
-  
+  const [isPrivacyVisible, setIsPrivacyVisible] = useState(false);
+
   // States for password visibility toggles
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const [isConfirmPasswordVisible, setIsConfirmPasswordVisible] = useState(false);
@@ -287,39 +290,84 @@ export default function RegisterScreen() {
             
             {/* --- Styled Preferences Section --- */}
             <View className="mt-8">
-              <Text className="text-lg font-semibold text-neutral mt-5 mb-2">
-                Privacy Preferences
-              </Text>
-              <View className="bg-white/50 rounded-2xl">
-                {/* Notifications */}
-                <View className="flex-row justify-between items-center p-4">
-                  <View className="flex-1 mr-4">
-                    <Text className="text-neutral font-medium">Push Notifications</Text>
-                    <Text className="text-neutral/70 text-sm mt-1">Receive updates about your reports</Text>
+              <TouchableOpacity
+                onPress={() => setIsPrivacyVisible(!isPrivacyVisible)}
+                className={`flex-row justify-between items-center bg-white/50 p-4 ${isPrivacyVisible ? 'rounded-t-2xl' : 'rounded-2xl'}`}>
+                <Text className="text-lg font-semibold text-neutral">
+                  Privacy Preferences
+                </Text>
+                {isPrivacyVisible ? (
+                  <ChevronUpIcon size={24} color="#374151" />
+                ) : (
+                  <ChevronDownIcon size={24} color="#374151" />
+                )}
+              </TouchableOpacity>
+
+              {isPrivacyVisible && (
+                <View className="bg-white/50 rounded-b-2xl">
+                  {/* Notifications */}
+                  <View className="flex-row justify-between items-center p-4">
+                    <View className="flex-1 mr-4">
+                      <Text className="text-neutral font-medium">
+                        Push Notifications
+                      </Text>
+                      <Text className="text-neutral/70 text-sm mt-1">
+                        Receive updates about your reports
+                      </Text>
+                    </View>
+                    <Switch
+                      value={form.notifications}
+                      onValueChange={(value) =>
+                        handleInputChange("notifications", value)
+                      }
+                      disabled={isSubmitting}
+                      trackColor={{ false: "#767577", true: "#D2812F" }}
+                    />
                   </View>
-                  <Switch value={form.notifications} onValueChange={(value) => handleInputChange("notifications", value)} disabled={isSubmitting} trackColor={{false: '#767577', true: '#D2812F'}}/>
-                </View>
-                {/* Divider */}
-                <View className="h-px bg-white/80 mx-4"/>
-                {/* Location Sharing */}
-                <View className="flex-row justify-between items-center p-4">
-                  <View className="flex-1 mr-4">
-                    <Text className="text-neutral font-medium">Location Sharing</Text>
-                    <Text className="text-neutral/70 text-sm mt-1">Share location for better issue tracking</Text>
+                  {/* Divider */}
+                  <View className="h-px bg-white/80 mx-4" />
+                  {/* Location Sharing */}
+                  <View className="flex-row justify-between items-center p-4">
+                    <View className="flex-1 mr-4">
+                      <Text className="text-neutral font-medium">
+                        Location Sharing
+                      </Text>
+                      <Text className="text-neutral/70 text-sm mt-1">
+                        Share location for better issue tracking
+                      </Text>
+                    </View>
+                    <Switch
+                      value={form.locationSharing}
+                      onValueChange={(value) =>
+                        handleInputChange("locationSharing", value)
+                      }
+                      disabled={isSubmitting}
+                      trackColor={{ false: "#767577", true: "#D2812F" }}
+                    />
                   </View>
-                  <Switch value={form.locationSharing} onValueChange={(value) => handleInputChange("locationSharing", value)} disabled={isSubmitting} trackColor={{false: '#767577', true: '#D2812F'}}/>
-                </View>
-                {/* Divider */}
-                <View className="h-px bg-white/80 mx-4"/>
-                {/* Anonymous Reporting */}
-                <View className="flex-row justify-between items-center p-4">
-                  <View className="flex-1 mr-4">
-                    <Text className="text-neutral font-medium">Anonymous Reporting</Text>
-                    <Text className="text-neutral/70 text-sm mt-1">Hide your identity on reports</Text>
+                  {/* Divider */}
+                  <View className="h-px bg-white/80 mx-4" />
+                  {/* Anonymous Reporting */}
+                  <View className="flex-row justify-between items-center p-4">
+                    <View className="flex-1 mr-4">
+                      <Text className="text-neutral font-medium">
+                        Anonymous Reporting
+                      </Text>
+                      <Text className="text-neutral/70 text-sm mt-1">
+                        Hide your identity on reports
+                      </Text>
+                    </View>
+                    <Switch
+                      value={form.anonymousReporting}
+                      onValueChange={(value) =>
+                        handleInputChange("anonymousReporting", value)
+                      }
+                      disabled={isSubmitting}
+                      trackColor={{ false: "#767577", true: "#D2812F" }}
+                    />
                   </View>
-                  <Switch value={form.anonymousReporting} onValueChange={(value) => handleInputChange("anonymousReporting", value)} disabled={isSubmitting} trackColor={{false: '#767577', true: '#D2812F'}}/>
                 </View>
-              </View>
+              )}
             </View>
 
 

@@ -1,9 +1,17 @@
+import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Button, StyleSheet, Switch, Text, View } from 'react-native';
-import MapView, { Marker } from 'react-native-maps';
+import React, { useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, Button, StyleSheet, Switch, Text, TouchableOpacity, View } from 'react-native';
+import MapView, { Region } from 'react-native-maps';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocationStore } from '../../stores/locationStore';
+
+const DEFAULT_REGION = {
+  latitude: 20.5937,
+  longitude: 78.9629,
+  latitudeDelta: 0.5,
+  longitudeDelta: 0.5,
+};
 
 const LocationScreen = () => {
   const {
@@ -19,24 +27,55 @@ const LocationScreen = () => {
   } = useLocationStore();
 
   const [manualSelection, setManualSelection] = useState(false);
+  const [mapRegion, setMapRegion] = useState<Region>(DEFAULT_REGION);
+  const mapRef = useRef<MapView>(null);
 
   useEffect(() => {
-  if (permissionGranted === null) {
-    fetchLocation();
-  }
-}, [permissionGranted]);
+    if (permissionGranted === null) {
+      fetchLocation();
+    }
+  }, [permissionGranted]);
+
+  // Set map region to current location when available
+  useEffect(() => {
+    if (location && !manualSelection) {
+      setMapRegion({
+        latitude: location.coords.latitude,
+        longitude: location.coords.longitude,
+        latitudeDelta: 0.01,
+        longitudeDelta: 0.01,
+      });
+    }
+  }, [location, manualSelection]);
 
   const handleManualSelect = () => {
     setManualSelection(true);
+    // If location exists, center map there, else use default
+    setMapRegion(location
+      ? {
+          latitude: location.coords.latitude,
+          longitude: location.coords.longitude,
+          latitudeDelta: 0.01,
+          longitudeDelta: 0.01,
+        }
+      : DEFAULT_REGION
+    );
   };
 
-  const onMarkerDragEnd = (e: any) => {
-    const { latitude, longitude } = e.nativeEvent.coordinate;
-    const newLocation = {
-      coords: { latitude, longitude, altitude: null, accuracy: null, altitudeAccuracy: null, heading: null, speed: null },
+  const handleConfirmManual = () => {
+    setLocation({
+      coords: {
+        latitude: mapRegion.latitude,
+        longitude: mapRegion.longitude,
+        altitude: null,
+        accuracy: null,
+        altitudeAccuracy: null,
+        heading: null,
+        speed: null,
+      },
       timestamp: Date.now(),
-    };
-    setLocation(newLocation);
+    });
+    setManualSelection(false);
   };
 
   return (
@@ -57,33 +96,61 @@ const LocationScreen = () => {
         </View>
       )}
 
-      {(manualSelection || !location && !error) && (
+      {(manualSelection || (!location && !error)) && (
         <View style={styles.mapContainer}>
           <Text style={styles.mapInstructions}>
-            {manualSelection ? 'Drag the marker to the exact location of the issue.' : 'Fetching location...'}
+            {manualSelection
+              ? 'Move the map so the red marker points to the issue location, then confirm.'
+              : 'Fetching location...'}
           </Text>
-          {location && (
+          <View style={{ flex: 1 }}>
             <MapView
+              ref={mapRef}
               style={styles.map}
-              initialRegion={{
-                latitude: location.coords.latitude,
-                longitude: location.coords.longitude,
-                latitudeDelta: 0.01,
-                longitudeDelta: 0.01,
-              }}
-            >
-              <Marker
-                draggable
-                coordinate={{
-                  latitude: location.coords.latitude,
-                  longitude: location.coords.longitude,
+              initialRegion={mapRegion}
+              region={mapRegion}
+              onRegionChangeComplete={region => setMapRegion(region)}
+              showsUserLocation={!manualSelection}
+              showsMyLocationButton={!manualSelection}
+              scrollEnabled={manualSelection}
+              zoomEnabled={manualSelection}
+            />
+            {/* Centered red marker */}
+            {manualSelection && (
+              <Ionicons
+                name="location-sharp"
+                size={40}
+                color="red"
+                style={{
+                  position: 'absolute',
+                  left: '50%',
+                  top: '50%',
+                  marginLeft: -20,
+                  marginTop: -40,
+                  zIndex: 10,
+                  elevation: 10,
                 }}
-                onDragEnd={onMarkerDragEnd}
-                title="Issue Location"
               />
-            </MapView>
+            )}
+          </View>
+          {manualSelection && (
+            <TouchableOpacity
+              style={styles.confirmButton}
+              onPress={handleConfirmManual}
+            >
+              <Text style={styles.confirmButtonText}>Confirm Location</Text>
+            </TouchableOpacity>
           )}
-           {address && <Text style={styles.addressText}>Address: {address}</Text>}
+          {address && !manualSelection && (
+            <Text style={styles.addressText}>Address: {address}</Text>
+          )}
+        </View>
+      )}
+
+      {!location && !loading && !error && !manualSelection && (
+        <View style={{ alignItems: 'center', marginVertical: 20 }}>
+          <Text style={{ marginBottom: 10 }}>Location not found.</Text>
+          <Button title="Select Location Manually" onPress={handleManualSelect} />
         </View>
       )}
 
@@ -141,6 +208,19 @@ const styles = StyleSheet.create({
   },
   map: {
     flex: 1,
+  },
+  confirmButton: {
+    backgroundColor: '#2563eb',
+    padding: 14,
+    borderRadius: 10,
+    alignItems: 'center',
+    marginTop: 12,
+    marginHorizontal: 40,
+  },
+  confirmButtonText: {
+    color: '#fff',
+    fontWeight: 'bold',
+    fontSize: 16,
   },
   anonymizeContainer: {
     flexDirection: 'row',

@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { router } from "expo-router";
+import { router, useRootNavigationState } from "expo-router";
 import React, { useState, useEffect, useMemo } from "react";
 import { ScrollView, StatusBar, Text, TouchableOpacity, View, ActivityIndicator, Alert } from "react-native";
 import { useAuth } from "../../contexts/AuthContext";
@@ -38,6 +38,7 @@ const ReportCard = ({ report }: { report: Report }) => {
     Archived: '#6b7280',
   };
 
+  const isMock = report.id === 'mock-report-01';
   const currentStatus = report.status || 'Pending';
   const statusColorClass = statusColors[currentStatus] || 'bg-gray-200 text-gray-800';
   const statusIconName = statusIcons[currentStatus] || 'help-circle-outline';
@@ -83,7 +84,7 @@ const ReportCard = ({ report }: { report: Report }) => {
 
   return (
     <View className="bg-white p-4 rounded-2xl mb-4 shadow-sm">
-      <TouchableOpacity onPress={() => router.push(`/report/${report.id}`)}>
+      <TouchableOpacity onPress={() => !isMock && router.push(`/report/${report.id}`)} disabled={isMock}>
         <View className="flex-row items-start">
           <View className="flex-1">
             <Text className="text-base font-bold text-gray-800 leading-snug">{report.title}</Text>
@@ -96,11 +97,11 @@ const ReportCard = ({ report }: { report: Report }) => {
         </View>
         <View className="border-t border-gray-100 mt-3 pt-2 flex-row justify-between items-center">
           <Text className="text-xs text-gray-400">{report.date}</Text>
-          <Ionicons name="chevron-forward" size={20} color="#94a3b8" />
+          {!isMock && <Ionicons name="chevron-forward" size={20} color="#94a3b8" />}
         </View>
       </TouchableOpacity>
-      {/* Only show actions for active reports */}
-      {(currentStatus === 'Pending' || currentStatus === 'InProgress') && (
+      {/* Only show actions for active, non-mock reports */}
+      {(currentStatus === 'Pending' || currentStatus === 'InProgress') && !isMock && (
         <View className="border-t border-gray-100 mt-3 pt-3 flex-row justify-end space-x-2">
           <TouchableOpacity onPress={handleMarkAsSolved} className="bg-green-100 px-3 py-1.5 rounded-lg flex-row items-center">
             <Ionicons name="checkmark-done-outline" size={16} color="green" />
@@ -129,12 +130,13 @@ export default function ReportsScreen() {
   const { isAuthenticated, isGuestMode, user } = useAuth();
   const [allReports, setAllReports] = useState<Report[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [activeFilter, setActiveFilter] = useState<StatusFilter>('All');
+  
+  const navigationState = useRootNavigationState();
 
   useEffect(() => {
-    if (!user?.id) {
-      setAllReports([]);
-      setLoading(false);
+    if (!navigationState?.key || !user?.id) {
       return;
     }
     setLoading(true);
@@ -142,50 +144,59 @@ export default function ReportsScreen() {
     const q = query(reportsCollection, where("userId", "==", user.id), orderBy("createdAt", "desc"));
     
     const unsubscribe = onSnapshot(q, (querySnapshot) => {
-      const reportsData: Report[] = querySnapshot.docs.map(doc => {
-        const data = doc.data();
-        const createdAt = data.createdAt?.toDate() ?? new Date();
-        return {
-          id: doc.id,
-          title: String(data.title || 'Untitled Report'),
-          location: String(data.location?.address || 'No address provided'),
-          status: data.status || 'Pending',
-          date: createdAt.toLocaleDateString(),
-          rawDate: createdAt,
+      setError(null);
+
+      if (querySnapshot.empty) {
+        const mockReport: Report = {
+            id: 'mock-report-01',
+            title: 'Welcome! Ready to make a difference?',
+            location: 'Tap the + button to submit your first report.',
+            status: 'Pending',
+            date: new Date().toLocaleDateString(),
+            rawDate: new Date(),
         };
-      });
-      setAllReports(reportsData);
+        setAllReports([mockReport]);
+      } else {
+        const reportsData: Report[] = querySnapshot.docs.map(doc => {
+          const data = doc.data();
+          const createdAt = data.createdAt?.toDate() ?? new Date();
+          return {
+            id: doc.id,
+            title: String(data.title || 'Untitled Report'),
+            location: String(data.location?.address || 'No address provided'),
+            status: data.status || 'Pending',
+            date: createdAt.toLocaleDateString(),
+            rawDate: createdAt,
+          };
+        });
+        setAllReports(reportsData);
+      }
       setLoading(false);
-    }, (error) => {
-        console.error("Error fetching reports: ", error);
+    }, (err) => {
+        console.error("Error fetching reports: ", err);
+        setError("Could not load reports. A database index is likely required. Please check the developer console for an error message containing a link to create the index.");
         setLoading(false);
     });
 
     return () => unsubscribe();
-  }, [user]);
+  }, [user, navigationState?.key]);
 
   const reportsToDisplay = useMemo(() => {
     const filtered = activeFilter === 'All'
       ? allReports
       : allReports.filter(r => r.status === activeFilter);
 
-    const statusOrder = { 'Pending': 1, 'InProgress': 2, 'Resolved': 3, 'Archived': 4 };
-    return filtered.sort((a, b) => {
-      if (activeFilter === 'All') {
-        const orderA = statusOrder[a.status as keyof typeof statusOrder] || 5;
-        const orderB = statusOrder[b.status as keyof typeof statusOrder] || 5;
-        if (orderA !== orderB) {
-          return orderA - orderB;
-        }
-      }
-      return b.rawDate.getTime() - a.rawDate.getTime();
-    });
+    return filtered.sort((a, b) => b.rawDate.getTime() - a.rawDate.getTime());
   }, [allReports, activeFilter]);
 
   const handleSignIn = () => router.push("/(auth)/login");
   const handleCreateReport = () => router.push("/report/create");
 
   const filterOptions: StatusFilter[] = ['All', 'Pending', 'InProgress', 'Resolved', 'Archived'];
+
+  if (!navigationState?.key) {
+    return null; // Prevent rendering until navigation is ready
+  }
 
   if (!isAuthenticated && !isGuestMode) {
     return (
@@ -230,12 +241,18 @@ export default function ReportsScreen() {
             </ScrollView>
           </View>
           
-          {loading ? (
+          {error ? (
+            <View className="bg-red-100 p-4 rounded-lg">
+              <Text className="text-red-700 font-semibold">Error</Text>
+              <Text className="text-red-600 mt-1">{error}</Text>
+            </View>
+          ) : loading ? (
             <View className="items-center justify-center pt-16">
               <ActivityIndicator size="large" color="#3b82f6" />
               <Text className="text-gray-500 mt-4">Loading reports...</Text>
             </View>
           ) : reportsToDisplay.length === 0 ? (
+            // This case should now only be hit if all reports are filtered out
             <View className="bg-white p-8 rounded-2xl items-center mt-4 shadow-sm">
               <Ionicons name="document-text-outline" size={54} color="#9ca3af" />
               <Text className="text-xl font-bold text-gray-800 mt-4 mb-2">No Reports Found</Text>

@@ -36,6 +36,11 @@ export default function ProfileScreen() {
     setter(value);
   };
 
+  const handleSignOut = async () => {
+    await logout();
+    router.replace("/(auth)/login");
+  };
+
   if (isLoading) return <LoadingScreen message="Loading profile..." />;
 
   if (!isAuthenticated) {
@@ -114,7 +119,7 @@ export default function ProfileScreen() {
           
           <TouchableOpacity
             className="bg-white/80 py-4 rounded-xl flex-row items-center justify-center"
-            onPress={logout}
+            onPress={handleSignOut}
           >
             <Ionicons name="log-out-outline" size={20} color="#ef4444" />
             <Text className="text-danger font-semibold ml-2">Sign Out</Text>
