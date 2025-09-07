@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Button, StyleSheet, Switch, Text, View } from 'react-native';
 import MapView, { Marker } from 'react-native-maps';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocationStore } from '../../stores/locationStore';
 
 const LocationScreen = () => {
@@ -39,7 +40,7 @@ const LocationScreen = () => {
   };
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       <Text style={styles.title}>Report Location</Text>
 
       {loading && <ActivityIndicator size="large" color="#0000ff" />}
@@ -95,7 +96,7 @@ const LocationScreen = () => {
         <Button title="Back" onPress={() => router.back()} />
         <Button title="Next" onPress={() => router.back()} disabled={!location} />
       </View>
-    </View>
+    </SafeAreaView>
   );
 };
 

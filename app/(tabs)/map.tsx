@@ -66,9 +66,9 @@ export default function MapScreen() {
         showsUserLocation
         showsMyLocationButton
       >
-        {reports.map((report) => (
+        {reports.map((report, index) => (
           <Marker
-            key={report.id}
+            key={report.id || `report-${index}`} // Ensure unique key; fallback to index if id is missing
             coordinate={{
               latitude: report.location.latitude,
               longitude: report.location.longitude,

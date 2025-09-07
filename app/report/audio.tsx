@@ -1,10 +1,10 @@
-
 import React from 'react';
 import { View, Text, Button, StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAudioStore } from '../../stores/audioStore';
 import { playSound } from '../../lib/audioService';
 import { router } from 'expo-router';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 const AudioScreen = () => {
   const { isRecording, recordingUri, start, stop, reset, error } = useAudioStore();
@@ -16,7 +16,7 @@ const AudioScreen = () => {
   };
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       <Text style={styles.title}>Add a Voice Note</Text>
       <Text style={styles.instructions}>
         You can add a voice note to provide more details about the issue.
@@ -52,7 +52,7 @@ const AudioScreen = () => {
         <Button title="Back" onPress={() => router.back()} />
         <Button title="Next" onPress={() => router.back()} />
       </View>
-    </View>
+    </SafeAreaView>
   );
 };
 
