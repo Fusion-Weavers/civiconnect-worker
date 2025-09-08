@@ -1,12 +1,27 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
+import { useEffect } from "react";
 import { ScrollView, StatusBar, Text, TouchableOpacity, View } from "react-native";
 import { useAuth } from "../../contexts/AuthContext";
+import { useLocationStore } from "../../stores/locationStore";
 
 export default function HomeScreen() {
   const { user, isAuthenticated, isGuestMode, logout } = useAuth();
+  const { permissionGranted, fetchLocation, loading: locationLoading, error: locationError } = useLocationStore();
+
+  // Check location permissions on mount to avoid issues later
+  useEffect(() => {
+    if (permissionGranted === null) {
+      fetchLocation();
+    }
+  }, [permissionGranted, fetchLocation]);
 
   const handleReportIssue = () => {
+    if (permissionGranted === false) {
+      // If permissions are denied, prompt user or show error
+      alert("Location access is required to report issues. Please enable it in settings.");
+      return;
+    }
     router.push("/report/create");
   };
 
@@ -36,6 +51,8 @@ export default function HomeScreen() {
         <Text className="text-base text-white/70">
           Your voice for a better community.
         </Text>
+        {locationLoading && <Text className="text-white/70 mt-2">Checking location access...</Text>}
+        {locationError && <Text className="text-red-300 mt-2">Location error: {locationError}</Text>}
       </View>
 
       <ScrollView showsVerticalScrollIndicator={false}>
@@ -48,10 +65,11 @@ export default function HomeScreen() {
             <TouchableOpacity
               className="bg-primary p-4 rounded-xl flex-row items-center justify-center mb-3"
               onPress={handleReportIssue}
+              disabled={locationLoading}
             >
               <Ionicons name="add-circle-outline" size={22} color="white" />
               <Text className="text-white font-semibold text-center ml-2 text-base">
-                Report a New Issue
+                Report a New Issues
               </Text>
             </TouchableOpacity>
 
