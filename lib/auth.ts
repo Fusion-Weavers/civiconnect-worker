@@ -1,6 +1,7 @@
 import {
   createUserWithEmailAndPassword,
   User as FirebaseUser,
+  updatePassword,
   getAuth,
   onAuthStateChanged,
   signInWithEmailAndPassword,
@@ -121,5 +122,23 @@ export class AuthService {
     // Firebase handles token validation automatically,
     // but you could add custom validation here if needed.
     return !!token;
+  }
+
+  static async updatePassword(password: string): Promise<void> {
+    const user = this.auth.currentUser;
+    if (user) {
+      await updatePassword(user, password);
+    } else {
+      throw new Error("No authenticated user found.");
+    }
+  }
+
+  static async updateUserProfile(displayName: string): Promise<void> {
+    const user = this.auth.currentUser;
+    if (user) {
+      await updateProfile(user, { displayName });
+    } else {
+      throw new Error("No authenticated user found.");
+    }
   }
 }

@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Text, View } from "react-native";
 import MapView, { Marker, PROVIDER_GOOGLE } from "react-native-maps";
-import { reportDB } from "../../lib/database";
-import { IssueReport } from "../../types";
+import { reportDB } from "../lib/database";
+import { IssueReport } from "../types";
 
 const getMarkerColor = (priority: IssueReport["priority"]) => {
   switch (priority) {

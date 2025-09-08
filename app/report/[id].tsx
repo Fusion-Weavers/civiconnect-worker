@@ -94,6 +94,28 @@ export default function ReportDetailsScreen() {
           
         </View>
 
+        {/* Event Log Section */}
+        {report.eventLog && report.eventLog.length > 0 && (
+          <View className="mt-4 p-6 bg-white">
+            <Text className="text-xl font-bold text-gray-900 mb-4">History</Text>
+            <View>
+              {report.eventLog.slice().sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()).map((event) => (
+                <View key={event.id} className="flex-row items-start mb-4">
+                  <View className="w-10 h-10 rounded-full bg-gray-100 items-center justify-center mr-4">
+                    <Ionicons name="time-outline" size={24} color="#6b7280" />
+                  </View>
+                  <View className="flex-1">
+                    <Text className="text-gray-800 font-semibold">{event.description}</Text>
+                    <Text className="text-gray-500 text-xs mt-1">
+                      {new Date(event.timestamp).toLocaleString()}
+                    </Text>
+                  </View>
+                </View>
+              ))}
+            </View>
+          </View>
+        )}
+
         {/* Comments Section */}
         <View className="mt-4 p-6 bg-white">
           <Text className="text-xl font-bold text-gray-900">Comments</Text>

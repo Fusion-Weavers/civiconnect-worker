@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import { addDoc, collection } from "firebase/firestore";
+import { doc, setDoc } from "firebase/firestore";
 import React, { useEffect, useState } from "react";
 import { useAuth } from "../../contexts/AuthContext";
 import { db } from "../../lib/firebase";
@@ -254,10 +254,13 @@ export default function CreateReportScreen() {
     if (isSubmitting) return;
     setIsSubmitting(true);
 
+    const reportId = Math.floor(100000 + Math.random() * 900000).toString();
+
     const { id, ...sanitizedFormData } = formData;
 
-    const reportData: Omit<IssueReport, 'id'> = {
+    const reportData: IssueReport = {
       ...sanitizedFormData,
+      id: reportId,
       reporter: {
         isAnonymized: anonymized || false,
         userId: user?.id,
@@ -267,16 +270,21 @@ export default function CreateReportScreen() {
       updatedAt: new Date().toISOString(),
       comments: [],
       internalNotes: [],
-      eventLog: [],
-    } as Omit<IssueReport, 'id'>;
+      eventLog: [
+        {
+          id: `${Date.now()}`,
+          timestamp: new Date().toISOString(),
+          description: "Report created successfully.",
+        },
+      ],
+    } as IssueReport;
 
     try {
-      // Save to Firestore
-      await addDoc(collection(db, "reports"), reportData);
+      await setDoc(doc(db, "reports", reportId), reportData);
 
       Alert.alert(
         "Report Created",
-        "Your report has been submitted successfully!",
+        `Your report has been submitted successfully with ID: ${reportId}`,
         [{ text: "OK", onPress: () => router.back() }]
       );
     } catch (error) {

@@ -1,10 +1,15 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import React, { FC, useEffect, useState } from "react";
-import { ScrollView, StatusBar, Text, TouchableOpacity, View } from "react-native";
+import { Alert, Modal, ScrollView, StatusBar, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { ActionRow, SettingRow } from "../../components/InfoRows";
 import { LoadingScreen } from "../../components/LoadingScreen";
 import { useAuth } from "../../contexts/AuthContext";
+import { AuthService } from "../../lib/auth";
+import { userDB } from "../../lib/database";
+import { collection, onSnapshot, query, where } from "firebase/firestore";
+import { db } from "../../lib/firebase";
+import { IssueReport } from "../../types";
 
 // Type Definition and Component for the Impact Stats
 type ImpactStatProps = { value: number; label: string; color: string; };
@@ -16,10 +21,15 @@ const ImpactStat: FC<ImpactStatProps> = ({ value, label, color }) => (
 );
 
 export default function ProfileScreen() {
-  const { user, isAuthenticated, isLoading, logout } = useAuth();
+  const { user, isAuthenticated, isLoading, logout, updateUser } = useAuth();
   const [notifications, setNotifications] = useState(true);
   const [locationSharing, setLocationSharing] = useState(true);
   const [anonymousReporting, setAnonymousReporting] = useState(false);
+  const [isEditModalVisible, setEditModalVisible] = useState(false);
+  const [newName, setNewName] = useState(user?.name || "");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [stats, setStats] = useState({ reports: 0, resolved: 0, pending: 0 });
 
   useEffect(() => {
     if (user?.preferences) {
@@ -27,6 +37,30 @@ export default function ProfileScreen() {
       setLocationSharing(user.preferences.locationSharing);
       setAnonymousReporting(user.preferences.anonymousReporting);
     }
+
+    if (!user?.id) return;
+
+    const reportsCollection = collection(db, "reports");
+    const q = query(reportsCollection, where("reporter.userId", "==", user.id));
+
+    const unsubscribe = onSnapshot(q, (querySnapshot) => {
+      let resolved = 0;
+      let pending = 0;
+      const reportsCount = querySnapshot.size;
+
+      querySnapshot.forEach((doc) => {
+        const report = doc.data() as IssueReport;
+        if (report.status === 'Resolved') {
+          resolved++;
+        } else if (report.status === 'Reported' || report.status === 'In Progress') {
+          pending++;
+        }
+      });
+
+      setStats({ reports: reportsCount, resolved, pending });
+    });
+
+    return () => unsubscribe();
   }, [user]);
 
   const handlePreferenceChange = (
@@ -39,6 +73,35 @@ export default function ProfileScreen() {
   const handleSignOut = async () => {
     await logout();
     router.replace("/(auth)/login");
+  };
+
+  const handleSaveProfile = async () => {
+    if (newName !== user?.name) {
+      try {
+        await AuthService.updateUserProfile(newName);
+        await userDB.update(user!.id, { name: newName });
+        updateUser({ name: newName });
+        Alert.alert("Success", "Your name has been updated.");
+      } catch (error) {
+        console.error("Error updating name:", error);
+        Alert.alert("Error", "Could not update your name.");
+      }
+    }
+
+    if (newPassword) {
+      if (newPassword !== confirmPassword) {
+        Alert.alert("Error", "Passwords do not match.");
+        return;
+      }
+      try {
+        await AuthService.updatePassword(newPassword);
+        Alert.alert("Success", "Your password has been updated.");
+      } catch (error) {
+        Alert.alert("Error", "Could not update your password. Please try again later.");
+      }
+    }
+
+    setEditModalVisible(false);
   };
 
   if (isLoading) return <LoadingScreen message="Loading profile..." />;
@@ -81,7 +144,7 @@ export default function ProfileScreen() {
             <Text className="text-xl font-bold text-white shadow-sm">{user.name}</Text>
             <Text className="text-sm text-white/80">{user.email}</Text>
           </View>
-          <TouchableOpacity className="bg-white/20 p-2 rounded-full">
+          <TouchableOpacity className="bg-white/20 p-2 rounded-full" onPress={() => setEditModalVisible(true)}>
             <Ionicons name="pencil-outline" size={20} color="white" />
           </TouchableOpacity>
         </View>
@@ -92,9 +155,9 @@ export default function ProfileScreen() {
           <View className="bg-white/80 p-4 rounded-2xl mb-6">
             <Text className="text-lg font-semibold text-slate-800 mb-4">Your Impact</Text>
             <View className="flex-row justify-around">
-              <ImpactStat value={0} label="Reports" color="text-primary" />
-              <ImpactStat value={0} label="Resolved" color="text-success" />
-              <ImpactStat value={0} label="Pending" color="text-warning" />
+              <ImpactStat value={stats.reports} label="Reports" color="text-primary" />
+              <ImpactStat value={stats.resolved} label="Resolved" color="text-success" />
+              <ImpactStat value={stats.pending} label="Pending" color="text-warning" />
             </View>
           </View>
           
@@ -126,6 +189,62 @@ export default function ProfileScreen() {
           </TouchableOpacity>
         </View>
       </ScrollView>
+
+      <Modal
+        animationType="slide"
+        transparent={true}
+        visible={isEditModalVisible}
+        onRequestClose={() => {
+          setEditModalVisible(!isEditModalVisible);
+        }}
+      >
+        <View className="flex-1 justify-center items-center bg-black/50">
+          <View className="bg-white rounded-2xl p-6 w-11/12">
+            <Text className="text-xl font-bold text-gray-900 mb-4">Edit Profile</Text>
+            
+            <Text className="text-sm font-medium text-gray-600 mb-2">Name</Text>
+            <TextInput
+              className="bg-gray-100 border border-gray-200 rounded-xl p-4 text-base mb-4"
+              value={newName}
+              onChangeText={setNewName}
+              placeholder="Enter your new name"
+            />
+
+            <Text className="text-sm font-medium text-gray-600 mb-2">New Password</Text>
+            <TextInput
+              className="bg-gray-100 border border-gray-200 rounded-xl p-4 text-base mb-4"
+              value={newPassword}
+              onChangeText={setNewPassword}
+              placeholder="Enter new password"
+              secureTextEntry
+            />
+
+            <Text className="text-sm font-medium text-gray-600 mb-2">Confirm New Password</Text>
+            <TextInput
+              className="bg-gray-100 border border-gray-200 rounded-xl p-4 text-base mb-6"
+              value={confirmPassword}
+              onChangeText={setConfirmPassword}
+              placeholder="Confirm new password"
+              secureTextEntry
+            />
+
+            <View className="flex-row space-x-3">
+              <TouchableOpacity
+                className="flex-1 bg-gray-100 rounded-lg py-3 items-center"
+                onPress={() => setEditModalVisible(false)}
+              >
+                <Text className="text-gray-700 font-semibold">Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                className="flex-1 bg-primary rounded-lg py-3 items-center"
+                onPress={handleSaveProfile}
+              >
+                <Text className="text-white font-semibold">Save</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }

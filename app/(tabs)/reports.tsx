@@ -78,7 +78,7 @@ const ReportCard = ({ report }: { report: IssueReport }) => {
       <TouchableOpacity onPress={() => !isMock && router.push(`/report/${report.id}`)} disabled={isMock}>
         <View className="flex-row items-start">
           <View className="flex-1">
-            <Text className="text-base font-bold text-gray-800 leading-snug">{report.title}</Text>
+            <Text className="text-base font-bold text-gray-800 leading-snug"><Text className="text-blue-600 font-bold">#{report.id} </Text>{report.title}</Text>
             <Text className="text-sm text-gray-500 mt-1.5">{report.location.address}</Text>
           </View>
           <View className={`flex-row items-center rounded-full px-2.5 py-1 ml-2 ${statusColorClass}`}>
