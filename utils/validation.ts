@@ -103,13 +103,13 @@ export const reportCreationRules = {
     return null;
   },
   priority: (value: string) => {
-    if (!value || !["low", "medium", "high", "emergency"].includes(value)) {
+    if (!value || !["Low", "Medium", "High", "Critical"].includes(value)) {
       return "Please select a valid priority level";
     }
     return null;
   },
-  location: (value: { latitude: number; longitude: number }) => {
-    if (!value || !isValidLocation(value.latitude, value.longitude)) {
+  location: (value: { lat: number; lng: number }) => {
+    if (!value || !isValidLocation(value.lat, value.lng)) {
       return "Please provide a valid location";
     }
     return null;

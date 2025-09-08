@@ -7,13 +7,13 @@ import CommentForm from "../../components/CommentForm";
 import CommentList from "../../components/CommentList";
 import { useAuth } from "../../contexts/AuthContext";
 import { commentDB, reportDB } from "../../lib/database";
-import { Comment, Report } from "../../types";
+import { Comment, IssueReport } from "../../types";
 
 export default function ReportDetailsScreen() {
   const { id } = useLocalSearchParams();
   const router = useRouter();
   const { user } = useAuth();
-  const [report, setReport] = useState<Report | null>(null);
+  const [report, setReport] = useState<IssueReport | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -50,27 +50,7 @@ export default function ReportDetailsScreen() {
     );
   }
 
-  const handleSupport = async () => {
-    if (!user || !report) return;
-
-    try {
-      // Optimistic UI update
-      setReport(prev => prev ? ({
-        ...prev,
-        supportCount: (prev.supportCount || 0) + 1,
-        supportedBy: [...(prev.supportedBy || []), user.id],
-      }) : null);
-
-      // Pass two arguments: id and updates object
-      await reportDB.update(report.id, {
-        supportCount: (report.supportCount || 0) + 1,
-        supportedBy: [...(report.supportedBy || []), user.id],
-      });
-    } catch (error) {
-      console.error("Error supporting report:", error);
-      // Revert UI on error if needed
-    }
-  };
+  
 
   const handleCommentAdded = async (comment: Omit<Comment, 'id' | 'createdAt'>) => {
     try {
@@ -83,7 +63,7 @@ export default function ReportDetailsScreen() {
     }
   };
 
-  const hasSupported = report.supportedBy?.includes(user?.id || "");
+  
 
   return (
     <SafeAreaView className="flex-1 bg-gray-50">
@@ -111,18 +91,7 @@ export default function ReportDetailsScreen() {
 
           <Text className="text-gray-800 mt-6 text-base">{report.description}</Text>
 
-          <View className="mt-6 flex-row justify-between items-center">
-              <TouchableOpacity 
-                  onPress={handleSupport}
-                  disabled={hasSupported}
-                  className={`flex-row items-center px-4 py-2 rounded-lg ${hasSupported ? 'bg-gray-300' : 'bg-blue-600'}`}>
-                  <Ionicons name={hasSupported ? "heart" : "heart-outline"} size={20} color={hasSupported ? "#6b7280" : "white"} />
-                  <Text className={`ml-2 font-semibold ${hasSupported ? 'text-gray-600' : 'text-white'}`}>
-                      {hasSupported ? "Supported" : "Support"}
-                  </Text>
-              </TouchableOpacity>
-              <Text className="text-gray-600 font-semibold">{report.supportCount} supporters</Text>
-          </View>
+          
         </View>
 
         {/* Comments Section */}

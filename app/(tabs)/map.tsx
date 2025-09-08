@@ -2,16 +2,16 @@ import { useEffect, useState } from "react";
 import { ActivityIndicator, Text, View } from "react-native";
 import MapView, { Marker, PROVIDER_GOOGLE } from "react-native-maps";
 import { reportDB } from "../../lib/database";
-import { Report } from "../../types";
+import { IssueReport } from "../../types";
 
-const getMarkerColor = (priority: Report["priority"]) => {
+const getMarkerColor = (priority: IssueReport["priority"]) => {
   switch (priority) {
-    case "high":
-    case "emergency":
+    case "High":
+    case "Critical":
       return "#EF4444"; // danger
-    case "medium":
+    case "Medium":
       return "#D97706"; // warning
-    case "low":
+    case "Low":
       return "#059669"; // success
     default:
       return "#2F58D2"; // accent
@@ -19,7 +19,7 @@ const getMarkerColor = (priority: Report["priority"]) => {
 };
 
 export default function MapScreen() {
-  const [reports, setReports] = useState<Report[]>([]);
+  const [reports, setReports] = useState<IssueReport[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -70,8 +70,8 @@ export default function MapScreen() {
           <Marker
             key={report.id || `report-${index}`} // Ensure unique key; fallback to index if id is missing
             coordinate={{
-              latitude: report.location.latitude,
-              longitude: report.location.longitude,
+              latitude: report.location.lat,
+              longitude: report.location.lng,
             }}
             pinColor={getMarkerColor(report.priority)}
             title={report.title}

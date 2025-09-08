@@ -96,25 +96,25 @@ export const REPORT_CATEGORIES = {
 
 // Priority levels with descriptions and icons
 export const PRIORITY_LEVELS = {
-  low: {
+  Low: {
     label: "Low Priority",
     description: "Minor issues that can be addressed in routine maintenance",
     color: "#10b981",
     icon: "chevron-down" as const,
   },
-  medium: {
+  Medium: {
     label: "Medium Priority",
     description: "Issues that need attention but are not urgent",
     color: "#f59e0b",
     icon: "remove" as const,
   },
-  high: {
+  High: {
     label: "High Priority",
     description: "Important issues that need prompt attention",
     color: "#ef4444",
     icon: "chevron-up" as const,
   },
-  emergency: {
+  Critical: {
     label: "Emergency",
     description: "Immediate safety hazards requiring urgent response",
     color: "#dc2626",
@@ -124,11 +124,10 @@ export const PRIORITY_LEVELS = {
 
 // Status types
 export const STATUS_TYPES = [
-  { value: "submitted", label: "Submitted", color: "#6B7280" },
-  { value: "under_review", label: "Under Review", color: "#3B82F6" },
-  { value: "assigned", label: "Assigned", color: "#8B5CF6" },
-  { value: "in_progress", label: "In Progress", color: "#F59E0B" },
-  { value: "resolved", label: "Resolved", color: "#10B981" },
+  { value: "Reported", label: "Reported", color: "#6B7280" },
+  { value: "In Progress", label: "In Progress", color: "#3B82F6" },
+  { value: "Resolved", label: "Resolved", color: "#10B981" },
+  { value: "Closed", label: "Closed", color: "#8B5CF6" },
 ];
 
 // Notification types
@@ -182,27 +181,27 @@ export const QUICK_TEMPLATES = {
     description:
       "There is a pothole on the road that needs repair. It poses a risk to vehicles and pedestrians.",
     category: { main: "roads", sub: "potholes" },
-    priority: "medium" as const,
+    priority: "Medium" as const,
   },
   streetlight: {
     title: "Street Light Not Working",
     description:
       "The street light is not functioning, creating a safety hazard in the area.",
     category: { main: "streetlights", sub: "outage" },
-    priority: "medium" as const,
+    priority: "Medium" as const,
   },
   trash: {
     title: "Overflowing Trash Bin",
     description: "The public trash bin is overflowing and needs to be emptied.",
     category: { main: "sanitation", sub: "overflow" },
-    priority: "low" as const,
+    priority: "Low" as const,
   },
   water_leak: {
     title: "Water Leak",
     description:
       "There is a water leak that needs immediate attention to prevent waste and damage.",
     category: { main: "water", sub: "leak" },
-    priority: "high" as const,
+    priority: "High" as const,
   },
 };
 

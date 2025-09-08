@@ -33,10 +33,10 @@ describe("Report Creation Wizard", () => {
     test("priority validation should work correctly", () => {
       expect(reportCreationRules.priority("")).toBeTruthy(); // Empty priority should fail
       expect(reportCreationRules.priority("invalid")).toBeTruthy(); // Invalid priority should fail
-      expect(reportCreationRules.priority("low")).toBeNull(); // Valid priority should pass
-      expect(reportCreationRules.priority("medium")).toBeNull(); // Valid priority should pass
-      expect(reportCreationRules.priority("high")).toBeNull(); // Valid priority should pass
-      expect(reportCreationRules.priority("emergency")).toBeNull(); // Valid priority should pass
+      expect(reportCreationRules.priority("Low")).toBeNull(); // Valid priority should pass
+      expect(reportCreationRules.priority("Medium")).toBeNull(); // Valid priority should pass
+      expect(reportCreationRules.priority("High")).toBeNull(); // Valid priority should pass
+      expect(reportCreationRules.priority("Critical")).toBeNull(); // Valid priority should pass
     });
   });
 
@@ -47,7 +47,7 @@ describe("Report Creation Wizard", () => {
         description:
           "This is a detailed description of the issue that needs to be reported",
         category: { main: "roads", sub: "potholes" },
-        priority: "medium" as const,
+        priority: "Medium" as const,
       };
 
       expect(reportCreationRules.title(validFormData.title)).toBeNull();

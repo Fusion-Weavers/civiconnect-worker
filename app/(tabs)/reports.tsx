@@ -5,41 +5,33 @@ import { ScrollView, StatusBar, Text, TouchableOpacity, View, ActivityIndicator,
 import { useAuth } from "../../contexts/AuthContext";
 import { collection, query, where, onSnapshot, orderBy, doc, updateDoc } from "firebase/firestore";
 import { db } from "../../lib/firebase";
+import { IssueReport } from "../../types"; // Assuming this is the correct, detailed type
 
 // --- Type Definition ---
-type Report = {
-  id: string;
-  title: string;
-  location: string;
-  status: 'Pending' | 'Resolved' | 'InProgress' | 'Archived';
-  date: string;
-  rawDate: Date;
-};
+type StatusFilter = 'All' | 'Reported' | 'In Progress' | 'Resolved' | 'Closed';
 
-type StatusFilter = 'All' | 'Pending' | 'InProgress' | 'Resolved' | 'Archived';
-
-const ReportCard = ({ report }: { report: Report }) => {
+const ReportCard = ({ report }: { report: IssueReport }) => {
   const statusColors: Record<string, string> = {
-    Pending: "bg-yellow-100 text-yellow-800",
+    Reported: "bg-yellow-100 text-yellow-800",
     Resolved: "bg-green-100 text-green-800",
-    InProgress: "bg-blue-100 text-blue-800",
-    Archived: "bg-gray-100 text-gray-800",
+    "In Progress": "bg-blue-100 text-blue-800",
+    Closed: "bg-gray-100 text-gray-800",
   };
   const statusIcons: Record<string, keyof typeof Ionicons.glyphMap> = {
-    Pending: "hourglass-outline",
+    Reported: "hourglass-outline",
     Resolved: "checkmark-circle-outline",
-    InProgress: "build-outline",
-    Archived: "trash-outline",
+    "In Progress": "build-outline",
+    Closed: "trash-outline",
   };
   const statusIconColors: Record<string, string> = {
-    Pending: '#f59e0b',
+    Reported: '#f59e0b',
     Resolved: '#10b981',
-    InProgress: '#3b82f6',
-    Archived: '#6b7280',
+    "In Progress": '#3b82f6',
+    Closed: '#6b7280',
   };
 
   const isMock = report.id === 'mock-report-01';
-  const currentStatus = report.status || 'Pending';
+  const currentStatus = report.status || 'Reported';
   const statusColorClass = statusColors[currentStatus] || 'bg-gray-200 text-gray-800';
   const statusIconName = statusIcons[currentStatus] || 'help-circle-outline';
   const statusIconColor = statusIconColors[currentStatus] || '#6b7280';
@@ -64,18 +56,17 @@ const ReportCard = ({ report }: { report: Report }) => {
   };
 
   const handleDelete = async () => {
-    Alert.alert("Delete Report", "This will archive the report.", [
+    Alert.alert("Archive Report", "This will archive the report.", [
       { text: "Cancel", style: "cancel" },
       {
-        text: "Delete",
-        style: "destructive",
+        text: "Confirm",
         onPress: async () => {
           const reportRef = doc(db, "reports", report.id);
           try {
-            await updateDoc(reportRef, { status: 'Archived' });
+            await updateDoc(reportRef, { status: 'Closed' });
           } catch (e) {
             console.error(e);
-            Alert.alert("Error", "Could not delete report.");
+            Alert.alert("Error", "Could not archive report.");
           }
         },
       },
@@ -88,7 +79,7 @@ const ReportCard = ({ report }: { report: Report }) => {
         <View className="flex-row items-start">
           <View className="flex-1">
             <Text className="text-base font-bold text-gray-800 leading-snug">{report.title}</Text>
-            <Text className="text-sm text-gray-500 mt-1.5">{report.location}</Text>
+            <Text className="text-sm text-gray-500 mt-1.5">{report.location.address}</Text>
           </View>
           <View className={`flex-row items-center rounded-full px-2.5 py-1 ml-2 ${statusColorClass}`}>
             <Ionicons name={statusIconName} size={12} color={statusIconColor} />
@@ -96,12 +87,12 @@ const ReportCard = ({ report }: { report: Report }) => {
           </View>
         </View>
         <View className="border-t border-gray-100 mt-3 pt-2 flex-row justify-between items-center">
-          <Text className="text-xs text-gray-400">{report.date}</Text>
+          <Text className="text-xs text-gray-400">{new Date(report.createdAt).toLocaleDateString()}</Text>
           {!isMock && <Ionicons name="chevron-forward" size={20} color="#94a3b8" />}
         </View>
       </TouchableOpacity>
       {/* Only show actions for active, non-mock reports */}
-      {(currentStatus === 'Pending' || currentStatus === 'InProgress') && !isMock && (
+      {(currentStatus === 'Reported' || currentStatus === 'In Progress') && !isMock && (
         <View className="border-t border-gray-100 mt-3 pt-3 flex-row justify-end space-x-2">
           <TouchableOpacity onPress={handleMarkAsSolved} className="bg-green-100 px-3 py-1.5 rounded-lg flex-row items-center">
             <Ionicons name="checkmark-done-outline" size={16} color="green" />
@@ -109,7 +100,7 @@ const ReportCard = ({ report }: { report: Report }) => {
           </TouchableOpacity>
           <TouchableOpacity onPress={handleDelete} className="bg-red-100 px-3 py-1.5 rounded-lg flex-row items-center">
             <Ionicons name="trash-outline" size={16} color="red" />
-            <Text className="text-red-800 font-semibold text-xs ml-1">Delete</Text>
+            <Text className="text-red-800 font-semibold text-xs ml-1">Archive</Text>
           </TouchableOpacity>
         </View>
       )}
@@ -118,8 +109,8 @@ const ReportCard = ({ report }: { report: Report }) => {
 };
 
 const FilterButton = ({ label, onPress, isActive }: { label: string, onPress: () => void, isActive: boolean }) => (
-  <TouchableOpacity 
-    onPress={onPress} 
+  <TouchableOpacity
+    onPress={onPress}
     className={`px-4 py-2 rounded-full ${isActive ? 'bg-blue-600' : 'bg-white'} border ${isActive ? 'border-blue-600' : 'border-gray-200'} shadow-sm`}
   >
     <Text className={`font-semibold text-sm ${isActive ? 'text-white' : 'text-gray-700'}`}>{label}</Text>
@@ -128,11 +119,11 @@ const FilterButton = ({ label, onPress, isActive }: { label: string, onPress: ()
 
 export default function ReportsScreen() {
   const { isAuthenticated, isGuestMode, user } = useAuth();
-  const [allReports, setAllReports] = useState<Report[]>([]);
+  const [allReports, setAllReports] = useState<IssueReport[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [activeFilter, setActiveFilter] = useState<StatusFilter>('All');
-  
+
   const navigationState = useRootNavigationState();
 
   useEffect(() => {
@@ -141,41 +132,40 @@ export default function ReportsScreen() {
     }
     setLoading(true);
     const reportsCollection = collection(db, "reports");
-    const q = query(reportsCollection, where("userId", "==", user.id), orderBy("createdAt", "desc"));
-    
+    const q = query(reportsCollection, where("reporter.userId", "==", user.id), orderBy("createdAt", "desc"));
+
     const unsubscribe = onSnapshot(q, (querySnapshot) => {
       setError(null);
 
       if (querySnapshot.empty) {
-        const mockReport: Report = {
-            id: 'mock-report-01',
-            title: 'Welcome! Ready to make a difference?',
-            location: 'Tap the + button to submit your first report.',
-            status: 'Pending',
-            date: new Date().toLocaleDateString(),
-            rawDate: new Date(),
+        const mockReport: IssueReport = {
+          id: 'mock-report-01',
+          title: 'Welcome! Ready to make a difference?',
+          description: "",
+          category: { main: "", sub: "" },
+          status: "Reported",
+          priority: "Medium",
+          reporter: { isAnonymized: false },
+          location: { address: 'Tap the + button to submit your first report.', lat: 0, lng: 0 },
+          images: [],
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+          comments: [],
+          internalNotes: [],
+          eventLog: [],
         };
         setAllReports([mockReport]);
       } else {
-        const reportsData: Report[] = querySnapshot.docs.map(doc => {
-          const data = doc.data();
-          const createdAt = data.createdAt?.toDate() ?? new Date();
-          return {
-            id: doc.id,
-            title: String(data.title || 'Untitled Report'),
-            location: String(data.location?.address || 'No address provided'),
-            status: data.status || 'Pending',
-            date: createdAt.toLocaleDateString(),
-            rawDate: createdAt,
-          };
+        const reportsData: IssueReport[] = querySnapshot.docs.map(doc => {
+          return doc.data() as IssueReport;
         });
         setAllReports(reportsData);
       }
       setLoading(false);
     }, (err) => {
-        console.error("Error fetching reports: ", err);
-        setError("Could not load reports. A database index is likely required. Please check the developer console for an error message containing a link to create the index.");
-        setLoading(false);
+      console.error("Error fetching reports: ", err);
+      setError("Could not load reports. A database index is likely required. Please check the developer console for an error message containing a link to create the index.");
+      setLoading(false);
     });
 
     return () => unsubscribe();
@@ -186,13 +176,13 @@ export default function ReportsScreen() {
       ? allReports
       : allReports.filter(r => r.status === activeFilter);
 
-    return filtered.sort((a, b) => b.rawDate.getTime() - a.rawDate.getTime());
+    return filtered.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
   }, [allReports, activeFilter]);
 
   const handleSignIn = () => router.push("/(auth)/login");
   const handleCreateReport = () => router.push("/report/create");
 
-  const filterOptions: StatusFilter[] = ['All', 'Pending', 'InProgress', 'Resolved', 'Archived'];
+  const filterOptions: StatusFilter[] = ['All', 'Reported', 'In Progress', 'Resolved', 'Closed'];
 
   if (!navigationState?.key) {
     return null; // Prevent rendering until navigation is ready
@@ -220,10 +210,10 @@ export default function ReportsScreen() {
       <StatusBar barStyle="dark-content" />
       <View className="bg-white px-6 pb-4 pt-16 border-b border-gray-200">
         <View className="flex-row justify-between items-center">
-            <Text className="text-2xl font-bold text-gray-900">My Reports</Text>
-            <TouchableOpacity className="bg-blue-600 p-2.5 rounded-full" onPress={handleCreateReport}>
-              <Ionicons name="add" size={22} color="white" />
-            </TouchableOpacity>
+          <Text className="text-2xl font-bold text-gray-900">My Reports</Text>
+          <TouchableOpacity className="bg-blue-600 p-2.5 rounded-full" onPress={handleCreateReport}>
+            <Ionicons name="add" size={22} color="white" />
+          </TouchableOpacity>
         </View>
       </View>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 24 }}>
@@ -231,7 +221,7 @@ export default function ReportsScreen() {
           <View className="mb-6">
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingVertical: 4, gap: 8}}>
               {filterOptions.map(option => (
-                <FilterButton 
+                <FilterButton
                   key={option}
                   label={option}
                   onPress={() => setActiveFilter(option)}
@@ -240,7 +230,7 @@ export default function ReportsScreen() {
               ))}
             </ScrollView>
           </View>
-          
+
           {error ? (
             <View className="bg-red-100 p-4 rounded-lg">
               <Text className="text-red-700 font-semibold">Error</Text>
@@ -252,7 +242,6 @@ export default function ReportsScreen() {
               <Text className="text-gray-500 mt-4">Loading reports...</Text>
             </View>
           ) : reportsToDisplay.length === 0 ? (
-            // This case should now only be hit if all reports are filtered out
             <View className="bg-white p-8 rounded-2xl items-center mt-4 shadow-sm">
               <Ionicons name="document-text-outline" size={54} color="#9ca3af" />
               <Text className="text-xl font-bold text-gray-800 mt-4 mb-2">No Reports Found</Text>

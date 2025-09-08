@@ -11,7 +11,7 @@ import {
   updateDoc,
   where,
 } from 'firebase/firestore';
-import { Comment, Notification, Report, User } from '../types';
+import { Comment, Notification, IssueReport, User } from '../types';
 import { db } from './firebase';
 
 // --- DATABASE OPERATIONS (USERS) ---
@@ -61,39 +61,39 @@ export const userDB = {
 // --- DATABASE OPERATIONS (REPORTS) ---
 
 export const reportDB = {
-  insert: async (report: Report): Promise<void> => {
+  insert: async (report: IssueReport): Promise<void> => {
     const reportRef = doc(db, 'reports', report.id);
     await setDoc(reportRef, {
       ...report,
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
     });
   },
 
-  getByUserId: async (userId: string): Promise<Report[]> => {
+  getByUserId: async (userId: string): Promise<IssueReport[]> => {
     const q = query(
       collection(db, 'reports'),
-      where('userId', '==', userId),
+      where('reporter.userId', '==', userId),
       orderBy('createdAt', 'desc')
     );
     const querySnapshot = await getDocs(q);
-    return querySnapshot.docs.map((doc) => doc.data() as Report);
+    return querySnapshot.docs.map((doc) => doc.data() as IssueReport);
   },
 
-  getById: async (reportId: string): Promise<Report | null> => {
+  getById: async (reportId: string): Promise<IssueReport | null> => {
     const reportRef = doc(db, 'reports', reportId);
     const reportSnap = await getDoc(reportRef);
     if (!reportSnap.exists()) return null;
-    return reportSnap.data() as Report;
+    return reportSnap.data() as IssueReport;
   },
 
-  getAll: async (): Promise<Report[]> => {
+  getAll: async (): Promise<IssueReport[]> => {
     const q = query(collection(db, 'reports'), orderBy('createdAt', 'desc'));
     const querySnapshot = await getDocs(q);
-    return querySnapshot.docs.map((doc) => doc.data() as Report);
+    return querySnapshot.docs.map((doc) => doc.data() as IssueReport);
   },
 
-  getReportsByLocation: async (latitude: number, longitude: number, radius: number): Promise<Report[]> => {
+  getReportsByLocation: async (latitude: number, longitude: number, radius: number): Promise<IssueReport[]> => {
     // This is a simplified implementation. For production, use a geo-hashing library.
     const lat = 0.0144927536231884; // degrees per mile
     const lon = 0.0181818181818182;
@@ -105,22 +105,22 @@ export const reportDB = {
 
     const q = query(
       collection(db, 'reports'),
-      where('location.latitude', '>', lowerLat),
-      where('location.latitude', '<', upperLat)
+      where('location.lat', '>', lowerLat),
+      where('location.lat', '<', upperLat)
     );
 
     const querySnapshot = await getDocs(q);
-    const reports = querySnapshot.docs.map((doc) => doc.data() as Report);
+    const reports = querySnapshot.docs.map((doc) => doc.data() as IssueReport);
 
     // Filter by longitude client-side
     return reports.filter(report => {
-      return report.location.longitude > lowerLon && report.location.longitude < upperLon;
+      return report.location.lng > lowerLon && report.location.lng < upperLon;
     });
   },
 
-  update: async (reportId: string, updates: Partial<Report>): Promise<void> => {
+  update: async (reportId: string, updates: Partial<IssueReport>): Promise<void> => {
     const reportRef = doc(db, 'reports', reportId);
-    await updateDoc(reportRef, { ...updates, updatedAt: serverTimestamp() });
+    await updateDoc(reportRef, { ...updates, updatedAt: new Date().toISOString() });
   },
 
   delete: async (reportId: string): Promise<void> => {
@@ -134,7 +134,7 @@ export const reportDB = {
 export const commentDB = {
   insert: async (reportId: string, comment: Comment): Promise<void> => {
     const commentRef = doc(collection(db, 'reports', reportId, 'comments'));
-    await setDoc(commentRef, { ...comment, createdAt: serverTimestamp() });
+    await setDoc(commentRef, { ...comment, createdAt: new Date().toISOString() });
   },
 
   getByReportId: async (reportId: string): Promise<Comment[]> => {
@@ -172,21 +172,5 @@ export const notificationDB = {
     );
     const querySnapshot = await getDocs(q);
     return querySnapshot.size;
-  },
-
-  sendSupportNotification: async (report: Report, supporterId: string): Promise<void> => {
-    if (!report.userId) return;
-
-    const supporter = await userDB.getById(supporterId);
-    const notification: Omit<Notification, 'id' | 'createdAt'> = {
-        userId: report.userId,
-        type: "status_update",
-        title: "New Support on Your Report",
-        body: `${supporter?.name || 'Someone'} supported your report: "${report.title}"`, 
-        data: { reportId: report.id },
-        read: false,
-    };
-
-    await notificationDB.insert(report.userId, notification as Notification);
   },
 };

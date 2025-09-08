@@ -56,7 +56,7 @@ describe("Report Wizard Logic", () => {
         title: "",
         description: "",
         category: { main: "", sub: "" },
-        priority: "medium",
+        priority: "Medium",
       });
 
       const form = initializeForm();
@@ -64,7 +64,7 @@ describe("Report Wizard Logic", () => {
       expect(form.description).toBe("");
       expect(form.category.main).toBe("");
       expect(form.category.sub).toBe("");
-      expect(form.priority).toBe("medium");
+      expect(form.priority).toBe("Medium");
     });
 
     test("should apply template data correctly", () => {
@@ -72,7 +72,7 @@ describe("Report Wizard Logic", () => {
         title: "Pothole Report",
         description: "There is a pothole on the road",
         category: { main: "roads", sub: "potholes" },
-        priority: "medium" as const,
+        priority: "Medium" as const,
       };
 
       const applyTemplate = (
@@ -90,7 +90,7 @@ describe("Report Wizard Logic", () => {
         title: "",
         description: "",
         category: { main: "", sub: "" },
-        priority: "low",
+        priority: "Low",
       };
 
       const updatedForm = applyTemplate(initialForm, template);
@@ -98,7 +98,7 @@ describe("Report Wizard Logic", () => {
       expect(updatedForm.description).toBe("There is a pothole on the road");
       expect(updatedForm.category.main).toBe("roads");
       expect(updatedForm.category.sub).toBe("potholes");
-      expect(updatedForm.priority).toBe("medium");
+      expect(updatedForm.priority).toBe("Medium");
     });
 
     test("should reset subcategory when main category changes", () => {
@@ -114,7 +114,7 @@ describe("Report Wizard Logic", () => {
         title: "Test",
         description: "Test description",
         category: { main: "roads", sub: "potholes" },
-        priority: "medium",
+        priority: "Medium",
       };
 
       const updatedForm = updateCategory(form, "water");
@@ -171,13 +171,13 @@ describe("Report Wizard Logic", () => {
   describe("Emergency Priority Handling", () => {
     test("should require confirmation for emergency priority", () => {
       const requiresConfirmation = (priority: string) => {
-        return priority === "emergency";
+        return priority === "Critical";
       };
 
-      expect(requiresConfirmation("low")).toBe(false);
-      expect(requiresConfirmation("medium")).toBe(false);
-      expect(requiresConfirmation("high")).toBe(false);
-      expect(requiresConfirmation("emergency")).toBe(true);
+      expect(requiresConfirmation("Low")).toBe(false);
+      expect(requiresConfirmation("Medium")).toBe(false);
+      expect(requiresConfirmation("High")).toBe(false);
+      expect(requiresConfirmation("Critical")).toBe(true);
     });
 
     test("should handle emergency confirmation flow", () => {
@@ -185,7 +185,7 @@ describe("Report Wizard Logic", () => {
       let confirmedPriority = "";
 
       const handlePrioritySelect = (priority: string) => {
-        if (priority === "emergency") {
+        if (priority === "Critical") {
           showConfirmation = true;
         } else {
           confirmedPriority = priority;
@@ -193,23 +193,23 @@ describe("Report Wizard Logic", () => {
       };
 
       const confirmEmergency = () => {
-        confirmedPriority = "emergency";
+        confirmedPriority = "Critical";
         showConfirmation = false;
       };
 
       // Test normal priority selection
-      handlePrioritySelect("high");
-      expect(confirmedPriority).toBe("high");
+      handlePrioritySelect("High");
+      expect(confirmedPriority).toBe("High");
       expect(showConfirmation).toBe(false);
 
       // Test emergency priority selection
-      handlePrioritySelect("emergency");
+      handlePrioritySelect("Critical");
       expect(showConfirmation).toBe(true);
-      expect(confirmedPriority).toBe("high"); // Should not change yet
+      expect(confirmedPriority).toBe("High"); // Should not change yet
 
       // Test emergency confirmation
       confirmEmergency();
-      expect(confirmedPriority).toBe("emergency");
+      expect(confirmedPriority).toBe("Critical");
       expect(showConfirmation).toBe(false);
     });
   });

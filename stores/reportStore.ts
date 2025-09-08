@@ -1,25 +1,25 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import { Report } from "../types";
+import { IssueReport } from "../types";
 
 interface ReportState {
   // Draft report for creation wizard
-  draftReport: Partial<Report> | null;
+  draftReport: Partial<IssueReport> | null;
 
   // UI state
   isCreatingReport: boolean;
   currentStep: number;
 
   // Offline reports queue
-  offlineReports: Report[];
+  offlineReports: IssueReport[];
 
   // Actions
-  setDraftReport: (report: Partial<Report> | null) => void;
-  updateDraftReport: (updates: Partial<Report>) => void;
+  setDraftReport: (report: Partial<IssueReport> | null) => void;
+  updateDraftReport: (updates: Partial<IssueReport>) => void;
   setIsCreatingReport: (isCreating: boolean) => void;
   setCurrentStep: (step: number) => void;
-  addOfflineReport: (report: Report) => void;
+  addOfflineReport: (report: IssueReport) => void;
   removeOfflineReport: (reportId: string) => void;
   clearOfflineReports: () => void;
   resetReportCreation: () => void;

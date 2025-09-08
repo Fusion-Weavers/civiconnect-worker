@@ -15,7 +15,7 @@ const CommentForm: React.FC<CommentFormProps> = ({ reportId, onCommentAdded }) =
     if (!user || !content.trim()) return;
 
     // The actual insertion will be handled in the screen to simplify this component
-    onCommentAdded({ content, userId: user.id, reportId });
+        onCommentAdded({ comment: content, userId: user.id });
     setContent('');
   };
 

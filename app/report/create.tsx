@@ -1,22 +1,22 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
+import { addDoc, collection } from "firebase/firestore";
 import React, { useEffect, useState } from "react";
 import { useAuth } from "../../contexts/AuthContext";
-import { addDoc, collection } from "firebase/firestore";
 import { db } from "../../lib/firebase";
+
 import {
+  ActivityIndicator,
   Alert,
+  Image,
   ScrollView,
+  StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
   View,
-  ActivityIndicator,
-  StyleSheet,
-  Image,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import * as ImagePicker from 'expo-image-picker';
 
 import {
   PRIORITY_LEVELS,
@@ -25,35 +25,20 @@ import {
 } from "../../constants";
 import { useCameraStore } from "../../stores/cameraStore";
 import { useLocationStore } from "../../stores/locationStore";
-import { useAudioStore } from "../../stores/audioStore";
-import { ValidationError } from "../../types";
+
+import { IssueReport, ValidationError } from "../../types";
 import { reportCreationRules } from "../../utils/validation";
 
-interface ReportFormData {
-  id: string; 
-  title: string;
-  description: string;
-  category: {
-    main: string;
-    sub: string;
-  };
-  priority: "low" | "medium" | "high" | "emergency";
-  images: string[];
-  location?: {
-    latitude: number;
-    longitude: number;
-    address: string;
-    isAnonymized: boolean;
-  };
-  audio?: string;
-}
+// Add expo-image-picker import here (moved from inside the component)
+import * as ImagePicker from 'expo-image-picker';
 
 // Dynamic Image Gallery component with a masonry layout
-const DynamicImageGallery = ({ images, onImagesChange, onCameraPress, onUploadPress }: {
+const DynamicImageGallery = ({ images, onImagesChange, onCameraPress, onUploadPress, isUploading }: {
   images: string[];
   onImagesChange: (images: string[]) => void;
   onCameraPress: () => void;
   onUploadPress: () => void;
+  isUploading: boolean;
 }) => {
   const handleDeleteImage = (indexToDelete: number) => {
     onImagesChange(images.filter((_, index) => index !== indexToDelete));
@@ -69,16 +54,18 @@ const DynamicImageGallery = ({ images, onImagesChange, onCameraPress, onUploadPr
        <View className="flex-row space-x-3 mb-4">
            <TouchableOpacity
             onPress={onCameraPress}
-            className="flex-1 bg-blue-600 rounded-xl p-4 flex-row items-center justify-center"
+            className={`flex-1 bg-blue-600 rounded-xl p-4 flex-row items-center justify-center ${isUploading ? 'opacity-50' : ''}`}
+            disabled={isUploading}
           >
-            <Ionicons name="camera-outline" size={22} color="white" />
+            {isUploading ? <ActivityIndicator color="white" /> : <Ionicons name="camera-outline" size={22} color="white" />}
             <Text className="text-white font-semibold ml-2 text-base">Take Photo</Text>
           </TouchableOpacity>
            <TouchableOpacity
             onPress={onUploadPress}
-            className="flex-1 bg-gray-100 rounded-xl p-4 flex-row items-center justify-center"
+            className={`flex-1 bg-gray-100 rounded-xl p-4 flex-row items-center justify-center ${isUploading ? 'opacity-50' : ''}`}
+            disabled={isUploading}
           >
-            <Ionicons name="image-outline" size={22} color="#374151" />
+            {isUploading ? <ActivityIndicator /> : <Ionicons name="image-outline" size={22} color="#374151" />}
             <Text className="text-gray-800 font-semibold ml-2 text-base">Upload</Text>
           </TouchableOpacity>
         </View>
@@ -108,33 +95,69 @@ const DynamicImageGallery = ({ images, onImagesChange, onCameraPress, onUploadPr
   );
 };
 
-
 export default function CreateReportScreen() {
   const [currentStep, setCurrentStep] = useState(1);
-  const [formData, setFormData] = useState<Omit<ReportFormData, "id">>({
+  const [formData, setFormData] = useState<Partial<IssueReport>>({
     title: "",
     description: "",
     category: { main: "", sub: "" },
-    priority: "medium",
+    priority: "Medium",
     images: [],
   });
   const [errors, setErrors] = useState<ValidationError[]>([]);
   const [showEmergencyConfirm, setShowEmergencyConfirm] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
+  
+  // Replace handleImageUpload with ImgBB logic
+  const handleImageUpload = async (uri: string): Promise<string | null> => {
+    setIsUploading(true);
+
+    const formDataUpload = new FormData();
+    formDataUpload.append('image', {
+      uri,
+      name: new Date().toISOString() + '_photo.jpg',
+      type: 'image/jpeg',
+    } as any);
+
+    try {
+      const response = await fetch('https://api.imgbb.com/1/upload?key=d717022a6541f7e3b15b41340d185015', {  // Replace with your free ImgBB API key from imgbb.com
+        method: 'POST',
+        body: formDataUpload,
+      });
+      const data = await response.json();
+      if (data.success) {
+        return data.data.url;
+      } else {
+        throw new Error('Upload failed');
+      }
+    } catch (error) {
+      console.error('Error uploading image to ImgBB:', error);
+      Alert.alert('Upload Error', 'Failed to upload image. Please try again.');
+      return null;
+    } finally {
+      setIsUploading(false);
+    }
+  };
 
   const { user } = useAuth();
   const { capturedImage, setCapturedImage } = useCameraStore();
   const { location, address, anonymized } = useLocationStore();
-  const { recordingUri, reset: resetAudio } = useAudioStore();
 
+  // Fixed: Proper async handling in useEffect
   useEffect(() => {
     if (capturedImage) {
-      setFormData((prev) => ({
-        ...prev,
-        images: [...prev.images, capturedImage],
-      }));
-      setCapturedImage(null); 
-      setErrors((prev) => prev.filter((error) => error.field !== "images"));
+      (async () => {
+        const url = await handleImageUpload(capturedImage);
+        if (url) {
+          setFormData((prev) => ({
+            ...prev,
+            images: [...(prev.images || []), url],
+          }));
+        }
+        setCapturedImage(null);
+        setErrors((prev) => prev.filter((error) => error.field !== "images"));
+      })();
     }
   }, [capturedImage, setCapturedImage]);
 
@@ -143,24 +166,14 @@ export default function CreateReportScreen() {
       setFormData((prev) => ({
         ...prev,
         location: {
-          latitude: location.coords.latitude,
-          longitude: location.coords.longitude,
+          lat: location.coords.latitude,
+          lng: location.coords.longitude,
           address: address || "",
-          isAnonymized: anonymized || false,
         },
       }));
       setErrors((prev) => prev.filter((error) => error.field !== "location"));
     }
-  }, [location, address, anonymized]);
-
-  useEffect(() => {
-    if (recordingUri) {
-      setFormData((prev) => ({
-        ...prev,
-        audio: recordingUri,
-      }));
-    }
-  }, [recordingUri]);
+  }, [location, address]);
 
   const totalSteps = 5;
 
@@ -172,32 +185,32 @@ export default function CreateReportScreen() {
     let stepErrors: ValidationError[] = [];
 
     switch (currentStep) {
-      case 1: 
-        if (!formData.category.main) {
+      case 1:
+        if (!formData.category?.main) {
           stepErrors.push({
             field: "category",
             message: "Please select a category",
           });
         }
-        if (!formData.category.sub) {
+        if (!formData.category?.sub) {
           stepErrors.push({
             field: "subcategory",
             message: "Please select a subcategory",
           });
         }
         break;
-      case 2: 
-        const titleError = reportCreationRules.title(formData.title);
+      case 2:
+        const titleError = reportCreationRules.title(formData.title || "");
         if (titleError) {
           stepErrors.push({ field: "title", message: titleError });
         }
-        const descError = reportCreationRules.description(formData.description);
+        const descError = reportCreationRules.description(formData.description || "");
         if (descError) {
           stepErrors.push({ field: "description", message: descError });
         }
         break;
-      case 3: 
-        if (formData.images.length === 0) {
+      case 3:
+        if ((formData.images || []).length === 0) {
           stepErrors.push({
             field: "images",
             message: "Please add at least one photo",
@@ -231,7 +244,7 @@ export default function CreateReportScreen() {
   const handleBack = () => {
     if (currentStep > 1) {
       setCurrentStep(currentStep - 1);
-      setErrors([]); 
+      setErrors([]);
     } else {
       router.back();
     }
@@ -241,12 +254,21 @@ export default function CreateReportScreen() {
     if (isSubmitting) return;
     setIsSubmitting(true);
 
-    // Compose the report data
-    const reportData = {
-      ...formData,
-      userId: user?.id,
-      createdAt: new Date(),
-    };
+    const { id, ...sanitizedFormData } = formData;
+
+    const reportData: Omit<IssueReport, 'id'> = {
+      ...sanitizedFormData,
+      reporter: {
+        isAnonymized: anonymized || false,
+        userId: user?.id,
+      },
+      status: "Reported",
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      comments: [],
+      internalNotes: [],
+      eventLog: [],
+    } as Omit<IssueReport, 'id'>;
 
     try {
       // Save to Firestore
@@ -257,7 +279,6 @@ export default function CreateReportScreen() {
         "Your report has been submitted successfully!",
         [{ text: "OK", onPress: () => router.back() }]
       );
-      resetAudio();
     } catch (error) {
       console.error("Error submitting report:", error);
       Alert.alert(
@@ -285,9 +306,9 @@ export default function CreateReportScreen() {
   };
 
   const handlePrioritySelect = (
-    priority: "low" | "medium" | "high" | "emergency"
+    priority: "Low" | "Medium" | "High" | "Critical"
   ) => {
-    if (priority === "emergency") {
+    if (priority === "Critical") {
       setShowEmergencyConfirm(true);
     } else {
       setFormData({ ...formData, priority });
@@ -295,7 +316,7 @@ export default function CreateReportScreen() {
   };
 
   const confirmEmergencyPriority = () => {
-    setFormData({ ...formData, priority: "emergency" });
+    setFormData({ ...formData, priority: "Critical" });
     setShowEmergencyConfirm(false);
   };
 
@@ -322,23 +343,18 @@ export default function CreateReportScreen() {
     });
 
     if (!result.canceled) {
-        const uris = result.assets.map(asset => asset.uri);
-        setFormData(prev => ({ ...prev, images: [...prev.images, ...uris] }));
+        for (const asset of result.assets) {
+          const url = await handleImageUpload(asset.uri);
+          if (url) {
+            setFormData(prev => ({ ...prev, images: [...(prev.images || []), url] }));
+          }
+        }
     }
   };
 
   const handleLocationPress = () => {
     router.push("/report/location");
   };
-
-  const handleAudioPress = () => {
-    router.push("/report/audio");
-  };
-
-  const handleDeleteAudio = () => {
-    setFormData(prev => ({...prev, audio: undefined}));
-    resetAudio();
-  }
 
   const renderStepIndicator = () => (
     <View className="flex-row justify-center items-center mb-6">
@@ -413,7 +429,7 @@ export default function CreateReportScreen() {
                 })
               }
               className={`w-[48%] p-4 rounded-xl items-center justify-center mb-3 ${
-                formData.category.main === key
+                formData.category?.main === key
                   ? "bg-blue-100 border border-blue-400"
                   : "bg-gray-50 border border-gray-200"
               }`}
@@ -422,12 +438,12 @@ export default function CreateReportScreen() {
                 name={category.icon}
                 size={28}
                 color={
-                  formData.category.main === key ? "#3b82f6" : "#4b5563"
+                  formData.category?.main === key ? "#3b82f6" : "#4b5563"
                 }
               />
               <Text
                 className={`mt-2 text-center text-sm font-semibold ${
-                  formData.category.main === key
+                  formData.category?.main === key
                     ? "text-blue-800"
                     : "text-gray-800"
                 }`}
@@ -437,14 +453,14 @@ export default function CreateReportScreen() {
             </TouchableOpacity>
           ))}
         </View>
-        {getFieldError("category") && !formData.category.main && (
+        {getFieldError("category") && !formData.category?.main && (
           <Text className="text-red-500 text-sm mt-2">
             {getFieldError("category")}
           </Text>
         )}
 
         {/* Subcategory Selection */}
-        {formData.category.main && (
+        {formData.category?.main && (
           <View className="mt-5 pt-5 border-t border-gray-200">
             <Text className="text-md font-semibold text-gray-800 mb-3">
               Can you be more specific? *
@@ -452,26 +468,26 @@ export default function CreateReportScreen() {
             <View className="flex-row flex-wrap gap-2">
               {Object.entries(
                 REPORT_CATEGORIES[
-                  formData.category.main as keyof typeof REPORT_CATEGORIES
-                ].subcategories
+                  (formData.category?.main || "") as keyof typeof REPORT_CATEGORIES
+                ]?.subcategories || {}
               ).map(([key, label]) => (
                 <TouchableOpacity
                   key={key}
                   onPress={() =>
                     setFormData({
                       ...formData,
-                      category: { ...formData.category, sub: key },
+                      category: { ...formData.category!, sub: key },
                     })
                   }
                   className={`px-4 py-2 rounded-full ${
-                    formData.category.sub === key
+                    formData.category?.sub === key
                       ? "bg-blue-600"
                       : "bg-gray-100"
                   }`}
                 >
                   <Text
                     className={`text-sm font-semibold ${
-                      formData.category.sub === key
+                      formData.category?.sub === key
                         ? "text-white"
                         : "text-gray-700"
                     }`}
@@ -544,7 +560,7 @@ export default function CreateReportScreen() {
             Issue Title *
           </Text>
           <TextInput
-            value={formData.title}
+            value={formData.title || ""}
             onChangeText={(text) => setFormData({ ...formData, title: text })}
             placeholder="e.g., Large Pothole on Main Street"
             className={`bg-gray-50 border border-gray-200 rounded-xl p-4 text-base ${
@@ -561,7 +577,7 @@ export default function CreateReportScreen() {
               <Text className="text-gray-500 text-sm">Min 5 characters</Text>
             )}
             <Text className="text-gray-500 text-sm">
-              {formData.title.length}/100
+              {(formData.title || "").length}/100
             </Text>
           </View>
         </View>
@@ -572,7 +588,7 @@ export default function CreateReportScreen() {
             Detailed Description *
           </Text>
           <TextInput
-            value={formData.description}
+            value={formData.description || ""}
             onChangeText={(text) =>
               setFormData({ ...formData, description: text })
             }
@@ -596,49 +612,13 @@ export default function CreateReportScreen() {
               <Text className="text-gray-500 text-sm">Min 10 characters</Text>
             )}
             <Text className="text-gray-500 text-sm">
-              {formData.description.length}/1000
+              {(formData.description || "").length}/1000
             </Text>
           </View>
         </View>
       </View>
 
-      {/* Audio Card */}
-      <View className="bg-white rounded-2xl shadow-sm p-5 mb-6">
-        <Text className="text-lg font-semibold text-gray-900 mb-4">
-          Add a Voice Note (Optional)
-        </Text>
-        {!formData.audio ? (
-           <TouchableOpacity
-            onPress={handleAudioPress}
-            className="bg-gray-50 border border-dashed border-gray-300 rounded-xl p-6 flex-col items-center justify-center"
-          >
-            <Ionicons name="mic-outline" size={32} color="#6b7280" />
-            <Text className="text-gray-600 font-semibold mt-2">Tap to Record</Text>
-          </TouchableOpacity>
-        ) : (
-          <View>
-            <View className="bg-blue-50 border border-blue-200 rounded-xl p-4 flex-row items-center">
-                <Ionicons name="mic" size={24} color="#2563eb" />
-                <View className="flex-1 h-1 bg-blue-200 mx-4 rounded-full" />
-                <Text className="text-blue-700 font-semibold">Attached</Text>
-            </View>
-             <View className="flex-row space-x-3 mt-3">
-                <TouchableOpacity
-                    onPress={handleAudioPress}
-                    className="flex-1 bg-gray-100 rounded-xl py-3 items-center justify-center"
-                >
-                    <Text className="text-gray-800 font-semibold">Record New</Text>
-                </TouchableOpacity>
-                 <TouchableOpacity
-                    onPress={handleDeleteAudio}
-                    className="flex-1 bg-red-50 border border-red-200 rounded-xl py-3 items-center justify-center"
-                >
-                    <Text className="text-red-700 font-semibold">Delete</Text>
-                </TouchableOpacity>
-            </View>
-          </View>
-        )}
-      </View>
+      
     </ScrollView>
   );
 
@@ -654,10 +634,11 @@ export default function CreateReportScreen() {
         </Text>
 
         <DynamicImageGallery
-          images={formData.images}
+          images={formData.images || []}
           onImagesChange={handleImagesChange}
           onCameraPress={handleCameraPress}
           onUploadPress={handleImagePicker}
+          isUploading={isUploading}
         />
 
         {getFieldError("images") && (
@@ -736,7 +717,7 @@ export default function CreateReportScreen() {
             <View>
               <Text className="text-sm font-medium text-gray-600">Title</Text>
               <Text className="text-base text-gray-900">
-                {formData.title}
+                {formData.title || "N/A"}
               </Text>
             </View>
 
@@ -745,20 +726,9 @@ export default function CreateReportScreen() {
                 Category
               </Text>
               <Text className="text-base text-gray-900">
-                {
-                  REPORT_CATEGORIES[
-                    formData.category.main as keyof typeof REPORT_CATEGORIES
-                  ]?.label
-                }{" "}
-                →{" "}
-                {
-                  REPORT_CATEGORIES[
-                    formData.category.main as keyof typeof REPORT_CATEGORIES
-                  ]?.subcategories[
-                    formData.category
-                      .sub as keyof (typeof REPORT_CATEGORIES)[keyof typeof REPORT_CATEGORIES]["subcategories"]
-                  ]
-                }
+                {formData.category?.main && REPORT_CATEGORIES[formData.category.main as keyof typeof REPORT_CATEGORIES]
+                  ? `${REPORT_CATEGORIES[formData.category.main as keyof typeof REPORT_CATEGORIES]?.label} → ${REPORT_CATEGORIES[formData.category.main as keyof typeof REPORT_CATEGORIES]?.subcategories[(formData.category?.sub || "") as keyof (typeof REPORT_CATEGORIES)[keyof typeof REPORT_CATEGORIES]["subcategories"]] || "N/A"}`
+                  : "N/A"}
               </Text>
             </View>
 
@@ -768,15 +738,15 @@ export default function CreateReportScreen() {
               </Text>
               <View className="flex-row items-center">
                 <Ionicons
-                  name={PRIORITY_LEVELS[formData.priority].icon}
+                  name={PRIORITY_LEVELS[formData.priority || "Medium"].icon}
                   size={16}
-                  color={PRIORITY_LEVELS[formData.priority].color}
+                  color={PRIORITY_LEVELS[formData.priority || "Medium"].color}
                 />
                 <Text
                   className="ml-2 font-medium"
-                  style={{ color: PRIORITY_LEVELS[formData.priority].color }}
+                  style={{ color: PRIORITY_LEVELS[formData.priority || "Medium"].color }}
                 >
-                  {PRIORITY_LEVELS[formData.priority].label}
+                  {PRIORITY_LEVELS[formData.priority || "Medium"].label}
                 </Text>
               </View>
             </View>
@@ -786,7 +756,7 @@ export default function CreateReportScreen() {
                 Description
               </Text>
               <Text className="text-base text-gray-900">
-                {formData.description}
+                {formData.description || "N/A"}
               </Text>
             </View>
 
@@ -795,8 +765,7 @@ export default function CreateReportScreen() {
                 Photos
               </Text>
               <Text className="text-base text-gray-900">
-                {formData.images.length} photo
-                {formData.images.length !== 1 ? "s" : ""} attached
+                {(formData.images || []).length} photo{(formData.images || []).length !== 1 ? "s" : ""} attached
               </Text>
             </View>
 
@@ -810,9 +779,8 @@ export default function CreateReportScreen() {
                     {formData.location.address}
                   </Text>
                   <Text className="text-sm text-gray-500">
-                    {formData.location.latitude.toFixed(6)},{" "}
-                    {formData.location.longitude.toFixed(6)}
-                    {formData.location.isAnonymized ? " (Anonymized)" : ""}
+                    {formData.location.lat.toFixed(6)},{" "}
+                    {formData.location.lng.toFixed(6)}
                   </Text>
                 </View>
               ) : (
@@ -820,15 +788,6 @@ export default function CreateReportScreen() {
                   No location selected
                 </Text>
               )}
-            </View>
-
-            <View>
-              <Text className="text-sm font-medium text-gray-600">
-                Voice Note
-              </Text>
-              <Text className="text-base text-gray-900">
-                {formData.audio ? "Voice note attached" : "No voice note"}
-              </Text>
             </View>
           </View>
         </View>

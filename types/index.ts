@@ -20,45 +20,65 @@ export interface User {
   updatedAt: Date;
 }
 
-export interface Report {
-  id: string;
-  userId?: string; // Optional for guest reports
+export interface IssueReport {
+  id: string;  // Firestore docId or generated
   title: string;
   description: string;
+
   category: {
-    main: string;
-    sub: string;
+    main: string;   // e.g., "Sanitation", "Roads"
+    sub?: string;   // e.g., "Overflow", "Pothole"
   };
-  priority: "low" | "medium" | "high" | "emergency";
-  status:
-    | "submitted"
-    | "under_review"
-    | "assigned"
-    | "in_progress"
-    | "resolved";
-  location: {
-    latitude: number;
-    longitude: number;
-    address: string;
+
+  status: "Reported" | "In Progress" | "Resolved" | "Closed";
+  priority: "Low" | "Medium" | "High" | "Critical";
+
+  reporter: {
     isAnonymized: boolean;
+    name?: string;     // optional if anonymized
+    contact?: string;  // email/phone
+    userId?: string;   // Firebase Auth UID if available
   };
-  images: string[];
-  voiceNote?: string;
-  assignedDepartment?: string;
-  supportCount: number;
-  supportedBy: string[];
-  createdAt: Date;
-  updatedAt: Date;
-  resolvedAt?: Date;
+
+  location: {
+    address: string;
+    lat: number;
+    lng: number;
+  };
+
+  images: string[]; // URLs or storage paths
+
+  assignedTo?: {
+    departmentId: string;
+    officerId?: string;
+  };
+
+  createdAt: string; // ISO string (UTC)
+  updatedAt: string; // ISO string (UTC)
+
+  comments: Comment[];
+  internalNotes: Note[];
+  eventLog: EventLog[];
 }
 
 export interface Comment {
   id: string;
-  reportId: string;
   userId: string;
-  content: string;
-  isOfficial: boolean; // From municipal authority
-  createdAt: Date;
+  comment: string;
+  createdAt: string; // ISO string
+}
+
+export interface Note {
+  id: string;
+  userId: string;
+  note: string;
+  createdAt: string;
+}
+
+export interface EventLog {
+  id: string;
+  timestamp: string; // ISO string
+  description: string;
 }
 
 export interface Notification {

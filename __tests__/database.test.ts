@@ -5,7 +5,7 @@ import {
   commentDB,
   notificationDB,
 } from '../lib/database';
-import { Comment, Notification, Report, User } from '../types';
+import { Comment, Notification, IssueReport, User } from '../types';
 
 jest.mock('../lib/firebase', () => ({
   db: {
@@ -47,27 +47,31 @@ describe('Database', () => {
   });
 
   describe('Report Operations', () => {
-    const mockReport: Report = {
+    const mockReport: IssueReport = {
       id: 'report-1',
-      userId: 'user-1',
       title: 'Pothole on Main Street',
       description: 'Large pothole causing traffic issues',
       category: {
         main: 'Roads',
         sub: 'Potholes',
       },
-      priority: 'high',
-      status: 'submitted',
-      location: {
-        latitude: 40.7128,
-        longitude: -74.006,
-        address: '123 Main St, New York, NY',
+      priority: 'High',
+      status: 'Reported',
+      reporter: {
         isAnonymized: false,
+        userId: 'user-1',
+      },
+      location: {
+        lat: 40.7128,
+        lng: -74.006,
+        address: '123 Main St, New York, NY',
       },
       images: ['image1.jpg', 'image2.jpg'],
-      supportCount: 0,
-      createdAt: new Date(),
-      updatedAt: new Date(),
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      comments: [],
+      internalNotes: [],
+      eventLog: [],
     };
 
     it('should insert and retrieve a report', async () => {
@@ -79,11 +83,9 @@ describe('Database', () => {
   describe('Comment Operations', () => {
     const mockComment: Comment = {
       id: 'comment-1',
-      reportId: 'report-1',
       userId: 'user-1',
-      content: 'I saw this pothole too!',
-      isOfficial: false,
-      createdAt: new Date(),
+      comment: 'I saw this pothole too!',
+      createdAt: new Date().toISOString(),
     };
 
     it('should insert and retrieve comments', async () => {
