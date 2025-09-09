@@ -26,11 +26,12 @@ import {
 import { useCameraStore } from "../../stores/cameraStore";
 import { useLocationStore } from "../../stores/locationStore";
 
-import { IssueReport, ValidationError, ReportMainCategory } from "../../types";
+import { IssueReport, ReportMainCategory, ValidationError } from "../../types";
 import { reportCreationRules } from "../../utils/validation";
 
 // Add expo-image-picker import here (moved from inside the component)
 import * as ImagePicker from 'expo-image-picker';
+import { AudioRecorder } from "../../components/AudioRecorder";
 
 // Dynamic Image Gallery component with a masonry layout
 const DynamicImageGallery = ({ images, onImagesChange, onCameraPress, onUploadPress, isUploading }: {
@@ -107,6 +108,7 @@ export default function CreateReportScreen() {
   const [showEmergencyConfirm, setShowEmergencyConfirm] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
+  const [isAudioModalVisible, setIsAudioModalVisible] = useState(false);
   
   // Replace handleImageUpload with ImgBB logic
   const handleImageUpload = async (uri: string): Promise<string | null> => {
@@ -590,7 +592,7 @@ export default function CreateReportScreen() {
         </View>
 
         {/* Description Input */}
-        <View>
+        <View className="mb-6">
           <Text className="text-lg font-semibold text-gray-900 mb-3">
             Detailed Description *
           </Text>
@@ -622,6 +624,21 @@ export default function CreateReportScreen() {
               {(formData.description || "").length}/1000
             </Text>
           </View>
+        </View>
+
+        {/* Add Audio Recorder below description */}
+        <View className="mb-6">
+          <Text className="text-lg font-semibold text-gray-900 mb-3">
+            Or Record Audio Description
+          </Text>
+          <AudioRecorder
+            onTextConverted={(text) => {
+              setFormData((prev) => ({
+                ...prev,
+                description: (prev.description || "") + text,
+              }));
+            }}
+          />
         </View>
       </View>
 
@@ -851,7 +868,7 @@ export default function CreateReportScreen() {
 
       {/* Navigation Buttons */}
       <View className="bg-white border-t border-gray-200 px-6 py-4">
-        <View className="flex-row space-x-4">
+        <View className="flex-row space-x-4 gap-6">
           <TouchableOpacity
             onPress={handleBack}
             className="flex-1 bg-gray-100 rounded-xl py-4 items-center"
