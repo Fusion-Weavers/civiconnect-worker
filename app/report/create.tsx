@@ -26,7 +26,7 @@ import {
 import { useCameraStore } from "../../stores/cameraStore";
 import { useLocationStore } from "../../stores/locationStore";
 
-import { IssueReport, ValidationError } from "../../types";
+import { IssueReport, ValidationError, ReportMainCategory } from "../../types";
 import { reportCreationRules } from "../../utils/validation";
 
 // Add expo-image-picker import here (moved from inside the component)
@@ -100,7 +100,6 @@ export default function CreateReportScreen() {
   const [formData, setFormData] = useState<Partial<IssueReport>>({
     title: "",
     description: "",
-    category: { main: "", sub: "" },
     priority: "Medium",
     images: [],
   });
@@ -433,7 +432,7 @@ export default function CreateReportScreen() {
               onPress={() =>
                 setFormData({
                   ...formData,
-                  category: { main: key, sub: "" },
+                  category: { main: key as ReportMainCategory, sub: "" },
                 })
               }
               className={`w-[48%] p-4 rounded-xl items-center justify-center mb-3 ${

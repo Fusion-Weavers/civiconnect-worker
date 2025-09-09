@@ -1,220 +1,140 @@
-// App configuration constants
+import { Ionicons } from "@expo/vector-icons";
+import { ReportMainCategory } from "../types";
 
-export const APP_CONFIG = {
-  // API Configuration
-  API_BASE_URL:
-    process.env.EXPO_PUBLIC_API_URL || "https://api.civicreport.com",
-  API_TIMEOUT: 10000, // 10 seconds
+type Priority = "Low" | "Medium" | "High" | "Critical";
 
-  // Database Configuration
-  DB_NAME: "civic_app.db",
-  DB_VERSION: 1,
-
-  // Cache Configuration
-  CACHE_DURATION: 5 * 60 * 1000, // 5 minutes
-  MAX_CACHE_SIZE: 50 * 1024 * 1024, // 50MB
-
-  // Image Configuration
-  MAX_IMAGE_SIZE: 5 * 1024 * 1024, // 5MB
-  MAX_IMAGES_PER_REPORT: 5,
-  IMAGE_QUALITY: 0.8,
-
-  // Location Configuration
-  LOCATION_TIMEOUT: 15000, // 15 seconds
-  LOCATION_ACCURACY: 100, // meters
-
-  // Sync Configuration
-  SYNC_INTERVAL: 30000, // 30 seconds
-  MAX_RETRY_ATTEMPTS: 3,
-  RETRY_DELAY: 1000, // 1 second
-};
-
-// Report categories with hierarchical structure
 export const REPORT_CATEGORIES = {
-  roads: {
-    label: "Roads & Transportation",
-    icon: "car" as const,
+  publicWorks: {
+    label: "Public Works",
+    icon: "construct-outline" as const,
     subcategories: {
       potholes: "Potholes",
-      cracks: "Road Cracks",
-      signage: "Traffic Signs",
-      signals: "Traffic Lights",
-      parking: "Parking Issues",
+      road_maintenance: "Road Maintenance",
+      street_cleaning: "Street Cleaning",
+      street_lighting: "Street Lighting",
+      other: "Other",
     },
   },
-  streetlights: {
-    label: "Street Lighting",
-    icon: "bulb" as const,
+  utilities: {
+    label: "Utilities",
+    icon: "water-outline" as const,
     subcategories: {
-      outage: "Light Not Working",
-      dim: "Dim/Flickering Light",
-      damaged: "Damaged Fixture",
-      missing: "Missing Light",
+      water_leak: "Water Leak",
+      sewer_backup: "Sewer Backup",
+      power_outage: "Power Outage",
+      gas_leak: "Gas Leak",
+      other: "Other",
     },
   },
-  sanitation: {
-    label: "Sanitation & Waste",
-    icon: "trash" as const,
-    subcategories: {
-      overflow: "Overflowing Bins",
-      collection: "Missed Collection",
-      illegal: "Illegal Dumping",
-      cleanup: "Area Needs Cleaning",
-    },
-  },
-  water: {
-    label: "Water & Drainage",
-    icon: "water" as const,
-    subcategories: {
-      leak: "Water Leak",
-      drainage: "Poor Drainage",
-      flooding: "Flooding",
-      quality: "Water Quality",
-    },
-  },
-  parks: {
+  parksAndRec: {
     label: "Parks & Recreation",
-    icon: "leaf" as const,
+    icon: "leaf-outline" as const,
     subcategories: {
-      maintenance: "Needs Maintenance",
-      equipment: "Broken Equipment",
-      safety: "Safety Concerns",
-      landscaping: "Landscaping Issues",
+      playground_issue: "Playground Issue",
+      park_maintenance: "Park Maintenance",
+      tree_issue: "Tree Issue",
+      trail_maintenance: "Trail Maintenance",
+      other: "Other",
+    },
+  },
+  publicSafety: {
+    label: "Public Safety",
+    icon: "shield-checkmark-outline" as const,
+    subcategories: {
+      graffiti: "Graffiti",
+      abandoned_vehicle: "Abandoned Vehicle",
+      noise_complaint: "Noise Complaint",
+      illegal_parking: "Illegal Parking",
+      other: "Other",
+    },
+  },
+  codeEnforcement: {
+    label: "Code Enforcement",
+    icon: "document-text-outline" as const,
+    subcategories: {
+      zoning_violation: "Zoning Violation",
+      property_maintenance: "Property Maintenance",
+      unpermitted_construction: "Unpermitted Construction",
+      signage_violation: "Signage Violation",
+      other: "Other",
     },
   },
   other: {
-    label: "Other Issues",
-    icon: "ellipsis-horizontal" as const,
+    label: "Other",
+    icon: "help-circle-outline" as const,
     subcategories: {
-      noise: "Noise Complaints",
-      safety: "Public Safety",
-      accessibility: "Accessibility",
-      general: "General Concerns",
+      general_feedback: "General Feedback",
+      service_request: "New Service Request",
+      information_request: "Information Request",
+      website_issue: "Website/App Issue",
+      other: "Other",
     },
   },
-};
-
-// Priority levels with descriptions and icons
-export const PRIORITY_LEVELS = {
-  Low: {
-    label: "Low Priority",
-    description: "Minor issues that can be addressed in routine maintenance",
-    color: "#10b981",
-    icon: "chevron-down" as const,
-  },
-  Medium: {
-    label: "Medium Priority",
-    description: "Issues that need attention but are not urgent",
-    color: "#f59e0b",
-    icon: "remove" as const,
-  },
-  High: {
-    label: "High Priority",
-    description: "Important issues that need prompt attention",
-    color: "#ef4444",
-    icon: "chevron-up" as const,
-  },
-  Critical: {
-    label: "Emergency",
-    description: "Immediate safety hazards requiring urgent response",
-    color: "#dc2626",
-    icon: "warning" as const,
-  },
-};
-
-// Status types
-export const STATUS_TYPES = [
-  { value: "Reported", label: "Reported", color: "#6B7280" },
-  { value: "In Progress", label: "In Progress", color: "#3B82F6" },
-  { value: "Resolved", label: "Resolved", color: "#10B981" },
-  { value: "Closed", label: "Closed", color: "#8B5CF6" },
-];
-
-// Notification types
-export const NOTIFICATION_TYPES = {
-  STATUS_UPDATE: "status_update",
-  NEARBY_ISSUE: "nearby_issue",
-  RESOLUTION: "resolution",
-  MESSAGE: "message",
-};
-
-// Storage keys
-export const STORAGE_KEYS = {
-  AUTH_TOKEN: "@civic_app_token",
-  USER_DATA: "@civic_app_user",
-  USER_PREFERENCES: "@civic_app_preferences",
-  DRAFT_REPORT: "@civic_app_draft_report",
-  OFFLINE_REPORTS: "@civic_app_offline_reports",
-  LAST_SYNC: "@civic_app_last_sync",
-  ONBOARDING_COMPLETED: "@civic_app_onboarding",
 } as const;
 
-// Map configuration
-export const MAP_CONFIG = {
-  DEFAULT_REGION: {
-    latitude: 28.6139, // New Delhi coordinates as default
-    longitude: 77.209,
-    latitudeDelta: 0.0922,
-    longitudeDelta: 0.0421,
+export const PRIORITY_LEVELS: Record<
+  Priority,
+  {
+    label: string;
+    icon: keyof typeof Ionicons.glyphMap;
+    color: string;
+  }
+> = {
+  Low: {
+    label: "Low",
+    icon: "ellipse-outline",
+    color: "#34d399",
   },
-  MARKER_CLUSTER_RADIUS: 50,
-  MAX_ZOOM_LEVEL: 18,
-  MIN_ZOOM_LEVEL: 10,
+  Medium: {
+    label: "Medium",
+    icon: "ellipse",
+    color: "#fbbf24",
+  },
+  High: {
+    label: "High",
+    icon: "flame-outline",
+    color: "#f87171",
+  },
+  Critical: {
+    label: "Critical",
+    icon: "nuclear",
+    color: "#dc2626",
+  },
 };
 
-// Validation constants
-export const VALIDATION_RULES = {
-  MIN_NAME_LENGTH: 2,
-  MAX_NAME_LENGTH: 50,
-  MIN_DESCRIPTION_LENGTH: 10,
-  MAX_DESCRIPTION_LENGTH: 1000,
-  MIN_TITLE_LENGTH: 5,
-  MAX_TITLE_LENGTH: 100,
-  MIN_PASSWORD_LENGTH: 8,
-  MAX_COMMENT_LENGTH: 500,
+type QuickTemplate = {
+  title: string;
+  description: string;
+  category: {
+    main: ReportMainCategory;
+    sub: string;
+  };
+  priority: Priority;
 };
 
-// Quick templates for common issues
-export const QUICK_TEMPLATES = {
+export const QUICK_TEMPLATES: Record<string, QuickTemplate> = {
   pothole: {
-    title: "Pothole Report",
-    description:
-      "There is a pothole on the road that needs repair. It poses a risk to vehicles and pedestrians.",
-    category: { main: "roads", sub: "potholes" },
-    priority: "Medium" as const,
+    title: "Pothole",
+    description: "There is a large pothole at this location.",
+    category: { main: "publicWorks", sub: "potholes" },
+    priority: "Medium",
   },
   streetlight: {
-    title: "Street Light Not Working",
-    description:
-      "The street light is not functioning, creating a safety hazard in the area.",
-    category: { main: "streetlights", sub: "outage" },
-    priority: "Medium" as const,
+    title: "Street Light Out",
+    description: "The street light is not working.",
+    category: { main: "publicWorks", sub: "street_lighting" },
+    priority: "Low",
   },
-  trash: {
-    title: "Overflowing Trash Bin",
-    description: "The public trash bin is overflowing and needs to be emptied.",
-    category: { main: "sanitation", sub: "overflow" },
-    priority: "Low" as const,
+  graffiti: {
+    title: "Graffiti",
+    description: "Graffiti found on a public wall.",
+    category: { main: "publicSafety", sub: "graffiti" },
+    priority: "Medium",
   },
-  water_leak: {
+  waterLeak: {
     title: "Water Leak",
-    description:
-      "There is a water leak that needs immediate attention to prevent waste and damage.",
-    category: { main: "water", sub: "leak" },
-    priority: "High" as const,
+    description: "There is a water leak at this location.",
+    category: { main: "utilities", sub: "water_leak" },
+    priority: "High",
   },
-};
-
-// Error messages
-export const ERROR_MESSAGES = {
-  NETWORK_ERROR:
-    "Network connection failed. Please check your internet connection.",
-  LOCATION_ERROR:
-    "Unable to get your location. Please enable location services.",
-  CAMERA_ERROR: "Unable to access camera. Please check camera permissions.",
-  UPLOAD_ERROR: "Failed to upload image. Please try again.",
-  VALIDATION_ERROR: "Please check your input and try again.",
-  GENERIC_ERROR: "Something went wrong. Please try again.",
-  OFFLINE_ERROR:
-    "You are offline. Changes will be synced when connection is restored.",
 };

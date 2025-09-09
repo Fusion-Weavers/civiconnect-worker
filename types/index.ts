@@ -20,14 +20,18 @@ export interface User {
   updatedAt: Date;
 }
 
+import { REPORT_CATEGORIES } from "../constants";
+
+export type ReportMainCategory = keyof typeof REPORT_CATEGORIES;
+
 export interface IssueReport {
   id: string;  // Firestore docId or generated
   title: string;
   description: string;
 
   category: {
-    main: string;   // e.g., "Sanitation", "Roads"
-    sub?: string;   // e.g., "Overflow", "Pothole"
+    main: ReportMainCategory;   // e.g., "publicWorks", "utilities"
+    sub?: string;   // e.g., "potholes", "water_leak"
   };
 
   status: "Reported" | "In Progress" | "Resolved" | "Closed";
