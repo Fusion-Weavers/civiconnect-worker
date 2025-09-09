@@ -22,9 +22,9 @@ const ImpactStat: FC<ImpactStatProps> = ({ value, label, color }) => (
 
 export default function ProfileScreen() {
   const { user, isAuthenticated, isLoading, logout, updateUser } = useAuth();
-  const [notifications, setNotifications] = useState(true);
-  const [locationSharing, setLocationSharing] = useState(true);
-  const [anonymousReporting, setAnonymousReporting] = useState(false);
+  const [notifications, setNotifications] = useState(user?.preferences?.notifications ?? true);
+  const [locationSharing, setLocationSharing] = useState(user?.preferences?.locationSharing ?? true);
+  const [anonymousReporting, setAnonymousReporting] = useState(user?.preferences?.anonymousReporting ?? false);
   const [isEditModalVisible, setEditModalVisible] = useState(false);
   const [newName, setNewName] = useState(user?.name || "");
   const [newPassword, setNewPassword] = useState("");
@@ -32,6 +32,7 @@ export default function ProfileScreen() {
   const [stats, setStats] = useState({ reports: 0, resolved: 0, pending: 0 });
 
   useEffect(() => {
+    // Initial sync of preferences from user object
     if (user?.preferences) {
       setNotifications(user.preferences.notifications);
       setLocationSharing(user.preferences.locationSharing);
@@ -40,6 +41,7 @@ export default function ProfileScreen() {
 
     if (!user?.id) return;
 
+    // Listener for user's reports
     const reportsCollection = collection(db, "reports");
     const q = query(reportsCollection, where("reporter.userId", "==", user.id));
 
@@ -63,11 +65,36 @@ export default function ProfileScreen() {
     return () => unsubscribe();
   }, [user]);
 
-  const handlePreferenceChange = (
-    setter: React.Dispatch<React.SetStateAction<boolean>>,
+  const handlePreferenceChange = async (
+    preferenceKey: 'notifications' | 'locationSharing' | 'anonymousReporting',
     value: boolean
   ) => {
-    setter(value);
+    if (!user?.id) return;
+
+    try {
+      // Update the state locally for immediate feedback
+      if (preferenceKey === 'notifications') setNotifications(value);
+      if (preferenceKey === 'locationSharing') setLocationSharing(value);
+      if (preferenceKey === 'anonymousReporting') setAnonymousReporting(value);
+
+      // Update the preference in the database
+      const newPreferences = {
+        ...user.preferences,
+        [preferenceKey]: value
+      };
+      
+      await userDB.update(user.id, { preferences: newPreferences });
+      updateUser({ preferences: newPreferences });
+      
+      console.log(`Preference '${preferenceKey}' updated successfully.`);
+    } catch (error) {
+      console.error("Error updating preferences:", error);
+      Alert.alert("Error", "Could not update your preferences. Please try again.");
+      // Revert state if the update fails
+      if (preferenceKey === 'notifications') setNotifications(!value);
+      if (preferenceKey === 'locationSharing') setLocationSharing(!value);
+      if (preferenceKey === 'anonymousReporting') setAnonymousReporting(!value);
+    }
   };
 
   const handleSignOut = async () => {
@@ -76,32 +103,39 @@ export default function ProfileScreen() {
   };
 
   const handleSaveProfile = async () => {
-    if (newName !== user?.name) {
-      try {
+    if (!user?.id) {
+      Alert.alert("Error", "User not authenticated.");
+      return;
+    }
+    
+    // Check if passwords match and are not empty if a new password is being set
+    if (newPassword && newPassword !== confirmPassword) {
+      Alert.alert("Error", "Passwords do not match.");
+      return;
+    }
+
+    try {
+      // Update name if it has changed
+      if (newName !== user.name) {
         await AuthService.updateUserProfile(newName);
-        await userDB.update(user!.id, { name: newName });
+        await userDB.update(user.id, { name: newName });
         updateUser({ name: newName });
         Alert.alert("Success", "Your name has been updated.");
-      } catch (error) {
-        console.error("Error updating name:", error);
-        Alert.alert("Error", "Could not update your name.");
       }
-    }
 
-    if (newPassword) {
-      if (newPassword !== confirmPassword) {
-        Alert.alert("Error", "Passwords do not match.");
-        return;
-      }
-      try {
+      // Update password if a new one is provided
+      if (newPassword) {
         await AuthService.updatePassword(newPassword);
         Alert.alert("Success", "Your password has been updated.");
-      } catch (error) {
-        Alert.alert("Error", "Could not update your password. Please try again later.");
+        setNewPassword("");
+        setConfirmPassword("");
       }
-    }
 
-    setEditModalVisible(false);
+      setEditModalVisible(false);
+    } catch (error) {
+      console.error("Error updating profile:", error);
+      Alert.alert("Error", "Could not update your profile. Please try again later.");
+    }
   };
 
   if (isLoading) return <LoadingScreen message="Loading profile..." />;
@@ -162,9 +196,9 @@ export default function ProfileScreen() {
           </View>
           
           <View className="bg-white rounded-2xl mb-6 shadow-sm">
-            <SettingRow icon="notifications-outline" label="Notifications" value={notifications} onValueChange={(val) => handlePreferenceChange(setNotifications, val)} />
-            <SettingRow icon="location-outline" label="Location Sharing" value={locationSharing} onValueChange={(val) => handlePreferenceChange(setLocationSharing, val)} />
-            <SettingRow icon="eye-off-outline" label="Anonymous Reporting" value={anonymousReporting} onValueChange={(val) => handlePreferenceChange(setAnonymousReporting, val)} />
+            <SettingRow icon="notifications-outline" label="Notifications" value={notifications} onValueChange={(val) => handlePreferenceChange('notifications', val)} />
+            <SettingRow icon="location-outline" label="Location Sharing" value={locationSharing} onValueChange={(val) => handlePreferenceChange('locationSharing', val)} />
+            <SettingRow icon="eye-off-outline" label="Anonymous Reporting" value={anonymousReporting} onValueChange={(val) => handlePreferenceChange('anonymousReporting', val)} />
           </View>
           
           <View className="bg-white rounded-2xl mb-6 shadow-sm">

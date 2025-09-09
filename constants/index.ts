@@ -82,22 +82,22 @@ export const PRIORITY_LEVELS: Record<
 > = {
   Low: {
     label: "Low",
-    icon: "ellipse-outline",
-    color: "#34d399",
+    icon: "chevron-down-circle-outline",
+    color: "#22c55e",
   },
   Medium: {
     label: "Medium",
-    icon: "ellipse",
-    color: "#fbbf24",
+    icon: "chevron-down-circle-outline",
+    color: "#eab308",
   },
   High: {
     label: "High",
-    icon: "flame-outline",
-    color: "#f87171",
+    icon: "chevron-up-circle-outline",
+    color: "#f97316",
   },
   Critical: {
     label: "Critical",
-    icon: "nuclear",
+    icon: "alert-circle-outline",
     color: "#dc2626",
   },
 };
