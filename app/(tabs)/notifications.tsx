@@ -1,19 +1,27 @@
-import { collection, onSnapshot, orderBy, query } from "firebase/firestore";
+import { collection, onSnapshot, orderBy, query, where } from "firebase/firestore";
 import React, { useEffect, useState } from "react";
 import { ActivityIndicator, FlatList, Text, View, StatusBar } from "react-native";
 import { db } from "../../lib/firebase";
 import { EventLog, IssueReport } from "../../types";
+import { useAuth } from "../../contexts/AuthContext";
 
 type NotificationItem = EventLog & { reportId: string };
 
 export default function NotificationsScreen() {
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const { user } = useAuth();
 
   useEffect(() => {
+    if (!user) {
+      setNotifications([]);
+      setLoading(false);
+      return;
+    }
+
     setLoading(true);
     const reportsCollection = collection(db, "reports");
-    const q = query(reportsCollection, orderBy("createdAt", "desc"));
+    const q = query(reportsCollection, where("reporter.userId", "==", user.id), orderBy("createdAt", "desc"));
 
     const unsubscribe = onSnapshot(q, (querySnapshot) => {
       try {
@@ -42,7 +50,7 @@ export default function NotificationsScreen() {
     });
 
     return () => unsubscribe(); // Cleanup on unmount
-  }, []);
+  }, [user]);
 
   const renderNotification = ({ item }: { item: NotificationItem }) => (
     <View className="bg-white p-4 mx-4 my-2 rounded-lg shadow-sm border border-slate-200">
