@@ -203,6 +203,11 @@ export default function ProfileScreen() {
           
           <View className="bg-white rounded-2xl mb-6 shadow-sm">
             <ActionRow 
+              icon="information-circle-outline" 
+              label="About Us" 
+              onPress={() => router.push("/settings/about")} 
+            />
+            <ActionRow 
               icon="help-circle-outline" 
               label="Help & Support" 
               onPress={() => router.push("/settings/help")} 

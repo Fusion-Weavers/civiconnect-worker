@@ -52,7 +52,7 @@ const DynamicImageGallery = ({ images, onImagesChange, onCameraPress, onUploadPr
 
   return (
     <View>
-       <View className="flex-row space-x-3 mb-4">
+       <View className="flex-row space-x-3 mb-4 gap-6">
            <TouchableOpacity
             onPress={onCameraPress}
             className={`flex-1 bg-teal-600 rounded-xl p-4 flex-row items-center justify-center ${isUploading ? 'opacity-50' : ''}`}

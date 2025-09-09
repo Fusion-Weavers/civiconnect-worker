@@ -93,7 +93,7 @@ const ReportCard = ({ report }: { report: IssueReport }) => {
       </TouchableOpacity>
       {/* Only show actions for active, non-mock reports */}
       {(currentStatus === 'Reported' || currentStatus === 'In Progress') && !isMock && (
-        <View className="border-t border-slate-100 mt-3 pt-3 flex-row justify-end space-x-2">
+        <View className="border-t border-slate-100 mt-3 pt-3 flex-row justify-end space-x-2 gap-2">
           <TouchableOpacity onPress={handleMarkAsSolved} className="bg-emerald-100 px-3 py-1.5 rounded-lg flex-row items-center">
             <Ionicons name="checkmark-done-outline" size={16} color="#10b981" />
             <Text className="text-emerald-800 font-semibold text-xs ml-1">Mark as Solved</Text>

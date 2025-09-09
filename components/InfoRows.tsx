@@ -22,7 +22,6 @@ type ActionRowProps = RowProps & {
  * A reusable row component for toggleable settings.
  */
 export const SettingRow: FC<SettingRowProps> = ({ icon, label, value, onValueChange }) => {
-  console.log("SettingRow props:", { icon, label, value, onValueChange });
   return (
     <View className="flex-row items-center justify-between p-4 border-b border-slate-200">
       <View className="flex-row items-center">
@@ -43,7 +42,6 @@ export const SettingRow: FC<SettingRowProps> = ({ icon, label, value, onValueCha
  * A reusable row component for navigation actions.
  */
 export const ActionRow: FC<ActionRowProps> = ({ icon, label, onPress }) => {
-  console.log("ActionRow props:", { icon, label, onPress });
   return (
     <TouchableOpacity className="flex-row items-center justify-between p-4 border-b border-slate-200" onPress={onPress}>
       <View className="flex-row items-center">

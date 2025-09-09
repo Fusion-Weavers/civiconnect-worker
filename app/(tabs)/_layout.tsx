@@ -41,7 +41,6 @@ export default function TabLayout() {
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="list-outline" size={size} color={color} />
           ),
-          tabBarBadge: !isAuthenticated && !isGuestMode ? "!" : undefined,
         }}
       />
       <Tabs.Screen

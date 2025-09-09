@@ -12,28 +12,26 @@ const PolicySection = ({
   children: React.ReactNode;
 }) => (
   <View className="mb-6">
-    <Text className="text-xl font-bold text-slate-800 mb-2">{title}</Text>
+    <Text className="text-xl font-bold text-teal-700 mb-3">{title}</Text>
     <Text className="text-base text-slate-600 leading-relaxed">{children}</Text>
   </View>
 );
 
 export default function PrivacyPolicyScreen() {
   return (
-    <View className="flex-1 bg-slate-50">
+    <View className="flex-1 bg-slate-100">
       <Stack.Screen
         options={{
           title: "Privacy Policy",
           headerTitleStyle: {
             fontWeight: "bold",
+            color: "white",
           },
           headerShadowVisible: false,
-          headerStyle: { backgroundColor: "#f8fafc" }, // bg-slate-50
+          headerStyle: { backgroundColor: "#0D9488" }, // bg-teal-600
           headerLeft: () => (
-            <TouchableOpacity
-              onPress={() => router.back()}
-              className="pl-4"
-            >
-              <Ionicons name="arrow-back-outline" size={24} color="#334155" />
+            <TouchableOpacity onPress={() => router.back()} className="pl-4">
+              <Ionicons name="arrow-back-outline" size={24} color="white" />
             </TouchableOpacity>
           ),
         }}
@@ -41,8 +39,8 @@ export default function PrivacyPolicyScreen() {
 
       <ScrollView showsVerticalScrollIndicator={false}>
         <View className="p-6">
-          <View className="bg-white p-6 rounded-2xl">
-            <Text className="text-sm text-slate-500 mb-6">
+          <View className="bg-white p-6 rounded-2xl shadow-sm">
+            <Text className="text-sm text-slate-500 mb-6 text-right">
               Last updated: September 6, 2025
             </Text>
 
