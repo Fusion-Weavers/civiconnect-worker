@@ -8,7 +8,7 @@ export default function AuthLayout() {
       <Stack
         screenOptions={{
           headerShown: false,
-          contentStyle: { backgroundColor: "#f9fafb" },
+          contentStyle: { backgroundColor: "#f1f5f9" },
         }}
       >
         <Stack.Screen name="login" />

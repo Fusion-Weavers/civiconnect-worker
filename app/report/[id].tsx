@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, ScrollView, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, ScrollView, Text, TouchableOpacity, View, StatusBar } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import CommentForm from "../../components/CommentForm";
 import CommentList from "../../components/CommentList";
@@ -35,22 +35,20 @@ export default function ReportDetailsScreen() {
 
   if (loading) {
     return (
-      <View className="flex-1 justify-center items-center">
-        <ActivityIndicator size="large" />
-        <Text>Loading report...</Text>
+      <View className="flex-1 justify-center items-center bg-slate-100">
+        <ActivityIndicator size="large" color="#0D9488" />
+        <Text className="mt-2 text-slate-600">Loading report...</Text>
       </View>
     );
   }
 
   if (!report) {
     return (
-      <View className="flex-1 justify-center items-center">
-        <Text>Report not found.</Text>
+      <View className="flex-1 justify-center items-center bg-slate-100">
+        <Text className="text-slate-600">Report not found.</Text>
       </View>
     );
   }
-
-  
 
   const handleCommentAdded = async (comment: Omit<Comment, 'id' | 'createdAt'>) => {
     try {
@@ -63,64 +61,64 @@ export default function ReportDetailsScreen() {
     }
   };
 
-  
-
   return (
-    <SafeAreaView className="flex-1 bg-gray-50">
+    <SafeAreaView className="flex-1 bg-slate-100">
+      <StatusBar barStyle="dark-content" />
+      <View className="flex-row justify-between items-center bg-white p-4 border-b border-slate-200">
+        <Text className="text-xl font-bold text-slate-900 flex-1 mr-4" numberOfLines={1}>{report.title}</Text>
+        <TouchableOpacity onPress={() => router.back()} className="p-2 bg-slate-100 rounded-full">
+            <Ionicons name="close" size={24} color="#374151" />
+        </TouchableOpacity>
+      </View>
       <ScrollView>
-        <View className="bg-white p-6">
-          <View className="flex-row justify-between items-start">
-              <Text className="text-2xl font-bold text-gray-900 flex-1">{report.title}</Text>
-              <TouchableOpacity onPress={() => router.back()} className="p-2">
-                  <Ionicons name="close" size={24} color="#374151" />
-              </TouchableOpacity>
-          </View>
-          <Text className="text-gray-600 text-sm mt-1">{report.location.address}</Text>
-          
-          <View className="flex-row items-center mt-4">
-              <View className={`px-3 py-1 rounded-full bg-blue-100`}>
-                  <Text className={`text-blue-800 text-xs font-semibold`}>{report.category.main}</Text>
-              </View>
-              <View className={`px-3 py-1 rounded-full bg-yellow-100 ml-2`}>
-                  <Text className={`text-yellow-800 text-xs font-semibold`}>{report.priority}</Text>
-              </View>
-              <View className={`px-3 py-1 rounded-full bg-green-100 ml-2`}>
-                  <Text className={`text-green-800 text-xs font-semibold`}>{report.status}</Text>
-              </View>
-          </View>
-
-          <Text className="text-gray-800 mt-6 text-base">{report.description}</Text>
-
-          
-        </View>
-
-        {/* Event Log Section */}
-        {report.eventLog && report.eventLog.length > 0 && (
-          <View className="mt-4 p-6 bg-white">
-            <Text className="text-xl font-bold text-gray-900 mb-4">History</Text>
-            <View>
-              {report.eventLog.slice().sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()).map((event) => (
-                <View key={event.id} className="flex-row items-start mb-4">
-                  <View className="w-10 h-10 rounded-full bg-gray-100 items-center justify-center mr-4">
-                    <Ionicons name="time-outline" size={24} color="#6b7280" />
-                  </View>
-                  <View className="flex-1">
-                    <Text className="text-gray-800 font-semibold">{event.description}</Text>
-                    <Text className="text-gray-500 text-xs mt-1">
-                      {new Date(event.timestamp).toLocaleString()}
-                    </Text>
-                  </View>
+        <View className="p-6">
+          <View className="bg-white p-5 rounded-2xl shadow-sm mb-4">
+            <Text className="text-2xl font-bold text-slate-900 flex-1">{report.title}</Text>
+            <Text className="text-slate-600 text-sm mt-1">{report.location.address}</Text>
+            
+            <View className="flex-row items-center mt-4 flex-wrap">
+                <View className={`px-3 py-1 rounded-full bg-teal-100 mr-2 mb-2`}>
+                    <Text className={`text-teal-800 text-xs font-semibold`}>{report.category.main}</Text>
                 </View>
-              ))}
+                <View className={`px-3 py-1 rounded-full bg-amber-100 mr-2 mb-2`}>
+                    <Text className={`text-amber-800 text-xs font-semibold`}>{report.priority}</Text>
+                </View>
+                <View className={`px-3 py-1 rounded-full bg-emerald-100 mr-2 mb-2`}>
+                    <Text className={`text-emerald-800 text-xs font-semibold`}>{report.status}</Text>
+                </View>
             </View>
-          </View>
-        )}
 
-        {/* Comments Section */}
-        <View className="mt-4 p-6 bg-white">
-          <Text className="text-xl font-bold text-gray-900">Comments</Text>
-          <CommentList reportId={report.id} />
-          <CommentForm reportId={report.id} onCommentAdded={handleCommentAdded} />
+            <Text className="text-slate-800 mt-6 text-base">{report.description}</Text>
+          </View>
+
+          {/* Event Log Section */}
+          {report.eventLog && report.eventLog.length > 0 && (
+            <View className="mt-4 p-5 bg-white rounded-2xl shadow-sm">
+              <Text className="text-xl font-bold text-slate-900 mb-4">History</Text>
+              <View>
+                {report.eventLog.slice().sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()).map((event, index) => (
+                  <View key={event.id} className={`flex-row items-start ${index < report.eventLog.length - 1 ? 'pb-4 mb-4 border-b border-slate-100' : ''}`}>
+                    <View className="w-10 h-10 rounded-full bg-slate-100 items-center justify-center mr-4">
+                      <Ionicons name="time-outline" size={24} color="#6b7280" />
+                    </View>
+                    <View className="flex-1">
+                      <Text className="text-slate-800 font-semibold">{event.description}</Text>
+                      <Text className="text-slate-500 text-xs mt-1">
+                        {new Date(event.timestamp).toLocaleString()}
+                      </Text>
+                    </View>
+                  </View>
+                ))}
+              </View>
+            </View>
+          )}
+
+          {/* Comments Section */}
+          <View className="mt-4 p-5 bg-white rounded-2xl shadow-sm">
+            <Text className="text-xl font-bold text-slate-900">Comments</Text>
+            <CommentList reportId={report.id} />
+            <CommentForm reportId={report.id} onCommentAdded={handleCommentAdded} />
+          </View>
         </View>
       </ScrollView>
     </SafeAreaView>

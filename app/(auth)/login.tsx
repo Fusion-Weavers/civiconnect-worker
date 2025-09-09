@@ -26,7 +26,7 @@ import {
 } from "../../utils/validation";
 
 // Define BOTH wave images from your new UI
-const waveTop = require("../../assets/images/wave2.png");
+const waveTop = require("../../assets/images/wave3.png");
 const waveBottom = require("../../assets/images/wave1.png");
 
 interface LoginForm {
@@ -111,7 +111,7 @@ export default function LoginScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-secondary">
+    <SafeAreaView className="flex-1 bg-slate-100">
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : "height"}
         className="flex-1"
@@ -125,17 +125,17 @@ export default function LoginScreen() {
           <Image
             source={waveTop}
             className="absolute top-0 w-full"
-            style={{ height: 120, transform: [{ scaleY: -1 }] }}
+            style={{ height: 120, transform: [{ scaleY: 1 }] }}
             resizeMode="cover"
           />
 
           <View className="flex-1 p-6 justify-center">
             {/* --- Header --- */}
             <View className="items-center mb-8">
-              <Text className="text-4xl font-bold text-neutral">
+              <Text className="text-4xl font-bold text-slate-900">
                 Welcome Back
               </Text>
-              <Text className="text-base text-neutral/70 mt-2">
+              <Text className="text-base text-slate-600 mt-2">
                 Sign in to continue
               </Text>
             </View>
@@ -144,19 +144,19 @@ export default function LoginScreen() {
             <View className="space-y-6">
               {/* Email Input - Adapted for 'email' field */}
               <View>
-                <Text className="text-sm font-medium text-neutral mt-5 mb-3">
+                <Text className="text-sm font-medium text-slate-800 mt-5 mb-3">
                   Email
                 </Text>
                 <View
-                  className={`flex-row items-center bg-gray-100 rounded-full border px-4 ${
+                  className={`flex-row items-center bg-white rounded-full border px-4 ${
                     getFieldError("email")
-                      ? "border-danger"
-                      : "border-gray-200"
+                      ? "border-red-600"
+                      : "border-slate-300"
                   }`}
                 >
                   <AtSymbolIcon size={20} color="#9CA3AF" />
                   <TextInput
-                    className="flex-1 ml-3 py-4 text-base text-neutral"
+                    className="flex-1 ml-3 py-4 text-base text-slate-800"
                     placeholder="you@example.com"
                     placeholderTextColor="#9CA3AF"
                     value={form.email}
@@ -168,7 +168,7 @@ export default function LoginScreen() {
                   />
                 </View>
                 {getFieldError("email") && (
-                  <Text className="text-danger text-xs mt-2 ml-4">
+                  <Text className="text-red-600 text-xs mt-2 ml-4">
                     {getFieldError("email")}
                   </Text>
                 )}
@@ -176,19 +176,19 @@ export default function LoginScreen() {
 
               {/* Password Input */}
               <View>
-                <Text className="text-sm font-medium text-neutral mt-5 mb-3">
+                <Text className="text-sm font-medium text-slate-800 mt-5 mb-3">
                   Password
                 </Text>
                 <View
-                  className={`flex-row items-center bg-gray-100 rounded-full border px-4 ${
+                  className={`flex-row items-center bg-white rounded-full border px-4 ${
                     getFieldError("password")
-                      ? "border-danger"
-                      : "border-gray-200"
+                      ? "border-red-600"
+                      : "border-slate-300"
                   }`}
                 >
                   <LockClosedIcon size={20} color="#9CA3AF" />
                   <TextInput
-                    className="flex-1 ml-3 py-4 text-base text-neutral"
+                    className="flex-1 ml-3 py-4 text-base text-slate-800"
                     placeholder="••••••••"
                     placeholderTextColor="#9CA3AF"
                     value={form.password}
@@ -211,7 +211,7 @@ export default function LoginScreen() {
                   </TouchableOpacity>
                 </View>
                 {getFieldError("password") && (
-                  <Text className="text-danger text-xs mt-2 ml-4">
+                  <Text className="text-red-600 text-xs mt-2 ml-4">
                     {getFieldError("password")}
                   </Text>
                 )}
@@ -221,7 +221,7 @@ export default function LoginScreen() {
             {/* --- Sign In Button --- */}
             <TouchableOpacity
               className={`w-full py-4 rounded-full shadow-md mt-8 ${
-                isSubmitting || isLoading ? "bg-primary/60" : "bg-primary"
+                isSubmitting || isLoading ? "bg-teal-600/60" : "bg-teal-600"
               }`}
               onPress={handleLogin}
               disabled={isSubmitting || isLoading}
@@ -233,10 +233,10 @@ export default function LoginScreen() {
 
             {/* --- Guest & Sign Up Links --- */}
             <View className="items-center mt-8">
-              <Text className="text-center text-neutral/80">
+              <Text className="text-center text-slate-700">
                 Don't have an account?{" "}
                 <Link href="/(auth)/register" asChild>
-                  <Text className="text-primary font-bold">Sign Up</Text>
+                  <Text className="text-teal-600 font-bold">Sign Up</Text>
                 </Link>
               </Text>
 
@@ -245,7 +245,7 @@ export default function LoginScreen() {
                 disabled={isSubmitting || isLoading}
                 className="mt-3"
               >
-                <Text className="text-neutral font-semibold text-base">
+                <Text className="text-slate-800 font-semibold text-base">
                   Continue as Guest
                 </Text>
               </TouchableOpacity>

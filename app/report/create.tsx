@@ -54,7 +54,7 @@ const DynamicImageGallery = ({ images, onImagesChange, onCameraPress, onUploadPr
        <View className="flex-row space-x-3 mb-4">
            <TouchableOpacity
             onPress={onCameraPress}
-            className={`flex-1 bg-blue-600 rounded-xl p-4 flex-row items-center justify-center ${isUploading ? 'opacity-50' : ''}`}
+            className={`flex-1 bg-teal-600 rounded-xl p-4 flex-row items-center justify-center ${isUploading ? 'opacity-50' : ''}`}
             disabled={isUploading}
           >
             {isUploading ? <ActivityIndicator color="white" /> : <Ionicons name="camera-outline" size={22} color="white" />}
@@ -369,7 +369,7 @@ export default function CreateReportScreen() {
         <View key={index} className="flex-row items-center">
           <View
             className={`w-8 h-8 rounded-full items-center justify-center ${
-              index + 1 <= currentStep ? "bg-blue-600" : "bg-gray-300"
+              index + 1 <= currentStep ? "bg-teal-600" : "bg-gray-300"
             }`}
           >
             {index + 1 < currentStep ? (
@@ -387,7 +387,7 @@ export default function CreateReportScreen() {
           {index < totalSteps - 1 && (
             <View
               className={`w-8 h-0.5 mx-2 ${
-                index + 1 < currentStep ? "bg-blue-600" : "bg-gray-300"
+                index + 1 < currentStep ? "bg-teal-600" : "bg-gray-300"
               }`}
             />
           )}
@@ -437,7 +437,7 @@ export default function CreateReportScreen() {
               }
               className={`w-[48%] p-4 rounded-xl items-center justify-center mb-3 ${
                 formData.category?.main === key
-                  ? "bg-blue-100 border border-blue-400"
+                  ? "bg-teal-50 border border-teal-400"
                   : "bg-gray-50 border border-gray-200"
               }`}
             >
@@ -445,13 +445,13 @@ export default function CreateReportScreen() {
                 name={category.icon}
                 size={28}
                 color={
-                  formData.category?.main === key ? "#3b82f6" : "#4b5563"
+                  formData.category?.main === key ? "#00555A" : "#4b5563"
                 }
               />
               <Text
                 className={`mt-2 text-center text-sm font-semibold ${
                   formData.category?.main === key
-                    ? "text-blue-800"
+                    ? "text-teal-800"
                     : "text-gray-800"
                 }`}
               >
@@ -488,7 +488,7 @@ export default function CreateReportScreen() {
                   }
                   className={`px-4 py-2 rounded-full ${
                     formData.category?.sub === key
-                      ? "bg-blue-600"
+                      ? "bg-teal-600"
                       : "bg-gray-100"
                   }`}
                 >
@@ -524,7 +524,7 @@ export default function CreateReportScreen() {
               key={key}
               onPress={() => handlePrioritySelect(key as any)}
               className={`p-4 rounded-xl flex-row items-center ${
-                formData.priority === key ? "bg-blue-100" : "bg-gray-50"
+                formData.priority === key ? "bg-teal-100" : "bg-gray-50"
               }`}
             >
               <Ionicons
@@ -536,7 +536,7 @@ export default function CreateReportScreen() {
                 <Text
                   className={`text-base font-semibold ${
                     formData.priority === key
-                      ? "text-blue-800"
+                      ? "text-teal-800"
                       : "text-gray-800"
                   }`}
                 >
@@ -660,7 +660,7 @@ export default function CreateReportScreen() {
   const renderStep4 = () => (
     <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center' }}>
       <View className="bg-white rounded-2xl shadow-sm p-5 mb-6 items-center">
-        <View className="bg-blue-100 p-4 rounded-full mb-4">
+        <View className="bg-teal-100 p-4 rounded-full mb-4">
           <Ionicons name="location-outline" size={40} color="#2563eb" />
         </View>
         <Text className="text-xl font-bold text-gray-900 mb-2 text-center">
@@ -672,7 +672,7 @@ export default function CreateReportScreen() {
 
         <TouchableOpacity
           onPress={handleLocationPress}
-          className="bg-blue-600 w-full rounded-xl p-4 flex-row items-center justify-center"
+          className="bg-teal-600 w-full rounded-xl p-4 flex-row items-center justify-center"
         >
           <Ionicons name="map-outline" size={22} color="white" />
           <Text className="text-white font-semibold ml-2 text-base">
@@ -862,7 +862,7 @@ export default function CreateReportScreen() {
           </TouchableOpacity>
           <TouchableOpacity
             onPress={handleNext}
-            className="flex-1 bg-blue-600 rounded-xl py-4 items-center"
+            className="flex-1 bg-teal-600 rounded-xl py-4 items-center"
             disabled={isSubmitting}
           >
             <Text className="text-white font-semibold text-base">

@@ -29,7 +29,7 @@ import { User, ValidationError } from "../../types";
 import { userRegistrationRules, validateForm } from "../../utils/validation";
 
 // Wave images for consistent background
-const waveTop = require("../../assets/images/wave2.png");
+const waveTop = require("../../assets/images/wave1.png");
 const waveBottom = require("../../assets/images/wave1.png");
 
 interface RegisterForm {
@@ -143,7 +143,7 @@ export default function RegisterScreen() {
 
 
   return (
-    <SafeAreaView className="flex-1 bg-secondary">
+    <SafeAreaView className="flex-1 bg-slate-100">
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : "height"}
         className="flex-1"
@@ -161,13 +161,13 @@ export default function RegisterScreen() {
             resizeMode="cover"
           />
 
-          <View className="flex-1 p-6 justify-center">
+          <View className="flex-1 p-6 justify-center pt-12">
             {/* --- Header (Styled like Login) --- */}
             <View className="items-center mb-8 mt-16">
-              <Text className="text-4xl font-bold text-neutral">
+              <Text className="text-4xl font-bold text-slate-900">
                 Create Account
               </Text>
-              <Text className="text-base text-neutral/70 mt-2">
+              <Text className="text-base text-slate-600 mt-2">
                 Let's get you started
               </Text>
             </View>
@@ -176,13 +176,13 @@ export default function RegisterScreen() {
             <View className="space-y-6">
               {/* Name Input */}
               <View>
-                <Text className="text-sm font-medium text-neutral mt-5 mb-3">
+                <Text className="text-sm font-medium text-slate-800 mt-5 mb-3">
                   Full Name
                 </Text>
-                <View className={`flex-row items-center bg-gray-100 rounded-full border px-4 ${getFieldError("name") ? "border-danger" : "border-gray-200"}`}>
+                <View className={`flex-row items-center bg-white rounded-full border px-4 ${getFieldError("name") ? "border-red-600" : "border-slate-300"}`}>
                   <UserIcon size={20} color="#9CA3AF" />
                   <TextInput
-                    className="flex-1 ml-3 py-4 text-base text-neutral"
+                    className="flex-1 ml-3 py-4 text-base text-slate-800"
                     placeholder="Enter your full name"
                     placeholderTextColor="#9CA3AF"
                     value={form.name}
@@ -192,18 +192,18 @@ export default function RegisterScreen() {
                     editable={!isSubmitting}
                   />
                 </View>
-                {getFieldError("name") && <Text className="text-danger text-xs mt-2 ml-4">{getFieldError("name")}</Text>}
+                {getFieldError("name") && <Text className="text-red-600 text-xs mt-2 ml-4">{getFieldError("name")}</Text>}
               </View>
 
               {/* Email Input */}
               <View>
-                <Text className="text-sm font-medium text-neutral mt-5 mb-3">
+                <Text className="text-sm font-medium text-slate-800 mt-5 mb-3">
                   Email Address
                 </Text>
-                <View className={`flex-row items-center bg-gray-100 rounded-full border px-4 ${getFieldError("email") ? "border-danger" : "border-gray-200"}`}>
+                <View className={`flex-row items-center bg-white rounded-full border px-4 ${getFieldError("email") ? "border-red-600" : "border-slate-300"}`}>
                   <AtSymbolIcon size={20} color="#9CA3AF" />
                   <TextInput
-                    className="flex-1 ml-3 py-4 text-base text-neutral"
+                    className="flex-1 ml-3 py-4 text-base text-slate-800"
                     placeholder="you@example.com"
                     placeholderTextColor="#9CA3AF"
                     value={form.email}
@@ -214,18 +214,18 @@ export default function RegisterScreen() {
                     editable={!isSubmitting}
                   />
                 </View>
-                {getFieldError("email") && getFieldError("email")?.trim() && <Text className="text-danger text-xs mt-2 ml-4">{getFieldError("email")}</Text>}
+                {getFieldError("email") && getFieldError("email")?.trim() && <Text className="text-red-600 text-xs mt-2 ml-4">{getFieldError("email")}</Text>}
               </View>
 
               {/* Phone Input */}
               <View>
-                <Text className="text-sm font-medium text-neutral mt-5 mb-3">
+                <Text className="text-sm font-medium text-slate-800 mt-5 mb-3">
                   Phone Number
                 </Text>
-                <View className={`flex-row items-center bg-gray-100 rounded-full border px-4 ${getFieldError("phone") ? "border-danger" : "border-gray-200"}`}>
+                <View className={`flex-row items-center bg-white rounded-full border px-4 ${getFieldError("phone") ? "border-red-600" : "border-slate-300"}`}>
                   <DevicePhoneMobileIcon size={20} color="#9CA3AF" />
                   <TextInput
-                    className="flex-1 ml-3 py-4 text-base text-neutral"
+                    className="flex-1 ml-3 py-4 text-base text-slate-800"
                     placeholder="Enter your phone number"
                     placeholderTextColor="#9CA3AF"
                     value={form.phone}
@@ -235,19 +235,19 @@ export default function RegisterScreen() {
                     editable={!isSubmitting}
                   />
                 </View>
-                {getFieldError("phone") && getFieldError("phone")?.trim() && <Text className="text-danger text-xs mt-2 ml-4">{getFieldError("phone")}</Text>}
-                {getFieldError("contact") && <Text className="text-danger text-xs mt-2 ml-4">{getFieldError("contact")}</Text>}
+                {getFieldError("phone") && getFieldError("phone")?.trim() && <Text className="text-red-600 text-xs mt-2 ml-4">{getFieldError("phone")}</Text>}
+                {getFieldError("contact") && <Text className="text-red-600 text-xs mt-2 ml-4">{getFieldError("contact")}</Text>}
               </View>
               
               {/* Password Input */}
               <View>
-                <Text className="text-sm font-medium text-neutral mt-5 mb-3">
+                <Text className="text-sm font-medium text-slate-800 mt-5 mb-3">
                   Password
                 </Text>
-                <View className={`flex-row items-center bg-gray-100 rounded-full border px-4 ${getFieldError("password") ? "border-danger" : "border-gray-200"}`}>
+                <View className={`flex-row items-center bg-white rounded-full border px-4 ${getFieldError("password") ? "border-red-600" : "border-slate-300"}`}>
                   <LockClosedIcon size={20} color="#9CA3AF" />
                   <TextInput
-                    className="flex-1 ml-3 py-4 text-base text-neutral"
+                    className="flex-1 ml-3 py-4 text-base text-slate-800"
                     placeholder="Create a password"
                     placeholderTextColor="#9CA3AF"
                     value={form.password}
@@ -260,18 +260,18 @@ export default function RegisterScreen() {
                     {isPasswordVisible ? <EyeSlashIcon size={20} color="#9CA3AF" /> : <EyeIcon size={20} color="#9CA3AF" />}
                   </TouchableOpacity>
                 </View>
-                {getFieldError("password") && <Text className="text-danger text-xs mt-2 ml-4">{getFieldError("password")}</Text>}
+                {getFieldError("password") && <Text className="text-red-600 text-xs mt-2 ml-4">{getFieldError("password")}</Text>}
               </View>
 
               {/* Confirm Password Input */}
               <View>
-                <Text className="text-sm font-medium text-neutral mt-5 mb-3">
+                <Text className="text-sm font-medium text-slate-800 mt-5 mb-3">
                   Confirm Password
                 </Text>
-                <View className={`flex-row items-center bg-gray-100 rounded-full border px-4 ${getFieldError("confirmPassword") ? "border-danger" : "border-gray-200"}`}>
+                <View className={`flex-row items-center bg-white rounded-full border px-4 ${getFieldError("confirmPassword") ? "border-red-600" : "border-slate-300"}`}>
                   <LockClosedIcon size={20} color="#9CA3AF" />
                   <TextInput
-                    className="flex-1 ml-3 py-4 text-base text-neutral"
+                    className="flex-1 ml-3 py-4 text-base text-slate-800"
                     placeholder="Confirm your password"
                     placeholderTextColor="#9CA3AF"
                     value={form.confirmPassword}
@@ -284,7 +284,7 @@ export default function RegisterScreen() {
                     {isConfirmPasswordVisible ? <EyeSlashIcon size={20} color="#9CA3AF" /> : <EyeIcon size={20} color="#9CA3AF" />}
                   </TouchableOpacity>
                 </View>
-                {getFieldError("confirmPassword") && <Text className="text-danger text-xs mt-2 ml-4">{getFieldError("confirmPassword")}</Text>}
+                {getFieldError("confirmPassword") && <Text className="text-red-600 text-xs mt-2 ml-4">{getFieldError("confirmPassword")}</Text>}
               </View>
             </View>
             
@@ -292,8 +292,8 @@ export default function RegisterScreen() {
             <View className="mt-8">
               <TouchableOpacity
                 onPress={() => setIsPrivacyVisible(!isPrivacyVisible)}
-                className={`flex-row justify-between items-center bg-white/50 p-4 ${isPrivacyVisible ? 'rounded-t-2xl' : 'rounded-2xl'}`}>
-                <Text className="text-lg font-semibold text-neutral">
+                className={`flex-row justify-between items-center bg-white/80 p-4 ${isPrivacyVisible ? 'rounded-t-2xl' : 'rounded-2xl'}`}>
+                <Text className="text-lg font-semibold text-slate-800">
                   Privacy Preferences
                 </Text>
                 {isPrivacyVisible ? (
@@ -304,14 +304,14 @@ export default function RegisterScreen() {
               </TouchableOpacity>
 
               {isPrivacyVisible && (
-                <View className="bg-white/50 rounded-b-2xl">
+                <View className="bg-white/80 rounded-b-2xl">
                   {/* Notifications */}
                   <View className="flex-row justify-between items-center p-4">
                     <View className="flex-1 mr-4">
-                      <Text className="text-neutral font-medium">
+                      <Text className="text-slate-800 font-medium">
                         Push Notifications
                       </Text>
-                      <Text className="text-neutral/70 text-sm mt-1">
+                      <Text className="text-slate-600 text-sm mt-1">
                         Receive updates about your reports
                       </Text>
                     </View>
@@ -321,18 +321,18 @@ export default function RegisterScreen() {
                         handleInputChange("notifications", value)
                       }
                       disabled={isSubmitting}
-                      trackColor={{ false: "#767577", true: "#D2812F" }}
+                      trackColor={{ false: "#767577", true: "#0D9488" }}
                     />
                   </View>
                   {/* Divider */}
-                  <View className="h-px bg-white/80 mx-4" />
+                  <View className="h-px bg-slate-200/80 mx-4" />
                   {/* Location Sharing */}
                   <View className="flex-row justify-between items-center p-4">
                     <View className="flex-1 mr-4">
-                      <Text className="text-neutral font-medium">
+                      <Text className="text-slate-800 font-medium">
                         Location Sharing
                       </Text>
-                      <Text className="text-neutral/70 text-sm mt-1">
+                      <Text className="text-slate-600 text-sm mt-1">
                         Share location for better issue tracking
                       </Text>
                     </View>
@@ -342,18 +342,18 @@ export default function RegisterScreen() {
                         handleInputChange("locationSharing", value)
                       }
                       disabled={isSubmitting}
-                      trackColor={{ false: "#767577", true: "#D2812F" }}
+                      trackColor={{ false: "#767577", true: "#0D9488" }}
                     />
                   </View>
                   {/* Divider */}
-                  <View className="h-px bg-white/80 mx-4" />
+                  <View className="h-px bg-slate-200/80 mx-4" />
                   {/* Anonymous Reporting */}
                   <View className="flex-row justify-between items-center p-4">
                     <View className="flex-1 mr-4">
-                      <Text className="text-neutral font-medium">
+                      <Text className="text-slate-800 font-medium">
                         Anonymous Reporting
                       </Text>
-                      <Text className="text-neutral/70 text-sm mt-1">
+                      <Text className="text-slate-600 text-sm mt-1">
                         Hide your identity on reports
                       </Text>
                     </View>
@@ -363,7 +363,7 @@ export default function RegisterScreen() {
                         handleInputChange("anonymousReporting", value)
                       }
                       disabled={isSubmitting}
-                      trackColor={{ false: "#767577", true: "#D2812F" }}
+                      trackColor={{ false: "#767577", true: "#0D9488" }}
                     />
                   </View>
                 </View>
@@ -373,7 +373,7 @@ export default function RegisterScreen() {
 
             {/* --- Register Button (Styled like Login) --- */}
             <TouchableOpacity
-              className={`w-full py-4 rounded-full shadow-md mt-8 ${isSubmitting ? "bg-primary/60" : "bg-primary"}`}
+              className={`w-full py-4 rounded-full shadow-md mt-8 ${isSubmitting ? "bg-teal-600/60" : "bg-teal-600"}`}
               onPress={handleRegister}
               disabled={isSubmitting}
             >
@@ -384,10 +384,10 @@ export default function RegisterScreen() {
 
             {/* --- Login Link (Styled like Login) --- */}
             <View className="items-center mt-8 mb-32">
-              <Text className="text-center text-neutral/80">
+              <Text className="text-center text-slate-700">
                 Already have an account?{" "}
                 <Link href="/(auth)/login" asChild>
-                  <Text className="text-primary font-bold">Sign In</Text>
+                  <Text className="text-teal-600 font-bold">Sign In</Text>
                 </Link>
               </Text>
             </View>

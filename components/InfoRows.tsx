@@ -1,6 +1,6 @@
-import React, { FC } from "react";
-import { View, Text, Switch, TouchableOpacity } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import React, { FC } from "react";
+import { Switch, Text, TouchableOpacity, View } from "react-native";
 
 // Type Definitions
 type RowProps = {
@@ -22,16 +22,16 @@ type ActionRowProps = RowProps & {
  * A reusable row component for toggleable settings.
  */
 export const SettingRow: FC<SettingRowProps> = ({ icon, label, value, onValueChange }) => (
-  // I've removed the conditional border class from here
-  <View className="flex-row items-center py-3 px-4">
-    <Ionicons name={icon} size={22} color="#D2812F" />
-    <Text className="text-slate-700 ml-4 text-base flex-1">{label}</Text>
+  <View className="flex-row items-center justify-between p-4 border-b border-slate-200">
+    <View className="flex-row items-center">
+      <Ionicons name={icon} size={24} color="#0D9488" /> {/* Changed from "#64748B" to "#0D9488" (teal-600) */}
+      <Text className="text-slate-800 font-medium ml-3">{label}</Text>
+    </View>
     <Switch
-      trackColor={{ false: "#e2e8f0", true: "#D2812F" }}
-      thumbColor={"#ffffff"}
-      ios_backgroundColor="#e2e8f0"
-      onValueChange={onValueChange}
       value={value}
+      onValueChange={onValueChange}
+      trackColor={{ false: "#767577", true: "#2DD4BF" }}
+      thumbColor={value ? "#FFFFFF" : "#F4F3F4"}
     />
   </View>
 );
@@ -40,10 +40,12 @@ export const SettingRow: FC<SettingRowProps> = ({ icon, label, value, onValueCha
  * A reusable row component for navigation actions.
  */
 export const ActionRow: FC<ActionRowProps> = ({ icon, label, onPress }) => (
-  // I've also removed the conditional border class from here
-  <TouchableOpacity onPress={onPress} className="flex-row items-center py-3 px-4">
-    <Ionicons name={icon} size={22} color="#D2812F" />
-    <Text className="text-slate-700 ml-4 text-base flex-1">{label}</Text>
-    <Ionicons name="chevron-forward-outline" size={20} color="#94a3b8" />
+  <TouchableOpacity className="flex-row items-center justify-between p-4 border-b border-slate-200" onPress={onPress}>
+    <View className="flex-row items-center">
+      <Ionicons name={icon} size={24} color="#0D9488" /> {/* Changed from "#64748B" to "#0D9488" (teal-600) */}
+      <Text className="text-slate-800 font-medium ml-3">{label}</Text>
+    </View>
+    <Ionicons name="chevron-forward" size={20} color="#64748B" />
   </TouchableOpacity>
+
 );

@@ -10,26 +10,18 @@ export default function TabLayout() {
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: "#2563eb",
-        tabBarInactiveTintColor: "#6b7280",
+        tabBarActiveTintColor: "#0D9488", // Teal-600
+        tabBarInactiveTintColor: "#64748B", // Slate-500
         headerShown: false,
-        tabBarStyle: Platform.select({
-          ios: {
-            position: "absolute",
-            backgroundColor: "rgba(255, 255, 255, 0.9)",
-            borderTopColor: "rgba(0, 0, 0, 0.1)",
-          },
-          android: {
-            backgroundColor: "#ffffff",
-            borderTopColor: "#e5e7eb",
-            borderTopWidth: 1,
-            elevation: 8,
-          },
-          default: {},
-        }),
+        tabBarStyle: {
+          borderTopWidth: 1,
+          borderTopColor: "#E2E8F0", // slate-200
+          backgroundColor: "#FFFFFF",
+          elevation: 8, // for Android shadow
+        },
         tabBarLabelStyle: {
           fontSize: 12,
-          fontWeight: "500",
+          fontWeight: "600",
         },
       }}
     >
@@ -38,7 +30,7 @@ export default function TabLayout() {
         options={{
           title: "Home",
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="home" size={size} color={color} />
+            <Ionicons name="home-outline" size={size} color={color} />
           ),
         }}
       />
@@ -47,7 +39,7 @@ export default function TabLayout() {
         options={{
           title: "Reports",
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="list" size={size} color={color} />
+            <Ionicons name="list-outline" size={size} color={color} />
           ),
           tabBarBadge: !isAuthenticated && !isGuestMode ? "!" : undefined,
         }}
@@ -57,7 +49,7 @@ export default function TabLayout() {
         options={{
           title: "Notifications",
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="notifications" size={size} color={color} />
+            <Ionicons name="notifications-outline" size={size} color={color} />
           ),
         }}
       />
@@ -67,7 +59,7 @@ export default function TabLayout() {
           title: "Profile",
           tabBarIcon: ({ color, size }) => (
             <Ionicons
-              name={isAuthenticated ? "person" : "person-outline"}
+              name={isAuthenticated ? "person-circle-outline" : "person-circle-outline"}
               size={size}
               color={color}
             />

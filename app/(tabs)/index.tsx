@@ -68,32 +68,32 @@ export default function HomeScreen() {
   };
 
   return (
-    <View className="flex-1 bg-secondary">
+    <View className="flex-1 bg-slate-100">
       <StatusBar barStyle="light-content" />
 
       {/* Header */}
-      <View className="bg-primary px-6 pb-8 pt-16 rounded-b-3xl">
-        <Text className="text-3xl font-bold text-white/90 mb-1">
+      <View className="bg-teal-600 px-6 pb-6 pt-16 rounded-b-3xl">
+        <Text className="text-3xl font-bold text-white mb-1">
           {isAuthenticated && user
             ? `Welcome, ${user.name}!`
             : "Civic Reporter"}
         </Text>
-        <Text className="text-base text-white/70">
+        <Text className="text-base text-teal-100">
           Your voice for a better community.
         </Text>
-        {locationLoading && <Text className="text-white/70 mt-2">Checking location access...</Text>}
+        {locationLoading && <Text className="text-teal-100 mt-2">Checking location access...</Text>}
         {locationError && <Text className="text-red-300 mt-2">Location error: {locationError}</Text>}
       </View>
 
-      <ScrollView showsVerticalScrollIndicator={false}>
-        <View className="p-6">
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 24 }}>
+        <View className="p-4">
           {/* Quick Actions Card */}
-          <View className="bg-white/80 rounded-2xl p-4 mb-6">
-            <Text className="text-lg font-semibold text-slate-800 mb-4 px-2">
+          <View className="bg-white rounded-2xl p-4 mb-4 shadow-sm">
+            <Text className="text-lg font-semibold text-slate-900 mb-4">
               Quick Actions
             </Text>
             <TouchableOpacity
-              className="bg-primary p-6 rounded-xl flex-row items-center justify-center mb-3"
+              className="bg-teal-600 p-4 rounded-xl flex-row items-center justify-center mb-3 shadow-lg shadow-teal-500/40"
               onPress={handleReportIssue}
               disabled={locationLoading}
             >
@@ -103,41 +103,40 @@ export default function HomeScreen() {
               </Text>
             </TouchableOpacity>
 
-            <View className="flex-row space-x-10 gap-3">
+            <View className="flex-row space-x-4">
               <TouchableOpacity
-                className="flex-1 bg-white/70 border border-slate-200 p-4 rounded-xl items-center justify-center"
+                className="flex-1 bg-slate-100 border border-slate-200 p-4 rounded-xl items-center justify-center"
                 onPress={handleViewNotifications}
               >
-                <Ionicons name="notifications-outline" size={24} color="#D2812F" />
-                <Text className="text-slate-900 mt-1">Notifications</Text>
+                <Ionicons name="notifications-outline" size={24} color="#0D9488" />
+                <Text className="text-slate-900 mt-2 text-sm font-medium">Notifications</Text>
               </TouchableOpacity>
               <TouchableOpacity
-                className="flex-1 bg-white/70 border border-slate-200 p-4 rounded-xl items-center justify-center"
+                className="flex-1 bg-slate-100 border border-slate-200 p-4 rounded-xl items-center justify-center"
                 onPress={handleViewReports}
               >
-                <Ionicons name="list-outline" size={24} color="#D2812F" />
-                <Text className="text-slate-900 mt-1">My Reports</Text>
+                <Ionicons name="list-outline" size={24} color="#0D9488" />
+                <Text className="text-slate-900 mt-2 text-sm font-medium">My Reports</Text>
               </TouchableOpacity>
             </View>
           </View>
 
           {/* Community Impact Card */}
-          {/* Community Impact Card */}
-          <View className="bg-white/80 p-4 rounded-2xl mb-6">
-            <Text className="text-lg font-semibold text-slate-800 mb-4 px-2">
+          <View className="bg-white rounded-2xl p-4 mb-4 shadow-sm">
+            <Text className="text-lg font-semibold text-slate-900 mb-4">
               Your Impact
             </Text>
             <View className="flex-row justify-around">
               <View className="items-center">
-                <Text className="text-3xl font-bold text-primary">{stats.reports}</Text>
+                <Text className="text-3xl font-bold text-teal-600">{stats.reports}</Text>
                 <Text className="text-slate-500 text-sm mt-1">Reports</Text>
               </View>
               <View className="items-center">
-                <Text className="text-3xl font-bold text-success">{stats.resolved}</Text>
+                <Text className="text-3xl font-bold text-emerald-500">{stats.resolved}</Text>
                 <Text className="text-slate-500 text-sm mt-1">Resolved</Text>
               </View>
               <View className="items-center">
-                <Text className="text-3xl font-bold text-warning">{stats.pending}</Text>
+                <Text className="text-3xl font-bold text-amber-500">{stats.pending}</Text>
                 <Text className="text-slate-500 text-sm mt-1">Pending</Text>
               </View>
             </View>
@@ -145,15 +144,15 @@ export default function HomeScreen() {
 
           {/* Account Status Card */}
           {!isAuthenticated && (
-            <View className="bg-white/80 p-4 rounded-2xl">
-              <Text className="text-lg font-semibold text-slate-800 mb-3 px-2">
+            <View className="bg-white rounded-2xl p-4 shadow-sm">
+              <Text className="text-lg font-semibold text-slate-900 mb-3">
                 Join the Community
               </Text>
-              <Text className="text-slate-600 mb-4 px-2 text-center">
+              <Text className="text-slate-600 mb-4 text-center">
                 Sign in or create an account to track your contributions and get full access.
               </Text>
               <TouchableOpacity
-                className="bg-primary p-3 rounded-xl flex-row items-center justify-center"
+                className="bg-teal-600 p-3 rounded-xl flex-row items-center justify-center"
                 onPress={handleSignIn}
               >
                 <Ionicons name="log-in-outline" size={20} color="white" />

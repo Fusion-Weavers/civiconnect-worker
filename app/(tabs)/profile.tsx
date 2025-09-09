@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
+import { collection, onSnapshot, query, where } from "firebase/firestore";
 import React, { FC, useEffect, useState } from "react";
 import { Alert, Modal, ScrollView, StatusBar, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { ActionRow, SettingRow } from "../../components/InfoRows";
@@ -7,7 +8,6 @@ import { LoadingScreen } from "../../components/LoadingScreen";
 import { useAuth } from "../../contexts/AuthContext";
 import { AuthService } from "../../lib/auth";
 import { userDB } from "../../lib/database";
-import { collection, onSnapshot, query, where } from "firebase/firestore";
 import { db } from "../../lib/firebase";
 import { IssueReport } from "../../types";
 
@@ -108,11 +108,11 @@ export default function ProfileScreen() {
 
   if (!isAuthenticated) {
     return (
-      <View className="flex-1 justify-center items-center bg-slate-50 p-8">
+      <View className="flex-1 justify-center items-center bg-slate-100 p-8">
         <Text className="text-2xl font-bold mb-4">Join the Community</Text>
         <Text className="text-slate-600 text-center mb-8">Sign in to track your impact and manage your profile.</Text>
         <TouchableOpacity
-          className="bg-[#D2812F] w-full py-4 rounded-xl flex-row items-center justify-center"
+          className="bg-teal-600 w-full py-4 rounded-xl flex-row items-center justify-center"
           onPress={() => router.push("/(auth)/login")}
         >
           <Ionicons name="log-in-outline" size={20} color="white" />
@@ -127,24 +127,24 @@ export default function ProfileScreen() {
   }
 
   return (
-    <View className="flex-1 bg-secondary">
+    <View className="flex-1 bg-slate-100">
       <StatusBar barStyle="light-content" />
-      <View className="bg-primary px-6 pb-6 pt-16 rounded-b-3xl">
+      <View className="bg-teal-600 px-6 pb-6 pt-16 rounded-b-3xl">
         <View className="mb-6">
-          <Text className="text-2xl font-bold text-white/90">Profile</Text>
-          <Text className="text-sm text-white/70">Manage your account and preferences</Text>
+          <Text className="text-2xl font-bold text-white">Profile</Text>
+          <Text className="text-sm text-teal-100">Manage your account and preferences</Text>
         </View>
         <View className="flex-row items-center">
-          <View className="border-4 border-white/30 rounded-full">
-            <View className="w-16 h-16 bg-white/30 rounded-full items-center justify-center">
+          <View className="border-4 border-teal-500 rounded-full">
+            <View className="w-16 h-16 bg-teal-500 rounded-full items-center justify-center">
               <Ionicons name="person-outline" size={32} color="white" />
             </View>
           </View>
           <View className="ml-4 flex-1">
             <Text className="text-xl font-bold text-white shadow-sm">{user.name}</Text>
-            <Text className="text-sm text-white/80">{user.email}</Text>
+            <Text className="text-sm text-teal-100">{user.email}</Text>
           </View>
-          <TouchableOpacity className="bg-white/20 p-2 rounded-full" onPress={() => setEditModalVisible(true)}>
+          <TouchableOpacity className="bg-teal-500 p-2 rounded-full" onPress={() => setEditModalVisible(true)}>
             <Ionicons name="pencil-outline" size={20} color="white" />
           </TouchableOpacity>
         </View>
@@ -152,22 +152,22 @@ export default function ProfileScreen() {
 
       <ScrollView showsVerticalScrollIndicator={false}>
         <View className="p-6 pb-12">
-          <View className="bg-white/80 p-4 rounded-2xl mb-6">
+          <View className="bg-white p-4 rounded-2xl mb-6 shadow-sm">
             <Text className="text-lg font-semibold text-slate-800 mb-4">Your Impact</Text>
             <View className="flex-row justify-around">
-              <ImpactStat value={stats.reports} label="Reports" color="text-primary" />
-              <ImpactStat value={stats.resolved} label="Resolved" color="text-success" />
-              <ImpactStat value={stats.pending} label="Pending" color="text-warning" />
+              <ImpactStat value={stats.reports} label="Reports" color="text-teal-600" />
+              <ImpactStat value={stats.resolved} label="Resolved" color="text-emerald-500" />
+              <ImpactStat value={stats.pending} label="Pending" color="text-amber-500" />
             </View>
           </View>
           
-          <View className="bg-white/80 rounded-2xl mb-6">
+          <View className="bg-white rounded-2xl mb-6 shadow-sm">
             <SettingRow icon="notifications-outline" label="Notifications" value={notifications} onValueChange={(val) => handlePreferenceChange(setNotifications, val)} />
             <SettingRow icon="location-outline" label="Location Sharing" value={locationSharing} onValueChange={(val) => handlePreferenceChange(setLocationSharing, val)} />
             <SettingRow icon="eye-off-outline" label="Anonymous Reporting" value={anonymousReporting} onValueChange={(val) => handlePreferenceChange(setAnonymousReporting, val)} />
           </View>
           
-          <View className="bg-white/80 rounded-2xl mb-6">
+          <View className="bg-white rounded-2xl mb-6 shadow-sm">
             <ActionRow 
               icon="help-circle-outline" 
               label="Help & Support" 
@@ -181,11 +181,11 @@ export default function ProfileScreen() {
           </View>
           
           <TouchableOpacity
-            className="bg-white/80 py-4 rounded-xl flex-row items-center justify-center"
+            className="bg-white py-4 rounded-xl flex-row items-center justify-center shadow-sm"
             onPress={handleSignOut}
           >
-            <Ionicons name="log-out-outline" size={20} color="#ef4444" />
-            <Text className="text-danger font-semibold ml-2">Sign Out</Text>
+            <Ionicons name="log-out-outline" size={20} color="#0D9488" />
+            <Text className="text-red-600 font-semibold ml-2">Sign Out</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>
@@ -200,28 +200,28 @@ export default function ProfileScreen() {
       >
         <View className="flex-1 justify-center items-center bg-black/50">
           <View className="bg-white rounded-2xl p-6 w-11/12">
-            <Text className="text-xl font-bold text-gray-900 mb-4">Edit Profile</Text>
+            <Text className="text-xl font-bold text-slate-900 mb-4">Edit Profile</Text>
             
-            <Text className="text-sm font-medium text-gray-600 mb-2">Name</Text>
+            <Text className="text-sm font-medium text-slate-600 mb-2">Name</Text>
             <TextInput
-              className="bg-gray-100 border border-gray-200 rounded-xl p-4 text-base mb-4"
+              className="bg-slate-100 border border-slate-200 rounded-xl p-4 text-base mb-4"
               value={newName}
               onChangeText={setNewName}
               placeholder="Enter your new name"
             />
 
-            <Text className="text-sm font-medium text-gray-600 mb-2">New Password</Text>
+            <Text className="text-sm font-medium text-slate-600 mb-2">New Password</Text>
             <TextInput
-              className="bg-gray-100 border border-gray-200 rounded-xl p-4 text-base mb-4"
+              className="bg-slate-100 border border-slate-200 rounded-xl p-4 text-base mb-4"
               value={newPassword}
               onChangeText={setNewPassword}
               placeholder="Enter new password"
               secureTextEntry
             />
 
-            <Text className="text-sm font-medium text-gray-600 mb-2">Confirm New Password</Text>
+            <Text className="text-sm font-medium text-slate-600 mb-2">Confirm New Password</Text>
             <TextInput
-              className="bg-gray-100 border border-gray-200 rounded-xl p-4 text-base mb-6"
+              className="bg-slate-100 border border-slate-200 rounded-xl p-4 text-base mb-6"
               value={confirmPassword}
               onChangeText={setConfirmPassword}
               placeholder="Confirm new password"
@@ -230,13 +230,13 @@ export default function ProfileScreen() {
 
             <View className="flex-row space-x-3">
               <TouchableOpacity
-                className="flex-1 bg-gray-100 rounded-lg py-3 items-center"
+                className="flex-1 bg-slate-100 rounded-lg py-3 items-center"
                 onPress={() => setEditModalVisible(false)}
               >
-                <Text className="text-gray-700 font-semibold">Cancel</Text>
+                <Text className="text-slate-700 font-semibold">Cancel</Text>
               </TouchableOpacity>
               <TouchableOpacity
-                className="flex-1 bg-primary rounded-lg py-3 items-center"
+                className="flex-1 bg-teal-600 rounded-lg py-3 items-center"
                 onPress={handleSaveProfile}
               >
                 <Text className="text-white font-semibold">Save</Text>
