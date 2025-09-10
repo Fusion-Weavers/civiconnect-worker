@@ -53,10 +53,10 @@ export default function NotificationsScreen() {
   }, [user]);
 
   const renderNotification = ({ item }: { item: NotificationItem }) => (
-    <View className="bg-white p-4 mx-4 my-2 rounded-lg shadow-sm border border-slate-200">
-      <Text className="text-lg font-bold text-slate-800">Update on Report #{item.reportId}</Text>
-      <Text className="text-slate-700 text-sm my-1">{item.description}</Text>
-      <Text className="text-slate-500 text-xs mt-1">{new Date(item.timestamp).toLocaleString()}</Text>
+    <View className="bg-white p-4 rounded-2xl mb-4 shadow-sm">
+      <Text className="text-base font-bold text-slate-800 leading-snug"><Text className="text-teal-600 font-bold">Update on Report #{item.reportId}</Text></Text>
+      <Text className="text-sm text-slate-700 my-1">{item.description}</Text>
+      <Text className="text-xs text-slate-500 mt-1">{new Date(item.timestamp).toLocaleString()}</Text>
     </View>
   );
 
@@ -77,13 +77,15 @@ export default function NotificationsScreen() {
         <Text className="text-base text-teal-100 mt-1">Stay updated on reports and alerts</Text>
       </View>
 
-      <FlatList
-        data={notifications}
-        keyExtractor={(item) => item.id}
-        renderItem={renderNotification}
-        ListEmptyComponent={<Text className="text-center text-slate-500 mt-10">No notifications yet.</Text>}
-        contentContainerStyle={{ paddingTop: 8, paddingBottom: 80 }}
-      />
+      <View className="p-6">
+        <FlatList
+          data={notifications}
+          keyExtractor={(item) => item.id}
+          renderItem={renderNotification}
+          ListEmptyComponent={<Text className="text-center text-slate-500 mt-10">No notifications yet.</Text>}
+          contentContainerStyle={{ paddingBottom: 80 }}
+        />
+      </View>
     </View>
   );
 }

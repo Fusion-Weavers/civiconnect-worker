@@ -108,7 +108,7 @@ export default function CreateReportScreen() {
   const [showEmergencyConfirm, setShowEmergencyConfirm] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
-  const [isAudioModalVisible, setIsAudioModalVisible] = useState(false);
+  
   
   // Replace handleImageUpload with ImgBB logic
   const handleImageUpload = async (uri: string): Promise<string | null> => {
@@ -729,108 +729,160 @@ export default function CreateReportScreen() {
     </ScrollView>
   );
 
-  const renderStep5 = () => (
-    <ScrollView className="flex-1">
-      <View className="items-center justify-center py-8">
-        <Ionicons name="checkmark-circle" size={80} color="#10b981" />
-        <Text className="text-2xl font-bold text-gray-900 mt-4 mb-2">
-          Ready to Submit
-        </Text>
-        <Text className="text-gray-600 text-center mb-8">
-          Review your report details below and submit when ready
-        </Text>
-
-        {/* Final Review */}
-        <View className="w-full bg-white rounded-lg border border-gray-200 p-4">
-          <Text className="text-lg font-semibold text-gray-900 mb-4">
-            Report Details
+  const renderStep5 = () => {
+    const InfoRow = ({
+      label,
+      value,
+      icon,
+      valueColor,
+    }: {
+      label: string;
+      value: string;
+      icon: keyof typeof Ionicons.glyphMap;
+      valueColor?: string;
+    }) => (
+      <View className="flex-row items-start py-3 border-b border-gray-100">
+        <Ionicons
+          name={icon}
+          size={20}
+          color="#4b5563"
+          className="w-8 mt-1"
+        />
+        <View className="flex-1 ml-3">
+          <Text className="text-sm font-medium text-gray-500">{label}</Text>
+          <Text
+            className={`text-base font-semibold text-gray-900 ${
+              valueColor || ""
+            }`}
+          >
+            {value}
           </Text>
-
-          <View className="space-y-3">
-            <View>
-              <Text className="text-sm font-medium text-gray-600">Title</Text>
-              <Text className="text-base text-gray-900">
-                {formData.title || "N/A"}
-              </Text>
-            </View>
-
-            <View>
-              <Text className="text-sm font-medium text-gray-600">
-                Category
-              </Text>
-              <Text className="text-base text-gray-900">
-                {formData.category?.main && REPORT_CATEGORIES[formData.category.main as keyof typeof REPORT_CATEGORIES]
-                  ? `${REPORT_CATEGORIES[formData.category.main as keyof typeof REPORT_CATEGORIES]?.label} → ${REPORT_CATEGORIES[formData.category.main as keyof typeof REPORT_CATEGORIES]?.subcategories[(formData.category?.sub || "") as keyof (typeof REPORT_CATEGORIES)[keyof typeof REPORT_CATEGORIES]["subcategories"]] || "N/A"}`
-                  : "N/A"}
-              </Text>
-            </View>
-
-            <View>
-              <Text className="text-sm font-medium text-gray-600">
-                Priority
-              </Text>
-              <View className="flex-row items-center">
-                <Ionicons
-                  name={PRIORITY_LEVELS[formData.priority || "Medium"].icon}
-                  size={16}
-                  color={PRIORITY_LEVELS[formData.priority || "Medium"].color}
-                />
-                <Text
-                  className="ml-2 font-medium"
-                  style={{ color: PRIORITY_LEVELS[formData.priority || "Medium"].color }}
-                >
-                  {PRIORITY_LEVELS[formData.priority || "Medium"].label}
-                </Text>
-              </View>
-            </View>
-
-            <View>
-              <Text className="text-sm font-medium text-gray-600">
-                Description
-              </Text>
-              <Text className="text-base text-gray-900">
-                {formData.description || "N/A"}
-              </Text>
-            </View>
-
-            <View>
-              <Text className="text-sm font-medium text-gray-600">
-                Photos
-              </Text>
-              <Text className="text-base text-gray-900">
-                {(formData.images || []).length} photo{(formData.images || []).length !== 1 ? "s" : ""} attached
-              </Text>
-            </View>
-
-            <View>
-              <Text className="text-sm font-medium text-gray-600">
-                Location
-              </Text>
-              {formData.location ? (
-                <View>
-                  <Text className="text-base text-gray-900">
-                    {formData.location.address}
-                  </Text>
-                  <Text className="text-sm text-gray-500">
-                    {formData.location.lat.toFixed(6)},{" "}
-                    {formData.location.lng.toFixed(6)}
-                  </Text>
-                </View>
-              ) : (
-                <Text className="text-base text-gray-500">
-                  No location selected
-                </Text>
-              )}
-            </View>
-          </View>
         </View>
+      </View>
+    );
 
-        <Text className="text-sm text-gray-500 text-center mt-6">
-          Ready to submit your report
+    const SummaryCard = ({
+      children,
+      title,
+    }: {
+      children: React.ReactNode;
+      title: string;
+    }) => (
+      <View className="bg-white rounded-2xl shadow-sm p-5 mb-6">
+        <Text className="text-lg font-semibold text-gray-900 mb-2">
+          {title}
+        </Text>
+        {children}
+      </View>
+    );
+
+    const ImageCarousel = ({ images }: { images: string[] }) => (
+      <View>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+          <View className="flex-row gap-3 py-2">
+            {images.map((uri, index) => (
+              <Image
+                key={index}
+                source={{ uri }}
+                className="w-28 h-28 rounded-lg bg-gray-200"
+              />
+            ))}
+          </View>
+        </ScrollView>
+        <Text className="text-sm text-gray-500 mt-2 text-center">
+          {images.length} photo{images.length !== 1 ? "s" : ""} attached
         </Text>
       </View>
-    </ScrollView>
-  );
+    );
+
+    const category =
+        formData.category?.main &&
+        REPORT_CATEGORIES[formData.category.main as keyof typeof REPORT_CATEGORIES];
+    const subcategory =
+        category &&
+        category.subcategories[
+            (formData.category?.sub || "") as keyof typeof category.subcategories
+        ];
+    const priority = PRIORITY_LEVELS[formData.priority || "Medium"];
+
+    return (
+        <ScrollView showsVerticalScrollIndicator={false}>
+          <View className="items-center pt-2 pb-6">
+            <View className="bg-green-100 p-4 rounded-full">
+              <Ionicons name="shield-checkmark-outline" size={40} color="#166534" />
+            </View>
+            <Text className="text-2xl font-bold text-gray-900 mt-4 mb-1">
+              Final Review
+            </Text>
+            <Text className="text-gray-600 text-center mb-6">
+              Please review the details below before submitting your report.
+            </Text>
+          </View>
+
+          <SummaryCard title="Report Details">
+            <InfoRow
+              icon="document-text-outline"
+              label="Title"
+              value={formData.title || "N/A"}
+            />
+            <InfoRow
+              icon="grid-outline"
+              label="Category"
+              value={
+                category
+                  ? `${category.label} → ${subcategory || "N/A"}`
+                  : "N/A"
+              }
+            />
+            <InfoRow
+              icon={priority.icon}
+              label="Priority"
+              value={priority.label}
+              valueColor={`text-[${priority.color}]`}
+            />
+          </SummaryCard>
+
+          <SummaryCard title="Description">
+            <Text className="text-base text-gray-700 leading-relaxed">
+              {formData.description || "No description provided."}
+            </Text>
+          </SummaryCard>
+
+          <SummaryCard title="Attached Photos">
+            {(formData.images || []).length > 0 ? (
+              <ImageCarousel images={formData.images || []} />
+            ) : (
+              <Text className="text-gray-500 text-center py-4">
+                No photos attached.
+              </Text>
+            )}
+          </SummaryCard>
+
+          <SummaryCard title="Location">
+            {formData.location ? (
+              <>
+                <InfoRow
+                  icon="map-outline"
+                  label="Address"
+                  value={formData.location.address || "N/A"}
+                />
+                <InfoRow
+                  icon="compass-outline"
+                  label="Coordinates"
+                  value={`${formData.location.lat.toFixed(
+                    6
+                  )}, ${formData.location.lng.toFixed(6)}`}
+                />
+              </>
+            ) : (
+              <Text className="text-gray-500 text-center py-4">
+                No location selected.
+              </Text>
+            )}
+          </SummaryCard>
+        </ScrollView>
+    );
+  };
 
   return (
     <SafeAreaView className="flex-1 bg-gray-50">
@@ -872,7 +924,161 @@ export default function CreateReportScreen() {
         {currentStep === 2 && renderStep2()}
         {currentStep === 3 && renderStep3()}
         {currentStep === 4 && renderStep4()}
-        {currentStep === 5 && renderStep5()}
+        {currentStep === 5 &&
+          (() => {
+            const category =
+              formData.category?.main &&
+              REPORT_CATEGORIES[formData.category.main as keyof typeof REPORT_CATEGORIES];
+            const subcategory =
+              category &&
+              category.subcategories[
+                (formData.category?.sub || "") as keyof typeof category.subcategories
+              ];
+            const priority = PRIORITY_LEVELS[formData.priority || "Medium"];
+
+            const InfoRow = ({
+              label,
+              value,
+              icon,
+              valueColor,
+            }: {
+              label: string;
+              value: string;
+              icon: keyof typeof Ionicons.glyphMap;
+              valueColor?: string;
+            }) => (
+              <View className="flex-row items-start py-3 border-b border-gray-100">
+                <Ionicons
+                  name={icon}
+                  size={20}
+                  color="#4b5563"
+                  className="w-8 mt-1"
+                />
+                <View className="flex-1 ml-3">
+                  <Text className="text-sm font-medium text-gray-500">{label}</Text>
+                  <Text
+                    className={`text-base font-semibold text-gray-900 ${
+                      valueColor || ""
+                    }`}
+                  >
+                    {value}
+                  </Text>
+                </View>
+              </View>
+            );
+
+            const SummaryCard = ({
+              children,
+              title,
+            }: {
+              children: React.ReactNode;
+              title: string;
+            }) => (
+              <View className="bg-white rounded-2xl shadow-sm p-5 mb-6">
+                <Text className="text-lg font-semibold text-gray-900 mb-2">
+                  {title}
+                </Text>
+                {children}
+              </View>
+            );
+
+            const ImageCarousel = ({ images }: { images: string[] }) => (
+              <View>
+                <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+                  <View className="flex-row gap-3 py-2">
+                    {images.map((uri, index) => (
+                      <Image
+                        key={index}
+                        source={{ uri }}
+                        className="w-28 h-28 rounded-lg bg-gray-200"
+                      />
+                    ))}
+                  </View>
+                </ScrollView>
+                <Text className="text-sm text-gray-500 mt-2 text-center">
+                  {images.length} photo{images.length !== 1 ? "s" : ""} attached
+                </Text>
+              </View>
+            );
+
+            return (
+              <ScrollView showsVerticalScrollIndicator={false}>
+                <View className="items-center pt-2 pb-6">
+                  <View className="bg-green-100 p-4 rounded-full">
+                    <Ionicons name="shield-checkmark-outline" size={40} color="#166534" />
+                  </View>
+                  <Text className="text-2xl font-bold text-gray-900 mt-4 mb-1">
+                    Final Review
+                  </Text>
+                  <Text className="text-gray-600 text-center mb-6">
+                    Please review the details below before submitting your report.
+                  </Text>
+                </View>
+
+                <SummaryCard title="Report Details">
+                  <InfoRow
+                    icon="document-text-outline"
+                    label="Title"
+                    value={formData.title || "N/A"}
+                  />
+                  <InfoRow
+                    icon="grid-outline"
+                    label="Category"
+                    value={
+                      category
+                        ? `${category.label} → ${subcategory || "N/A"}`
+                        : "N/A"
+                    }
+                  />
+                  <InfoRow
+                    icon={priority.icon}
+                    label="Priority"
+                    value={priority.label}
+                    valueColor={`text-[${priority.color}]`}
+                  />
+                </SummaryCard>
+
+                <SummaryCard title="Description">
+                  <Text className="text-base text-gray-700 leading-relaxed">
+                    {formData.description || "No description provided."}
+                  </Text>
+                </SummaryCard>
+
+                <SummaryCard title="Attached Photos">
+                  {(formData.images || []).length > 0 ? (
+                    <ImageCarousel images={formData.images || []} />
+                  ) : (
+                    <Text className="text-gray-500 text-center py-4">
+                      No photos attached.
+                    </Text>
+                  )}
+                </SummaryCard>
+
+                <SummaryCard title="Location">
+                  {formData.location ? (
+                    <>
+                      <InfoRow
+                        icon="map-outline"
+                        label="Address"
+                        value={formData.location.address || "N/A"}
+                      />
+                      <InfoRow
+                        icon="compass-outline"
+                        label="Coordinates"
+                        value={`${formData.location.lat.toFixed(
+                          6
+                        )}, ${formData.location.lng.toFixed(6)}`}
+                      />
+                    </>
+                  ) : (
+                    <Text className="text-gray-500 text-center py-4">
+                      No location selected.
+                    </Text>
+                  )}
+                </SummaryCard>
+              </ScrollView>
+            );
+          })()}
       </View>
 
       {/* Navigation Buttons */}
@@ -880,11 +1086,14 @@ export default function CreateReportScreen() {
         <View className="flex-row space-x-4 gap-6">
           <TouchableOpacity
             onPress={handleBack}
-            className="flex-1 bg-gray-100 rounded-xl py-4 items-center"
+            className={`flex-1 bg-gray-100 rounded-xl py-4 items-center ${isUploading ? 'opacity-50' : ''}`}
+            disabled={isUploading}
           >
-            <Text className="text-gray-800 font-semibold text-base">
-              {currentStep === 1 ? "Cancel" : "Back"}
-            </Text>
+            {isUploading ? <ActivityIndicator /> : (
+              <Text className="text-gray-800 font-semibold text-base">
+                {currentStep === 1 ? "Cancel" : "Back"}
+              </Text>
+            )}
           </TouchableOpacity>
           <TouchableOpacity
             onPress={handleNext}
