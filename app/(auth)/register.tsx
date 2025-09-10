@@ -324,48 +324,8 @@ export default function RegisterScreen() {
                       trackColor={{ false: "#767577", true: "#0D9488" }}
                     />
                   </View>
-                  {/* Divider */}
-                  <View className="h-px bg-slate-200/80 mx-4" />
-                  {/* Location Sharing */}
-                  <View className="flex-row justify-between items-center p-4">
-                    <View className="flex-1 mr-4">
-                      <Text className="text-slate-800 font-medium">
-                        Location Sharing
-                      </Text>
-                      <Text className="text-slate-600 text-sm mt-1">
-                        Share location for better issue tracking
-                      </Text>
-                    </View>
-                    <Switch
-                      value={form.locationSharing}
-                      onValueChange={(value) =>
-                        handleInputChange("locationSharing", value)
-                      }
-                      disabled={isSubmitting}
-                      trackColor={{ false: "#767577", true: "#0D9488" }}
-                    />
-                  </View>
-                  {/* Divider */}
-                  <View className="h-px bg-slate-200/80 mx-4" />
-                  {/* Anonymous Reporting */}
-                  <View className="flex-row justify-between items-center p-4">
-                    <View className="flex-1 mr-4">
-                      <Text className="text-slate-800 font-medium">
-                        Anonymous Reporting
-                      </Text>
-                      <Text className="text-slate-600 text-sm mt-1">
-                        Hide your identity on reports
-                      </Text>
-                    </View>
-                    <Switch
-                      value={form.anonymousReporting}
-                      onValueChange={(value) =>
-                        handleInputChange("anonymousReporting", value)
-                      }
-                      disabled={isSubmitting}
-                      trackColor={{ false: "#767577", true: "#0D9488" }}
-                    />
-                  </View>
+                  
+                  
                 </View>
               )}
             </View>

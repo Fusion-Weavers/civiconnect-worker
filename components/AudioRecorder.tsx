@@ -57,9 +57,10 @@ export const AudioRecorder: React.FC<AudioRecorderProps> = ({ onTextConverted })
         encoding: FileSystem.EncodingType.Base64,
       });
 
-      const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+      const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
 
-      const prompt = "Please transcribe this audio file.";
+      const prompt =
+        "Transcribe the speech in this audio. If there is no speech, or only background noise, please return an empty response.";
       const audioFile = {
         inlineData: {
           data: audioBase64,
@@ -70,7 +71,13 @@ export const AudioRecorder: React.FC<AudioRecorderProps> = ({ onTextConverted })
       const result = await model.generateContent([prompt, audioFile]);
       const response = await result.response;
       const text = response.text();
-      onTextConverted(text);
+
+      // Don't submit audio descriptions as text, which are returned in brackets
+      if (text.startsWith("[") && text.endsWith("]")) {
+        onTextConverted("");
+      } else {
+        onTextConverted(text);
+      }
     } catch (error) {
       console.error("Error transcribing audio:", error);
     } finally {

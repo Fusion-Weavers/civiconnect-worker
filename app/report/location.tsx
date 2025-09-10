@@ -1,17 +1,20 @@
-import { Ionicons } from '@expo/vector-icons';
-import { router } from 'expo-router';
-import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Button, StyleSheet, Switch, Text, TouchableOpacity, View } from 'react-native';
-import MapView, { Region } from 'react-native-maps';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { useLocationStore } from '../../stores/locationStore';
-
-const DEFAULT_REGION = {
-  latitude: 20.5937,
-  longitude: 78.9629,
-  latitudeDelta: 0.5,
-  longitudeDelta: 0.5,
-};
+import { Ionicons } from "@expo/vector-icons";
+import { router } from "expo-router";
+import React, { useEffect, useState } from "react";
+import {
+  ActivityIndicator,
+  Alert,
+  Linking,
+  Modal,
+  ScrollView,
+  Switch,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useLocationStore } from "../../stores/locationStore";
 
 const LocationScreen = () => {
   const {
@@ -26,47 +29,36 @@ const LocationScreen = () => {
     permissionGranted,
   } = useLocationStore();
 
-  const [manualSelection, setManualSelection] = useState(false);
-  const [mapRegion, setMapRegion] = useState<Region>(DEFAULT_REGION);
-  const mapRef = useRef<MapView>(null);
+  const [manualLat, setManualLat] = useState("");
+  const [manualLng, setManualLng] = useState("");
+  const [isModalVisible, setIsModalVisible] = useState(false);
 
   useEffect(() => {
     if (permissionGranted === null) {
       fetchLocation();
     }
-  }, [permissionGranted]);
+  }, [permissionGranted, fetchLocation]);
 
-  // Set map region to current location when available
   useEffect(() => {
-    if (location && !manualSelection) {
-      setMapRegion({
-        latitude: location.coords.latitude,
-        longitude: location.coords.longitude,
-        latitudeDelta: 0.01,
-        longitudeDelta: 0.01,
-      });
+    if (location) {
+      setManualLat(location.coords.latitude.toString());
+      setManualLng(location.coords.longitude.toString());
     }
-  }, [location, manualSelection]);
+  }, [location]);
 
-  const handleManualSelect = () => {
-    setManualSelection(true);
-    // If location exists, center map there, else use default
-    setMapRegion(location
-      ? {
-          latitude: location.coords.latitude,
-          longitude: location.coords.longitude,
-          latitudeDelta: 0.01,
-          longitudeDelta: 0.01,
-        }
-      : DEFAULT_REGION
-    );
-  };
+  const handleConfirmManualCoords = () => {
+    const lat = parseFloat(manualLat);
+    const lng = parseFloat(manualLng);
 
-  const handleConfirmManual = () => {
+    if (isNaN(lat) || isNaN(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+      Alert.alert("Invalid Coordinates", "Please enter valid latitude (-90 to 90) and longitude (-180 to 180).");
+      return;
+    }
+
     setLocation({
       coords: {
-        latitude: mapRegion.latitude,
-        longitude: mapRegion.longitude,
+        latitude: lat,
+        longitude: lng,
         altitude: null,
         accuracy: null,
         altitudeAccuracy: null,
@@ -75,164 +67,118 @@ const LocationScreen = () => {
       },
       timestamp: Date.now(),
     });
-    setManualSelection(false);
+    router.back();
   };
 
   return (
-    <SafeAreaView style={styles.container}>
-      <Text style={styles.title}>Report Location</Text>
-
-      {loading && <ActivityIndicator size="large" color="#0000ff" />}
-
-      {error && <Text style={styles.errorText}>{error}</Text>}
-
-      {location && !manualSelection && (
-        <View style={styles.locationContainer}>
-          <Text style={styles.subHeader}>Current Location:</Text>
-          <Text>Latitude: {location.coords.latitude.toFixed(5)}</Text>
-          <Text>Longitude: {location.coords.longitude.toFixed(5)}</Text>
-          <Text style={styles.addressText}>Address: {address || 'Fetching address...'}</Text>
-          <Button title="Change Location Manually" onPress={handleManualSelect} />
-        </View>
-      )}
-
-      {(manualSelection || (!location && !error)) && (
-        <View style={styles.mapContainer}>
-          <Text style={styles.mapInstructions}>
-            {manualSelection
-              ? 'Move the map so the red marker points to the issue location, then confirm.'
-              : 'Fetching location...'}
+    <SafeAreaView className="flex-1 bg-gray-50">
+      <View className="bg-white border-b border-gray-200 px-4 py-3">
+        <View className="flex-row items-center justify-between">
+          <TouchableOpacity onPress={() => router.back()} className="p-2">
+            <Ionicons name="arrow-back" size={24} color="#374151" />
+          </TouchableOpacity>
+          <Text className="text-lg font-semibold text-gray-900">
+            Confirm Location
           </Text>
-          <View style={{ flex: 1 }}>
-            <MapView
-              ref={mapRef}
-              style={styles.map}
-              initialRegion={mapRegion}
-              region={mapRegion}
-              onRegionChangeComplete={region => setMapRegion(region)}
-              showsUserLocation={!manualSelection}
-              showsMyLocationButton={!manualSelection}
-              scrollEnabled={manualSelection}
-              zoomEnabled={manualSelection}
-            />
-            {/* Centered red marker */}
-            {manualSelection && (
-              <Ionicons
-                name="location-sharp"
-                size={40}
-                color="red"
-                style={{
-                  position: 'absolute',
-                  left: '50%',
-                  top: '50%',
-                  marginLeft: -20,
-                  marginTop: -40,
-                  zIndex: 10,
-                  elevation: 10,
-                }}
-              />
-            )}
-          </View>
-          {manualSelection && (
-            <TouchableOpacity
-              style={styles.confirmButton}
-              onPress={handleConfirmManual}
-            >
-              <Text style={styles.confirmButtonText}>Confirm Location</Text>
+          <View className="w-10" />
+        </View>
+      </View>
+
+      <ScrollView className="flex-1" contentContainerStyle={{ padding: 16 }}>
+        <View className="bg-white rounded-2xl shadow-sm p-5 mb-6">
+          <Text className="text-lg font-semibold text-gray-900 mb-4">
+            Enter Coordinates
+          </Text>
+
+          <Text className="text-sm font-medium text-gray-600 mb-2">Latitude</Text>
+          <TextInput
+            placeholder="e.g., 28.6139"
+            value={manualLat}
+            onChangeText={setManualLat}
+            keyboardType="numeric"
+            className="bg-gray-50 border border-gray-200 rounded-xl p-4 text-base mb-4"
+          />
+
+          <Text className="text-sm font-medium text-gray-600 mb-2">Longitude</Text>
+          <TextInput
+            placeholder="e.g., 77.2090"
+            value={manualLng}
+            onChangeText={setManualLng}
+            keyboardType="numeric"
+            className="bg-gray-50 border border-gray-200 rounded-xl p-4 text-base mb-4"
+          />
+
+          <TouchableOpacity
+            onPress={handleConfirmManualCoords}
+            className="bg-teal-600 rounded-xl py-4 items-center mb-4"
+          >
+            <Text className="text-white font-semibold text-base">Confirm Coordinates</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            onPress={() => setIsModalVisible(true)}
+            className="mb-4"
+          >
+            <Text className="text-teal-600 text-center font-medium">
+              Don't know the coordinates?
+            </Text>
+          </TouchableOpacity>
+          
+          {loading && <ActivityIndicator size="large" color="#0d9488" className="mb-4" />}
+          {error && <Text className="text-red-500 text-center mb-4">{error}</Text>}
+
+          <TouchableOpacity onPress={fetchLocation} className="bg-gray-100 rounded-xl p-4 items-center justify-center flex-row mb-4">
+            <Ionicons name="location-sharp" size={20} color="#374151" />
+            <Text className="text-gray-800 font-semibold ml-2">Use My Current Location</Text>
+          </TouchableOpacity>
+
+          {address && (
+            <Text className="text-sm text-gray-600 text-center mb-4">
+              Current Address: {address}
+            </Text>
+          )}
+        </View>
+
+        
+      </ScrollView>
+
+      <View className="bg-white border-t border-gray-200 px-6 py-4">
+        <TouchableOpacity
+          onPress={handleConfirmManualCoords}
+          className="bg-teal-600 rounded-xl py-4 items-center"
+        >
+          <Text className="text-white font-semibold text-base">Confirm and Go Back</Text>
+        </TouchableOpacity>
+      </View>
+
+      <Modal
+        transparent={true}
+        visible={isModalVisible}
+        animationType="fade"
+        onRequestClose={() => setIsModalVisible(false)}
+      >
+        <View className="flex-1 justify-center items-center bg-black/50 p-6">
+          <View className="bg-white rounded-lg p-6 w-full max-w-sm">
+            <Text className="text-xl font-bold mb-4 text-gray-900">Find Coordinates</Text>
+            <Text className="mb-4 text-gray-700">
+              Click the link below to open a map. Find the location of the issue, then copy and paste the latitude and longitude into the input fields.
+            </Text>
+            <TouchableOpacity onPress={() => Linking.openURL('https://www.gps-coordinates.net/map/country/IN')}>
+              <Text className="text-blue-600 underline font-semibold text-lg text-center py-3">
+                Open GPS Coordinates Map
+              </Text>
             </TouchableOpacity>
-          )}
-          {address && !manualSelection && (
-            <Text style={styles.addressText}>Address: {address}</Text>
-          )}
+            <TouchableOpacity
+              onPress={() => setIsModalVisible(false)}
+              className="bg-gray-100 rounded-lg py-3 items-center mt-4"
+            >
+              <Text className="text-gray-800 font-semibold">Back</Text>
+            </TouchableOpacity>
+          </View>
         </View>
-      )}
-
-      {!location && !loading && !error && !manualSelection && (
-        <View style={{ alignItems: 'center', marginVertical: 20 }}>
-          <Text style={{ marginBottom: 10 }}>Location not found.</Text>
-          <Button title="Select Location Manually" onPress={handleManualSelect} />
-        </View>
-      )}
-
-      <View style={styles.anonymizeContainer}>
-        <Text>Anonymize Location (hide exact spot)</Text>
-        <Switch value={anonymized} onValueChange={toggleAnonymized} />
-      </View>
-
-      <View style={styles.navButtons}>
-        <Button title="Back" onPress={() => router.back()} />
-        <Button title="Next" onPress={() => router.back()} disabled={!location} />
-      </View>
+      </Modal>
     </SafeAreaView>
   );
 };
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    padding: 20,
-    backgroundColor: '#fff',
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    marginBottom: 20,
-    textAlign: 'center',
-  },
-  subHeader: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    marginTop: 10,
-  },
-  locationContainer: {
-    alignItems: 'center',
-    marginBottom: 20,
-  },
-  addressText: {
-    marginTop: 10,
-    fontStyle: 'italic',
-    textAlign: 'center',
-  },
-  errorText: {
-    color: 'red',
-    textAlign: 'center',
-    marginBottom: 10,
-  },
-  mapContainer: {
-    flex: 1,
-    marginBottom: 20,
-  },
-  mapInstructions: {
-    textAlign: 'center',
-    marginBottom: 10,
-  },
-  map: {
-    flex: 1,
-  },
-  confirmButton: {
-    backgroundColor: '#2563eb',
-    padding: 14,
-    borderRadius: 10,
-    alignItems: 'center',
-    marginTop: 12,
-    marginHorizontal: 40,
-  },
-  confirmButtonText: {
-    color: '#fff',
-    fontWeight: 'bold',
-    fontSize: 16,
-  },
-  anonymizeContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingVertical: 10,
-    marginBottom: 20,
-  },
-  navButtons: {
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-  },
-});
 
 export default LocationScreen;

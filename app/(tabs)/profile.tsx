@@ -197,8 +197,8 @@ export default function ProfileScreen() {
           
           <View className="bg-white rounded-2xl mb-6 shadow-sm">
             <SettingRow icon="notifications-outline" label="Notifications" value={notifications} onValueChange={(val) => handlePreferenceChange('notifications', val)} />
-            <SettingRow icon="location-outline" label="Location Sharing" value={locationSharing} onValueChange={(val) => handlePreferenceChange('locationSharing', val)} />
-            <SettingRow icon="eye-off-outline" label="Anonymous Reporting" value={anonymousReporting} onValueChange={(val) => handlePreferenceChange('anonymousReporting', val)} />
+            
+            
           </View>
           
           <View className="bg-white rounded-2xl mb-6 shadow-sm">

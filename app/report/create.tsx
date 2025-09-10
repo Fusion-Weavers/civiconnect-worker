@@ -593,9 +593,18 @@ export default function CreateReportScreen() {
 
         {/* Description Input */}
         <View className="mb-6">
-          <Text className="text-lg font-semibold text-gray-900 mb-3">
-            Detailed Description *
-          </Text>
+          <View className="flex-row justify-between items-center mb-3">
+            <Text className="text-lg font-semibold text-gray-900">
+              Detailed Description *
+            </Text>
+            {(formData.description?.length || 0) > 0 && (
+              <TouchableOpacity
+                onPress={() => setFormData({ ...formData, description: "" })}
+              >
+                <Text className="font-semibold text-teal-600">Clear</Text>
+              </TouchableOpacity>
+            )}
+          </View>
           <TextInput
             value={formData.description || ""}
             onChangeText={(text) =>
@@ -879,12 +888,14 @@ export default function CreateReportScreen() {
           </TouchableOpacity>
           <TouchableOpacity
             onPress={handleNext}
-            className="flex-1 bg-teal-600 rounded-xl py-4 items-center"
-            disabled={isSubmitting}
+            className={`flex-1 bg-teal-600 rounded-xl py-4 items-center ${isUploading ? 'opacity-50' : ''}`}
+            disabled={isSubmitting || isUploading}
           >
-            <Text className="text-white font-semibold text-base">
-              {currentStep === totalSteps ? "Submit Report" : "Next"}
-            </Text>
+            {isUploading ? <ActivityIndicator color="white" /> : (
+              <Text className="text-white font-semibold text-base">
+                {currentStep === totalSteps ? "Submit Report" : "Next"}
+              </Text>
+            )}
           </TouchableOpacity>
         </View>
       </View>
