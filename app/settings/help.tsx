@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { useTranslation } from "react-i18next";
 
 // Reusable component for an expandable FAQ item
 const FAQItem = ({ question, answer }: { question: string; answer: string }) => {
@@ -39,6 +40,7 @@ const FAQItem = ({ question, answer }: { question: string; answer: string }) => 
 };
 
 export default function HelpAndSupportScreen() {
+  const { t } = useTranslation();
   const tutorialUrl = "https://www.youtube.com/watch?v=your_video_id_here";
 
   const handleTutorialLink = async () => {
@@ -52,19 +54,16 @@ export default function HelpAndSupportScreen() {
 
   const faqs = [
     {
-      question: "How do I submit a new report?",
-      answer:
-        "Navigate to the 'Home' screen and tap on 'Report a New Issue'. Fill in the required details, attach a photo if possible, and confirm the location. Finally, tap the 'Submit' button.",
+      question: t("help_faq1_question"),
+      answer: t("help_faq1_answer"),
     },
     {
-      question: "How can I track the status of my report?",
-      answer:
-        "Go to the 'Reports' tab from the bottom menu. You will see a list of all your submitted reports along with their current status (e.g., Reported, In Progress, Resolved).",
+      question: t("help_faq2_question"),
+      answer: t("help_faq2_answer"),
     },
     {
-      question: "Is my personal information kept private?",
-      answer:
-        "Yes. You can choose to submit reports anonymously by enabling 'Anonymous Reporting' in your profile settings. For more details, please review our Privacy Policy.",
+      question: t("help_faq3_question"),
+      answer: t("help_faq3_answer"),
     },
   ];
 
@@ -72,7 +71,7 @@ export default function HelpAndSupportScreen() {
     <View className="flex-1 bg-slate-100">
       <Stack.Screen
         options={{
-          title: "Help & Support",
+          title: t("help_title"),
           headerTitleStyle: {
             fontWeight: "bold",
             color: "white",
@@ -92,7 +91,7 @@ export default function HelpAndSupportScreen() {
           {/* Video Tutorial Section */}
           <View className="bg-white p-5 rounded-2xl mb-6 shadow-sm">
             <Text className="text-xl font-bold text-slate-800 mb-4">
-              Video Tutorial
+              {t("help_video_title")}
             </Text>
             <TouchableOpacity
               className="bg-teal-50 p-4 rounded-xl flex-row items-center border border-teal-100"
@@ -102,10 +101,10 @@ export default function HelpAndSupportScreen() {
               <Ionicons name="logo-youtube" size={32} color="#0D9488" />
               <View className="ml-4 flex-1">
                 <Text className="text-base font-semibold text-teal-800">
-                  How to Submit a Report
+                  {t("help_video_link")}
                 </Text>
                 <Text className="text-sm text-teal-600">
-                  Watch our step-by-step guide.
+                  {t("help_video_subtitle")}
                 </Text>
               </View>
               <Ionicons name="open-outline" size={20} color="#0D9488" />
@@ -115,7 +114,7 @@ export default function HelpAndSupportScreen() {
           {/* FAQ Section */}
           <View className="bg-white p-5 rounded-2xl mb-6 shadow-sm">
             <Text className="text-xl font-bold text-slate-800 mb-2">
-              Frequently Asked Questions
+              {t("help_faq_title")}
             </Text>
             {faqs.map((faq, index) => (
               <FAQItem key={index} question={faq.question} answer={faq.answer} />
@@ -125,13 +124,13 @@ export default function HelpAndSupportScreen() {
           {/* Contact Us Section */}
           <View className="bg-white p-5 rounded-2xl shadow-sm">
             <Text className="text-xl font-bold text-slate-800 mb-4">
-              Still Need Help?
+              {t("help_contact_title")}
             </Text>
             <View className="flex-row items-center bg-teal-50 p-4 rounded-xl border border-teal-100">
               <Ionicons name="mail-outline" size={24} color="#0D9488" />
               <View className="ml-4">
                 <Text className="text-base font-semibold text-teal-800">
-                  Contact Support
+                  {t("help_contact_link")}
                 </Text>
                 <Text className="text-sm text-teal-600">
                   support@civicreport.app

@@ -5,69 +5,69 @@ type Priority = "Low" | "Medium" | "High" | "Critical";
 
 export const REPORT_CATEGORIES = {
   publicWorks: {
-    label: "Public Works",
+    translationKey: "category_publicWorks",
     icon: "construct-outline" as const,
     subcategories: {
-      potholes: "Potholes",
-      road_maintenance: "Road Maintenance",
-      street_cleaning: "Street Cleaning",
-      street_lighting: "Street Lighting",
-      other: "Other",
+      potholes: "subcategory_potholes",
+      road_maintenance: "subcategory_road_maintenance",
+      street_cleaning: "subcategory_street_cleaning",
+      street_lighting: "subcategory_street_lighting",
+      other: "subcategory_publicWorks_other",
     },
   },
   utilities: {
-    label: "Utilities",
+    translationKey: "category_utilities",
     icon: "water-outline" as const,
     subcategories: {
-      water_leak: "Water Leak",
-      sewer_backup: "Sewer Backup",
-      power_outage: "Power Outage",
-      gas_leak: "Gas Leak",
-      other: "Other",
+      water_leak: "subcategory_water_leak",
+      sewer_backup: "subcategory_sewer_backup",
+      power_outage: "subcategory_power_outage",
+      gas_leak: "subcategory_gas_leak",
+      other: "subcategory_utilities_other",
     },
   },
   parksAndRec: {
-    label: "Parks & Recreation",
+    translationKey: "category_parksAndRec",
     icon: "leaf-outline" as const,
     subcategories: {
-      playground_issue: "Playground Issue",
-      park_maintenance: "Park Maintenance",
-      tree_issue: "Tree Issue",
-      trail_maintenance: "Trail Maintenance",
-      other: "Other",
+      playground_issue: "subcategory_playground_issue",
+      park_maintenance: "subcategory_park_maintenance",
+      tree_issue: "subcategory_tree_issue",
+      trail_maintenance: "subcategory_trail_maintenance",
+      other: "subcategory_parksAndRec_other",
     },
   },
   publicSafety: {
-    label: "Public Safety",
+    translationKey: "category_publicSafety",
     icon: "shield-checkmark-outline" as const,
     subcategories: {
-      graffiti: "Graffiti",
-      abandoned_vehicle: "Abandoned Vehicle",
-      noise_complaint: "Noise Complaint",
-      illegal_parking: "Illegal Parking",
-      other: "Other",
+      graffiti: "subcategory_graffiti",
+      abandoned_vehicle: "subcategory_abandoned_vehicle",
+      noise_complaint: "subcategory_noise_complaint",
+      illegal_parking: "subcategory_illegal_parking",
+      other: "subcategory_publicSafety_other",
     },
   },
   codeEnforcement: {
-    label: "Code Enforcement",
+    translationKey: "category_codeEnforcement",
     icon: "document-text-outline" as const,
     subcategories: {
-      zoning_violation: "Zoning Violation",
-      property_maintenance: "Property Maintenance",
-      unpermitted_construction: "Unpermitted Construction",
-      signage_violation: "Signage Violation",
-      other: "Other",
+      zoning_violation: "subcategory_zoning_violation",
+      property_maintenance: "subcategory_property_maintenance",
+      unpermitted_construction: "subcategory_unpermitted_construction",
+      signage_violation: "subcategory_signage_violation",
+      other: "subcategory_codeEnforcement_other",
     },
   },
   other: {
-    label: "Other",
+    translationKey: "category_other",
     icon: "help-circle-outline" as const,
     subcategories: {
-      general_feedback: "General Feedback",
-      service_request: "New Service Request",
-      information_request: "Information Request",
-      website_issue: "Website/App Issue",
-      other: "Other",
+      general_feedback: "subcategory_general_feedback",
+      service_request: "subcategory_service_request",
+      information_request: "subcategory_information_request",
+      website_issue: "subcategory_website_issue",
+      other: "subcategory_other_other",
     },
   },
 } as const;
@@ -75,41 +75,43 @@ export const REPORT_CATEGORIES = {
 export const PRIORITY_LEVELS: Record<
   Priority,
   {
-    label: string;
+    translationKey: string;
+    descriptionKey: string;
     icon: keyof typeof Ionicons.glyphMap;
     color: string;
-    description: string;
   }
 > = {
   Low: {
-    label: "Low",
+    translationKey: "priority_Low_label",
+    descriptionKey: "priority_Low_desc",
     icon: "chevron-down-circle-outline",
     color: "#22c55e",
-    description: "Minor issues, not time-sensitive.",
   },
   Medium: {
-    label: "Medium",
-    icon: "chevron-down-circle-outline",
+    translationKey: "priority_Medium_label",
+    descriptionKey: "priority_Medium_desc",
+    icon: "remove-circle-outline",
     color: "#eab308",
-    description: "Standard issues that need attention.",
   },
   High: {
-    label: "High",
+    translationKey: "priority_High_label",
+    descriptionKey: "priority_High_desc",
     icon: "chevron-up-circle-outline",
     color: "#f97316",
-    description: "Requires prompt attention.",
   },
   Critical: {
-    label: "Critical",
+    translationKey: "priority_Critical_label",
+    descriptionKey: "priority_Critical_desc",
     icon: "alert-circle-outline",
     color: "#dc2626",
-    description: "Urgent safety hazards.",
   },
 };
 
 type QuickTemplate = {
-  title: string;
-  description: string;
+  translationKey: {
+    title: string;
+    description: string;
+  };
   category: {
     main: ReportMainCategory;
     sub: string;
@@ -119,26 +121,34 @@ type QuickTemplate = {
 
 export const QUICK_TEMPLATES: Record<string, QuickTemplate> = {
   pothole: {
-    title: "Pothole",
-    description: "There is a large pothole at this location.",
+    translationKey: {
+      title: "template_pothole_title",
+      description: "template_pothole_desc",
+    },
     category: { main: "publicWorks", sub: "potholes" },
     priority: "Medium",
   },
   streetlight: {
-    title: "Street Light Out",
-    description: "The street light is not working.",
+    translationKey: {
+      title: "template_streetlight_title",
+      description: "template_streetlight_desc",
+    },
     category: { main: "publicWorks", sub: "street_lighting" },
     priority: "Low",
   },
   graffiti: {
-    title: "Graffiti",
-    description: "Graffiti found on a public wall.",
+    translationKey: {
+      title: "template_graffiti_title",
+      description: "template_graffiti_desc",
+    },
     category: { main: "publicSafety", sub: "graffiti" },
     priority: "Medium",
   },
   waterLeak: {
-    title: "Water Leak",
-    description: "There is a water leak at this location.",
+    translationKey: {
+      title: "template_waterLeak_title",
+      description: "template_waterLeak_desc",
+    },
     category: { main: "utilities", sub: "water_leak" },
     priority: "High",
   },

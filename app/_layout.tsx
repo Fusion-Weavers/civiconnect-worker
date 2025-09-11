@@ -4,6 +4,7 @@ import "../lib/firebase";
 import "../polyfills";
 import { AppProviders } from "../providers/AppProviders";
 import "./globals.css";
+import '../lib/i18n';
 
 export default function RootLayout() {
   return (

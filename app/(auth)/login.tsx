@@ -1,5 +1,6 @@
 import { Link, router } from "expo-router";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Alert,
   Image,
@@ -20,12 +21,8 @@ import {
 } from "react-native-heroicons/outline";
 import { useAuth } from "../../contexts/AuthContext";
 import { ValidationError } from "../../types";
-import {
-  isValidEmail,
-  validateForm,
-} from "../../utils/validation";
+import { isValidEmail, validateForm } from "../../utils/validation";
 
-// Define BOTH wave images from your new UI
 const waveTop = require("../../assets/images/wave3.png");
 const waveBottom = require("../../assets/images/wave1.png");
 
@@ -35,33 +32,26 @@ interface LoginForm {
 }
 
 export default function LoginScreen() {
+  const { t } = useTranslation(); // <-- Initialize the hook
   const { login, enterGuestMode, isLoading } = useAuth();
   const [form, setForm] = useState<LoginForm>({
     email: "",
     password: "",
   });
-  const [isPasswordVisible, setIsPasswordVisible] = useState(false); // Kept from new UI for better UX
+  const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const [errors, setErrors] = useState<ValidationError[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // --- Using the original validation rules for EMAIL only ---
+  // Moved validation rules inside the component to access `t`
   const loginValidationRules = {
     email: (value: string) => {
-      if (!value) {
-        return "Email is required";
-      }
-      if (!isValidEmail(value)) {
-        return "Please enter a valid email";
-      }
+      if (!value) return t("errorEmailRequired");
+      if (!isValidEmail(value)) return t("errorEmailInvalid");
       return null;
     },
     password: (value: string) => {
-      if (!value) {
-        return "Password is required";
-      }
-      if (value.length < 6) {
-        return "Password must be at least 6 characters";
-      }
+      if (!value) return t("errorPasswordRequired");
+      if (value.length < 6) return t("errorPasswordLength");
       return null;
     },
   };
@@ -86,14 +76,14 @@ export default function LoginScreen() {
         return;
       }
       setErrors([]);
-      await login(form.email, form.password); // Correctly calls with form.email
+      await login(form.email, form.password);
       router.replace("/(tabs)");
     } catch (error) {
       console.error("Login error:", error);
       Alert.alert(
-        "Login Failed",
-        "Invalid credentials. Please check your email and password.", // Updated error message
-        [{ text: "OK" }]
+        t("alertLoginFailedTitle"),
+        t("alertLoginFailedMessage"),
+        [{ text: t("alertOK") }]
       );
     } finally {
       setIsSubmitting(false);
@@ -121,7 +111,6 @@ export default function LoginScreen() {
           keyboardShouldPersistTaps="handled"
           className="relative"
         >
-          {/* --- Top Wave Image --- */}
           <Image
             source={waveTop}
             className="absolute top-0 w-full"
@@ -130,23 +119,24 @@ export default function LoginScreen() {
           />
 
           <View className="flex-1 p-6 justify-center">
-            {/* --- Header --- */}
             <View className="items-center mb-8">
-              <Image source={require("../../assets/images/logo.png")} className="w-40 h-40 mb-4" resizeMode="contain" />
+              <Image
+                source={require("../../assets/images/logo.png")}
+                className="w-40 h-40 mb-4"
+                resizeMode="contain"
+              />
               <Text className="text-4xl font-bold text-slate-900">
-                Welcome Back
+                {t("loginWelcome")}
               </Text>
               <Text className="text-base text-slate-600 mt-2">
-                Sign in to continue
+                {t("loginSubtext")}
               </Text>
             </View>
 
-            {/* --- Input Fields --- */}
             <View className="space-y-6">
-              {/* Email Input - Adapted for 'email' field */}
               <View>
                 <Text className="text-sm font-medium text-slate-800 mt-5 mb-3">
-                  Email
+                  {t("emailLabel")}
                 </Text>
                 <View
                   className={`flex-row items-center bg-white rounded-full border px-4 ${
@@ -158,7 +148,7 @@ export default function LoginScreen() {
                   <AtSymbolIcon size={20} color="#9CA3AF" />
                   <TextInput
                     className="flex-1 ml-3 py-4 text-base text-slate-800"
-                    placeholder="you@example.com"
+                    placeholder={t("emailPlaceholder")}
                     placeholderTextColor="#9CA3AF"
                     value={form.email}
                     onChangeText={(value) => handleInputChange("email", value)}
@@ -175,10 +165,9 @@ export default function LoginScreen() {
                 )}
               </View>
 
-              {/* Password Input */}
               <View>
                 <Text className="text-sm font-medium text-slate-800 mt-5 mb-3">
-                  Password
+                  {t("passwordLabel")}
                 </Text>
                 <View
                   className={`flex-row items-center bg-white rounded-full border px-4 ${
@@ -190,7 +179,7 @@ export default function LoginScreen() {
                   <LockClosedIcon size={20} color="#9CA3AF" />
                   <TextInput
                     className="flex-1 ml-3 py-4 text-base text-slate-800"
-                    placeholder="••••••••"
+                    placeholder={t("passwordPlaceholder")}
                     placeholderTextColor="#9CA3AF"
                     value={form.password}
                     onChangeText={(value) =>
@@ -219,7 +208,6 @@ export default function LoginScreen() {
               </View>
             </View>
 
-            {/* --- Sign In Button --- */}
             <TouchableOpacity
               className={`w-full py-4 rounded-full shadow-md mt-8 ${
                 isSubmitting || isLoading ? "bg-teal-600/60" : "bg-teal-600"
@@ -228,16 +216,17 @@ export default function LoginScreen() {
               disabled={isSubmitting || isLoading}
             >
               <Text className="text-white text-center font-bold text-lg">
-                {isSubmitting || isLoading ? "Signing In..." : "Sign In"}
+                {isSubmitting || isLoading ? t("signingIn") : t("signIn")}
               </Text>
             </TouchableOpacity>
 
-            {/* --- Guest & Sign Up Links --- */}
             <View className="items-center mt-8">
               <Text className="text-center text-slate-700">
-                Don't have an account?{" "}
+                {t("noAccountPrompt")}
                 <Link href="/(auth)/register" asChild>
-                  <Text className="text-teal-600 font-bold">Sign Up</Text>
+                  <Text className="text-teal-600 font-bold">
+                    {t("signUpLink")}
+                  </Text>
                 </Link>
               </Text>
 
@@ -247,13 +236,12 @@ export default function LoginScreen() {
                 className="mt-3"
               >
                 <Text className="text-slate-800 font-semibold text-base">
-                  Continue as Guest
+                  {t("continueAsGuest")}
                 </Text>
               </TouchableOpacity>
             </View>
           </View>
 
-          {/* --- Bottom Wave Image --- */}
           <Image
             source={waveBottom}
             className="absolute bottom-0 w-full"
