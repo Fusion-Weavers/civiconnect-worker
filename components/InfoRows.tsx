@@ -16,6 +16,7 @@ type SettingRowProps = RowProps & {
 
 type ActionRowProps = RowProps & {
   onPress: () => void;
+  value?: string | number;
 };
 
 /**
@@ -23,9 +24,9 @@ type ActionRowProps = RowProps & {
  */
 export const SettingRow: FC<SettingRowProps> = ({ icon, label, value, onValueChange }) => {
   return (
-    <View className="flex-row items-center justify-between p-4 border-b border-slate-200">
+    <View className="flex-row items-center justify-between p-3 border-b border-slate-200 h-16"> {/* Added h-16 for consistent height */}
       <View className="flex-row items-center">
-        <Ionicons name={icon} size={24} color="#0D9488" /> {/* Changed from "#64748B" to "#0D9488" (teal-600) */}
+        <Ionicons name={icon} size={24} color="#0D9488" />
         <Text className="text-slate-800 font-medium ml-3">{label}</Text>
       </View>
       <Switch
@@ -41,14 +42,19 @@ export const SettingRow: FC<SettingRowProps> = ({ icon, label, value, onValueCha
 /**
  * A reusable row component for navigation actions.
  */
-export const ActionRow: FC<ActionRowProps> = ({ icon, label, onPress }) => {
+export const ActionRow: FC<ActionRowProps> = ({ icon, label, onPress, value }) => {
   return (
-    <TouchableOpacity className="flex-row items-center justify-between p-4 border-b border-slate-200" onPress={onPress}>
+    <TouchableOpacity className="flex-row items-center justify-between p-3 border-b border-slate-200 h-16" onPress={onPress}> {/* Added h-16 for consistent height */}
       <View className="flex-row items-center">
-        <Ionicons name={icon} size={24} color="#0D9488" /> {/* Changed from "#64748B" to "#0D9488" (teal-600) */}
+        <Ionicons name={icon} size={24} color="#0D9488" />
         <Text className="text-slate-800 font-medium ml-3">{label}</Text>
       </View>
-      <Ionicons name="chevron-forward" size={20} color="#64748B" />
+      <View className="flex-row items-center">
+        {value !== undefined && (
+          <Text className="text-slate-600 mr-2">{value}</Text>
+        )}
+        <Ionicons name="chevron-forward" size={20} color="#64748B" />
+      </View>
     </TouchableOpacity>
   );
 };

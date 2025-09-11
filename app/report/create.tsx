@@ -1,10 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
-import { router } from "expo-router";
+import { Stack, router } from "expo-router";
 import { doc, setDoc } from "firebase/firestore";
 import React, { useEffect, useState } from "react";
-import { useAuth } from "../../contexts/AuthContext";
-import { db } from "../../lib/firebase";
-
 import {
   ActivityIndicator,
   Alert,
@@ -17,23 +14,21 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-
+import * as ImagePicker from 'expo-image-picker';
 import {
   PRIORITY_LEVELS,
   QUICK_TEMPLATES,
   REPORT_CATEGORIES,
 } from "../../constants";
+import { useAuth } from "../../contexts/AuthContext";
+import { db } from "../../lib/firebase";
 import { useCameraStore } from "../../stores/cameraStore";
 import { useLocationStore } from "../../stores/locationStore";
-
 import { IssueReport, ReportMainCategory, ValidationError } from "../../types";
 import { reportCreationRules } from "../../utils/validation";
-
-// Add expo-image-picker import here (moved from inside the component)
-import * as ImagePicker from 'expo-image-picker';
 import { AudioRecorder } from "../../components/AudioRecorder";
 
-// Dynamic Image Gallery component with a masonry layout
+
 const DynamicImageGallery = ({ images, onImagesChange, onCameraPress, onUploadPress, isUploading }: {
   images: string[];
   onImagesChange: (images: string[]) => void;
@@ -44,33 +39,30 @@ const DynamicImageGallery = ({ images, onImagesChange, onCameraPress, onUploadPr
   const handleDeleteImage = (indexToDelete: number) => {
     onImagesChange(images.filter((_, index) => index !== indexToDelete));
   };
-
   const columns = [[], []] as string[][];
   images.forEach((image, index) => {
     columns[index % 2].push(image);
   });
-
   return (
     <View>
-       <View className="flex-row space-x-3 mb-4 gap-6">
-           <TouchableOpacity
-            onPress={onCameraPress}
-            className={`flex-1 bg-teal-600 rounded-xl p-4 flex-row items-center justify-center ${isUploading ? 'opacity-50' : ''}`}
-            disabled={isUploading}
-          >
-            {isUploading ? <ActivityIndicator color="white" /> : <Ionicons name="camera-outline" size={22} color="white" />}
-            <Text className="text-white font-semibold ml-2 text-base">Take Photo</Text>
-          </TouchableOpacity>
-           <TouchableOpacity
-            onPress={onUploadPress}
-            className={`flex-1 bg-gray-100 rounded-xl p-4 flex-row items-center justify-center ${isUploading ? 'opacity-50' : ''}`}
-            disabled={isUploading}
-          >
-            {isUploading ? <ActivityIndicator /> : <Ionicons name="image-outline" size={22} color="#374151" />}
-            <Text className="text-gray-800 font-semibold ml-2 text-base">Upload</Text>
-          </TouchableOpacity>
-        </View>
-
+      <View className="flex-row space-x-3 mb-4 gap-6">
+        <TouchableOpacity
+          onPress={onCameraPress}
+          className={`flex-1 bg-teal-600 rounded-xl p-4 flex-row items-center justify-center ${isUploading ? 'opacity-50' : ''}`}
+          disabled={isUploading}
+        >
+          {isUploading ? <ActivityIndicator color="white" /> : <Ionicons name="camera-outline" size={22} color="white" />}
+          <Text className="text-white font-semibold ml-2 text-base">Take Photo</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          onPress={onUploadPress}
+          className={`flex-1 bg-gray-100 rounded-xl p-4 flex-row items-center justify-center ${isUploading ? 'opacity-50' : ''}`}
+          disabled={isUploading}
+        >
+          {isUploading ? <ActivityIndicator /> : <Ionicons name="image-outline" size={22} color="#374151" />}
+          <Text className="text-gray-800 font-semibold ml-2 text-base">Upload</Text>
+        </TouchableOpacity>
+      </View>
       <View className="flex-row justify-between">
         {columns.map((column, colIndex) => (
           <View key={colIndex} className="w-[48%]">
@@ -79,7 +71,7 @@ const DynamicImageGallery = ({ images, onImagesChange, onCameraPress, onUploadPr
                 <Image
                   source={{ uri }}
                   className="w-full"
-                  style={{ aspectRatio: Math.random() * 0.5 + 0.8 }} // Dynamic height
+                  style={{ aspectRatio: Math.random() * 0.5 + 0.8 }}
                 />
                 <TouchableOpacity
                   onPress={() => handleDeleteImage(images.indexOf(uri))}
@@ -95,7 +87,6 @@ const DynamicImageGallery = ({ images, onImagesChange, onCameraPress, onUploadPr
     </View>
   );
 };
-
 export default function CreateReportScreen() {
   const [currentStep, setCurrentStep] = useState(1);
   const [formData, setFormData] = useState<Partial<IssueReport>>({
@@ -108,21 +99,18 @@ export default function CreateReportScreen() {
   const [showEmergencyConfirm, setShowEmergencyConfirm] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
-  
-  
-  // Replace handleImageUpload with ImgBB logic
+
+
   const handleImageUpload = async (uri: string): Promise<string | null> => {
     setIsUploading(true);
-
     const formDataUpload = new FormData();
     formDataUpload.append('image', {
       uri,
       name: new Date().toISOString() + '_photo.jpg',
       type: 'image/jpeg',
     } as any);
-
     try {
-      const response = await fetch('https://api.imgbb.com/1/upload?key=d717022a6541f7e3b15b41340d185015', {  // Replace with your free ImgBB API key from imgbb.com
+      const response = await fetch('https://api.imgbb.com/1/upload?key=d717022a6541f7e3b15b41340d185015', {
         method: 'POST',
         body: formDataUpload,
       });
@@ -140,12 +128,9 @@ export default function CreateReportScreen() {
       setIsUploading(false);
     }
   };
-
   const { user } = useAuth();
   const { capturedImage, setCapturedImage } = useCameraStore();
   const { location, address, anonymized } = useLocationStore();
-
-  // Fixed: Proper async handling in useEffect
   useEffect(() => {
     if (capturedImage) {
       (async () => {
@@ -161,7 +146,6 @@ export default function CreateReportScreen() {
       })();
     }
   }, [capturedImage, setCapturedImage]);
-
   useEffect(() => {
     if (location) {
       setFormData((prev) => ({
@@ -175,16 +159,12 @@ export default function CreateReportScreen() {
       setErrors((prev) => prev.filter((error) => error.field !== "location"));
     }
   }, [location, address]);
-
   const totalSteps = 5;
-
   const getFieldError = (field: string): string | undefined => {
     return errors.find((error) => error.field === field)?.message;
   };
-
   const validateCurrentStep = (): boolean => {
     let stepErrors: ValidationError[] = [];
-
     switch (currentStep) {
       case 1:
         if (!formData.category?.main) {
@@ -227,11 +207,9 @@ export default function CreateReportScreen() {
         }
         break;
     }
-
     setErrors(stepErrors);
     return stepErrors.length === 0;
   };
-
   const handleNext = () => {
     if (validateCurrentStep()) {
       if (currentStep < totalSteps) {
@@ -241,7 +219,6 @@ export default function CreateReportScreen() {
       }
     }
   };
-
   const handleBack = () => {
     if (currentStep > 1) {
       setCurrentStep(currentStep - 1);
@@ -250,15 +227,11 @@ export default function CreateReportScreen() {
       router.back();
     }
   };
-
   const handleSubmit = async () => {
     if (isSubmitting) return;
     setIsSubmitting(true);
-
     const reportId = Math.floor(100000 + Math.random() * 900000).toString();
-
     const { id, ...sanitizedFormData } = formData;
-
     const reportData: IssueReport = {
       ...sanitizedFormData,
       id: reportId,
@@ -279,10 +252,8 @@ export default function CreateReportScreen() {
         },
       ],
     } as IssueReport;
-
     try {
       await setDoc(doc(db, "reports", reportId), reportData);
-
       Alert.alert(
         "Report Created",
         `Your report has been submitted successfully with ID: ${reportId}`,
@@ -298,7 +269,6 @@ export default function CreateReportScreen() {
       setIsSubmitting(false);
     }
   };
-
   const handleTemplateSelect = (templateKey: string) => {
     const template =
       QUICK_TEMPLATES[templateKey as keyof typeof QUICK_TEMPLATES];
@@ -313,7 +283,6 @@ export default function CreateReportScreen() {
       setErrors([]);
     }
   };
-
   const handlePrioritySelect = (
     priority: "Low" | "Medium" | "High" | "Critical"
   ) => {
@@ -323,48 +292,40 @@ export default function CreateReportScreen() {
       setFormData({ ...formData, priority });
     }
   };
-
   const confirmEmergencyPriority = () => {
     setFormData({ ...formData, priority: "Critical" });
     setShowEmergencyConfirm(false);
   };
-
   const handleImagesChange = (images: string[]) => {
     setFormData({ ...formData, images });
     setErrors(errors.filter((error) => error.field !== "images"));
   };
-
   const handleCameraPress = () => {
     router.push("/report/camera");
   };
-
   const handleImagePicker = async () => {
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (status !== 'granted') {
       Alert.alert('Permission Required', 'Sorry, we need camera roll permissions to make this work!');
       return;
     }
-
     let result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ImagePicker.MediaTypeOptions.Images,
       allowsMultipleSelection: true,
       quality: 0.8,
     });
-
     if (!result.canceled) {
-        for (const asset of result.assets) {
-          const url = await handleImageUpload(asset.uri);
-          if (url) {
-            setFormData(prev => ({ ...prev, images: [...(prev.images || []), url] }));
-          }
+      for (const asset of result.assets) {
+        const url = await handleImageUpload(asset.uri);
+        if (url) {
+          setFormData(prev => ({ ...prev, images: [...(prev.images || []), url] }));
         }
+      }
     }
   };
-
   const handleLocationPress = () => {
     router.push("/report/location");
   };
-
   const renderStepIndicator = () => (
     <View className="flex-row justify-center items-center mb-6">
       {Array.from({ length: totalSteps }, (_, index) => (
@@ -397,10 +358,8 @@ export default function CreateReportScreen() {
       ))}
     </View>
   );
-
   const renderStep1 = () => (
     <ScrollView showsVerticalScrollIndicator={false}>
-      {/* Quick Templates */}
       <View className="mb-6">
         <Text className="text-lg font-semibold text-gray-800 mb-3 px-1">
           Quick Templates
@@ -421,8 +380,6 @@ export default function CreateReportScreen() {
           </View>
         </ScrollView>
       </View>
-
-      {/* Category Selection */}
       <View className="bg-white rounded-2xl shadow-sm p-5 mb-6">
         <Text className="text-lg font-semibold text-gray-900 mb-4">
           What is the issue about? *
@@ -467,8 +424,6 @@ export default function CreateReportScreen() {
             {getFieldError("category")}
           </Text>
         )}
-
-        {/* Subcategory Selection */}
         {formData.category?.main && (
           <View className="mt-5 pt-5 border-t border-gray-200">
             <Text className="text-md font-semibold text-gray-800 mb-3">
@@ -514,8 +469,6 @@ export default function CreateReportScreen() {
           </View>
         )}
       </View>
-
-      {/* Priority Selection */}
       <View className="bg-white rounded-2xl shadow-sm p-5 mb-6">
         <Text className="text-lg font-semibold text-gray-900 mb-3">
           How urgent is this?
@@ -558,12 +511,9 @@ export default function CreateReportScreen() {
       </View>
     </ScrollView>
   );
-
   const renderStep2 = () => (
     <ScrollView showsVerticalScrollIndicator={false}>
-      {/* Details Card */}
       <View className="bg-white rounded-2xl shadow-sm p-5 mb-6">
-        {/* Title Input */}
         <View className="mb-6">
           <Text className="text-lg font-semibold text-gray-900 mb-3">
             Issue Title *
@@ -590,8 +540,6 @@ export default function CreateReportScreen() {
             </Text>
           </View>
         </View>
-
-        {/* Description Input */}
         <View className="mb-6">
           <View className="flex-row justify-between items-center mb-3">
             <Text className="text-lg font-semibold text-gray-900">
@@ -634,8 +582,6 @@ export default function CreateReportScreen() {
             </Text>
           </View>
         </View>
-
-        {/* Add Audio Recorder below description */}
         <View className="mb-6">
           <Text className="text-lg font-semibold text-gray-900 mb-3">
             Or Record Audio Description
@@ -650,11 +596,8 @@ export default function CreateReportScreen() {
           />
         </View>
       </View>
-
-      
     </ScrollView>
   );
-
   const renderStep3 = () => (
     <ScrollView showsVerticalScrollIndicator={false}>
       <View className="bg-white rounded-2xl shadow-sm p-5 mb-6">
@@ -665,7 +608,6 @@ export default function CreateReportScreen() {
           A picture is worth a thousand words. Add photos to help us understand
           the issue.
         </Text>
-
         <DynamicImageGallery
           images={formData.images || []}
           onImagesChange={handleImagesChange}
@@ -673,7 +615,6 @@ export default function CreateReportScreen() {
           onUploadPress={handleImagePicker}
           isUploading={isUploading}
         />
-
         {getFieldError("images") && (
           <Text className="text-red-500 text-sm mt-2">
             {getFieldError("images")}
@@ -682,7 +623,6 @@ export default function CreateReportScreen() {
       </View>
     </ScrollView>
   );
-
   const renderStep4 = () => (
     <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center' }}>
       <View className="bg-white rounded-2xl shadow-sm p-5 mb-6 items-center">
@@ -695,7 +635,6 @@ export default function CreateReportScreen() {
         <Text className="text-gray-600 text-center mb-6">
           Pinpoint the location on a map to ensure we can find it.
         </Text>
-
         <TouchableOpacity
           onPress={handleLocationPress}
           className="bg-teal-600 w-full rounded-xl p-4 flex-row items-center justify-center"
@@ -705,7 +644,6 @@ export default function CreateReportScreen() {
             {formData.location ? "Update Location" : "Select on Map"}
           </Text>
         </TouchableOpacity>
-
         {formData.location && (
           <View className="bg-green-100 w-full rounded-xl p-3 mt-4">
             <View className="flex-row items-center mb-1">
@@ -719,7 +657,6 @@ export default function CreateReportScreen() {
             </Text>
           </View>
         )}
-
         {getFieldError("location") && (
           <Text className="text-red-500 text-sm mt-2">
             {getFieldError("location")}
@@ -728,7 +665,6 @@ export default function CreateReportScreen() {
       </View>
     </ScrollView>
   );
-
   const renderStep5 = () => {
     const InfoRow = ({
       label,
@@ -760,7 +696,6 @@ export default function CreateReportScreen() {
         </View>
       </View>
     );
-
     const SummaryCard = ({
       children,
       title,
@@ -775,7 +710,6 @@ export default function CreateReportScreen() {
         {children}
       </View>
     );
-
     const ImageCarousel = ({ images }: { images: string[] }) => (
       <View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false}>
@@ -794,7 +728,6 @@ export default function CreateReportScreen() {
         </Text>
       </View>
     );
-
     const category =
         formData.category?.main &&
         REPORT_CATEGORIES[formData.category.main as keyof typeof REPORT_CATEGORIES];
@@ -804,7 +737,6 @@ export default function CreateReportScreen() {
             (formData.category?.sub || "") as keyof typeof category.subcategories
         ];
     const priority = PRIORITY_LEVELS[formData.priority || "Medium"];
-
     return (
         <ScrollView showsVerticalScrollIndicator={false}>
           <View className="items-center pt-2 pb-6">
@@ -818,7 +750,6 @@ export default function CreateReportScreen() {
               Please review the details below before submitting your report.
             </Text>
           </View>
-
           <SummaryCard title="Report Details">
             <InfoRow
               icon="document-text-outline"
@@ -841,13 +772,11 @@ export default function CreateReportScreen() {
               valueColor={`text-[${priority.color}]`}
             />
           </SummaryCard>
-
           <SummaryCard title="Description">
             <Text className="text-base text-gray-700 leading-relaxed">
               {formData.description || "No description provided."}
             </Text>
           </SummaryCard>
-
           <SummaryCard title="Attached Photos">
             {(formData.images || []).length > 0 ? (
               <ImageCarousel images={formData.images || []} />
@@ -857,7 +786,6 @@ export default function CreateReportScreen() {
               </Text>
             )}
           </SummaryCard>
-
           <SummaryCard title="Location">
             {formData.location ? (
               <>
@@ -883,9 +811,10 @@ export default function CreateReportScreen() {
         </ScrollView>
     );
   };
-
   return (
-    <SafeAreaView className="flex-1 bg-gray-50">
+    <>
+      <Stack.Screen options={{ statusBarStyle: "dark" }} />
+      <SafeAreaView className="flex-1 bg-gray-50">
       {isSubmitting && (
         <View
           style={{
@@ -902,7 +831,6 @@ export default function CreateReportScreen() {
           </Text>
         </View>
       )}
-      {/* Header */}
       <View className="bg-white border-b border-gray-200 px-4 py-3">
         <View className="flex-row items-center justify-between">
           <TouchableOpacity onPress={handleBack} className="p-2">
@@ -914,174 +842,14 @@ export default function CreateReportScreen() {
           <View className="w-10" />
         </View>
       </View>
-
-      {/* Step Indicator */}
       <View className="bg-white px-4 py-4">{renderStepIndicator()}</View>
-
-      {/* Content */}
       <View className="flex-1 px-4 py-4">
         {currentStep === 1 && renderStep1()}
         {currentStep === 2 && renderStep2()}
         {currentStep === 3 && renderStep3()}
         {currentStep === 4 && renderStep4()}
-        {currentStep === 5 &&
-          (() => {
-            const category =
-              formData.category?.main &&
-              REPORT_CATEGORIES[formData.category.main as keyof typeof REPORT_CATEGORIES];
-            const subcategory =
-              category &&
-              category.subcategories[
-                (formData.category?.sub || "") as keyof typeof category.subcategories
-              ];
-            const priority = PRIORITY_LEVELS[formData.priority || "Medium"];
-
-            const InfoRow = ({
-              label,
-              value,
-              icon,
-              valueColor,
-            }: {
-              label: string;
-              value: string;
-              icon: keyof typeof Ionicons.glyphMap;
-              valueColor?: string;
-            }) => (
-              <View className="flex-row items-start py-3 border-b border-gray-100">
-                <Ionicons
-                  name={icon}
-                  size={20}
-                  color="#4b5563"
-                  className="w-8 mt-1"
-                />
-                <View className="flex-1 ml-3">
-                  <Text className="text-sm font-medium text-gray-500">{label}</Text>
-                  <Text
-                    className={`text-base font-semibold text-gray-900 ${
-                      valueColor || ""
-                    }`}
-                  >
-                    {value}
-                  </Text>
-                </View>
-              </View>
-            );
-
-            const SummaryCard = ({
-              children,
-              title,
-            }: {
-              children: React.ReactNode;
-              title: string;
-            }) => (
-              <View className="bg-white rounded-2xl shadow-sm p-5 mb-6">
-                <Text className="text-lg font-semibold text-gray-900 mb-2">
-                  {title}
-                </Text>
-                {children}
-              </View>
-            );
-
-            const ImageCarousel = ({ images }: { images: string[] }) => (
-              <View>
-                <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-                  <View className="flex-row gap-3 py-2">
-                    {images.map((uri, index) => (
-                      <Image
-                        key={index}
-                        source={{ uri }}
-                        className="w-28 h-28 rounded-lg bg-gray-200"
-                      />
-                    ))}
-                  </View>
-                </ScrollView>
-                <Text className="text-sm text-gray-500 mt-2 text-center">
-                  {images.length} photo{images.length !== 1 ? "s" : ""} attached
-                </Text>
-              </View>
-            );
-
-            return (
-              <ScrollView showsVerticalScrollIndicator={false}>
-                <View className="items-center pt-2 pb-6">
-                  <View className="bg-green-100 p-4 rounded-full">
-                    <Ionicons name="shield-checkmark-outline" size={40} color="#166534" />
-                  </View>
-                  <Text className="text-2xl font-bold text-gray-900 mt-4 mb-1">
-                    Final Review
-                  </Text>
-                  <Text className="text-gray-600 text-center mb-6">
-                    Please review the details below before submitting your report.
-                  </Text>
-                </View>
-
-                <SummaryCard title="Report Details">
-                  <InfoRow
-                    icon="document-text-outline"
-                    label="Title"
-                    value={formData.title || "N/A"}
-                  />
-                  <InfoRow
-                    icon="grid-outline"
-                    label="Category"
-                    value={
-                      category
-                        ? `${category.label} → ${subcategory || "N/A"}`
-                        : "N/A"
-                    }
-                  />
-                  <InfoRow
-                    icon={priority.icon}
-                    label="Priority"
-                    value={priority.label}
-                    valueColor={`text-[${priority.color}]`}
-                  />
-                </SummaryCard>
-
-                <SummaryCard title="Description">
-                  <Text className="text-base text-gray-700 leading-relaxed">
-                    {formData.description || "No description provided."}
-                  </Text>
-                </SummaryCard>
-
-                <SummaryCard title="Attached Photos">
-                  {(formData.images || []).length > 0 ? (
-                    <ImageCarousel images={formData.images || []} />
-                  ) : (
-                    <Text className="text-gray-500 text-center py-4">
-                      No photos attached.
-                    </Text>
-                  )}
-                </SummaryCard>
-
-                <SummaryCard title="Location">
-                  {formData.location ? (
-                    <>
-                      <InfoRow
-                        icon="map-outline"
-                        label="Address"
-                        value={formData.location.address || "N/A"}
-                      />
-                      <InfoRow
-                        icon="compass-outline"
-                        label="Coordinates"
-                        value={`${formData.location.lat.toFixed(
-                          6
-                        )}, ${formData.location.lng.toFixed(6)}`}
-                      />
-                    </>
-                  ) : (
-                    <Text className="text-gray-500 text-center py-4">
-                      No location selected.
-                    </Text>
-                  )}
-                </SummaryCard>
-              </ScrollView>
-            );
-          })()}
+        {currentStep === 5 && renderStep5()}
       </View>
-
-      {/* Navigation Buttons */}
       <View className="bg-white border-t border-gray-200 px-6 py-4">
         <View className="flex-row space-x-4 gap-6">
           <TouchableOpacity
@@ -1108,8 +876,6 @@ export default function CreateReportScreen() {
           </TouchableOpacity>
         </View>
       </View>
-
-      {/* Emergency Confirmation Modal */}
       {showEmergencyConfirm && (
         <View className="absolute inset-0 bg-black bg-opacity-50 items-center justify-center px-4">
           <View className="bg-white rounded-lg p-6 w-full max-w-sm">
@@ -1142,5 +908,6 @@ export default function CreateReportScreen() {
         </View>
       )}
     </SafeAreaView>
+    </>
   );
 }

@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { collection, onSnapshot, query, where } from "firebase/firestore";
 import React, { FC, useEffect, useState } from "react";
-import { Alert, Modal, ScrollView, StatusBar, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Alert, Image, Modal, ScrollView, StatusBar, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { ActionRow, SettingRow } from "../../components/InfoRows";
 import { LoadingScreen } from "../../components/LoadingScreen";
 import { useAuth } from "../../contexts/AuthContext";
@@ -20,16 +20,62 @@ const ImpactStat: FC<ImpactStatProps> = ({ value, label, color }) => (
   </View>
 );
 
+interface Achievement {
+  level: number;
+  reports: number;
+  label: string;
+  image: number;
+}
+
+interface BadgesModalContentProps {
+  resolvedReports: number;
+  achievements: Achievement[];
+}
+
+const BadgesModalContent: FC<BadgesModalContentProps> = ({ resolvedReports, achievements }) => {
+  return (
+    <View>
+      <Text className="text-xl font-bold text-slate-900 mb-4 text-center">Your Badge Collection</Text>
+      <ScrollView>
+        <View className="flex-row flex-wrap justify-center gap-2">
+          {achievements.map(ach => {
+            const isUnlocked = resolvedReports >= ach.reports;
+            return (
+              <View key={ach.level} className={`items-center p-3 rounded-lg w-28 ${isUnlocked ? 'bg-emerald-50' : 'bg-slate-50'}`}>
+                <Image source={ach.image} className={`w-20 h-20 mb-2 ${isUnlocked ? '' : 'opacity-20'}`} />
+                <Text className="font-bold text-center text-slate-800 text-sm">{ach.label}</Text>
+                <Text className="text-xs text-slate-500 text-center">{ach.reports} reports</Text>
+                {isUnlocked && <Text className="text-xs mt-1 font-bold text-emerald-600">UNLOCKED</Text>}
+              </View>
+            );
+          })}
+        </View>
+      </ScrollView>
+    </View>
+  );
+};
+
 export default function ProfileScreen() {
   const { user, isAuthenticated, isLoading, logout, updateUser } = useAuth();
   const [notifications, setNotifications] = useState(user?.preferences?.notifications ?? true);
   const [locationSharing, setLocationSharing] = useState(user?.preferences?.locationSharing ?? true);
   const [anonymousReporting, setAnonymousReporting] = useState(user?.preferences?.anonymousReporting ?? false);
   const [isEditModalVisible, setEditModalVisible] = useState(false);
+  const [badgesModalVisible, setBadgesModalVisible] = useState(false);
   const [newName, setNewName] = useState(user?.name || "");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [stats, setStats] = useState({ reports: 0, resolved: 0, pending: 0 });
+
+  const achievements: Achievement[] = [
+    { level: 1, reports: 1, label: 'First Report', image: require('../../assets/images/badges/level1.png') },
+    { level: 2, reports: 5, label: 'Community Helper', image: require('../../assets/images/badges/level2.png') },
+    { level: 3, reports: 10, label: 'Civic Star', image: require('../../assets/images/badges/level3.png') },
+    { level: 4, reports: 20, label: 'Super Citizen', image: require('../../assets/images/badges/level4.png') },
+    { level: 5, reports: 50, label: 'City Hero', image: require('../../assets/images/badges/level5.png') },
+  ];
+
+  const unlockedBadgesCount = achievements.filter(a => stats.resolved >= a.reports).length;
 
   useEffect(() => {
     // Initial sync of preferences from user object
@@ -188,11 +234,20 @@ export default function ProfileScreen() {
         <View className="p-6 pb-12">
           <View className="bg-white p-4 rounded-2xl mb-6 shadow-sm">
             <Text className="text-lg font-semibold text-slate-800 mb-4">Your Impact</Text>
-            <View className="flex-row justify-around">
+            <View className="flex-row justify-around items-center">
               <ImpactStat value={stats.reports} label="Reports" color="text-teal-600" />
               <ImpactStat value={stats.resolved} label="Resolved" color="text-emerald-500" />
               <ImpactStat value={stats.pending} label="Pending" color="text-amber-500" />
             </View>
+          </View>
+
+          <View className="bg-white rounded-2xl mb-6 shadow-sm">
+            <ActionRow 
+              icon="ribbon-outline" 
+              label="Badges" 
+              value={`${unlockedBadgesCount}/${achievements.length}`}
+              onPress={() => setBadgesModalVisible(true)} 
+            />
           </View>
           
           <View className="bg-white rounded-2xl mb-6 shadow-sm">
@@ -284,6 +339,25 @@ export default function ProfileScreen() {
                 <Text className="text-white font-semibold">Save</Text>
               </TouchableOpacity>
             </View>
+          </View>
+        </View>
+      </Modal>
+
+      <Modal
+        animationType="slide"
+        transparent={true}
+        visible={badgesModalVisible}
+        onRequestClose={() => setBadgesModalVisible(false)}
+      >
+        <View className="flex-1 justify-center items-center bg-black/50 p-4">
+          <View className="bg-white rounded-2xl p-6 w-full max-w-md">
+            <BadgesModalContent resolvedReports={stats.resolved} achievements={achievements} />
+            <TouchableOpacity
+              className="mt-6 bg-slate-100 rounded-lg py-3 items-center"
+              onPress={() => setBadgesModalVisible(false)}
+            >
+              <Text className="text-slate-700 font-semibold">Close</Text>
+            </TouchableOpacity>
           </View>
         </View>
       </Modal>
