@@ -91,9 +91,9 @@ const DynamicImageGallery = ({ images, onImagesChange, onCameraPress, onUploadPr
 };
 
 export default function CreateReportScreen() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [currentStep, setCurrentStep] = useState(1);
-  const [formData, setFormData] = useState<Partial<IssueReport>>({
+  const [formData, setFormData] = useState<Partial<IssueReport> & { titleKey?: string, descriptionKey?: string }>({
     title: "",
     description: "",
     priority: "Medium",
@@ -190,7 +190,19 @@ export default function CreateReportScreen() {
     if (isSubmitting) return;
     setIsSubmitting(true);
     const reportId = Math.floor(100000 + Math.random() * 900000).toString();
-    const { id, ...sanitizedFormData } = formData;
+
+    const englishT = i18n.getFixedT('en');
+    const submissionData = { ...formData };
+
+    if (submissionData.titleKey) {
+      submissionData.title = englishT(submissionData.titleKey);
+    }
+    if (submissionData.descriptionKey) {
+      submissionData.description = englishT(submissionData.descriptionKey);
+    }
+
+    const { id, titleKey, descriptionKey, ...sanitizedFormData } = submissionData;
+
     const reportData: IssueReport = {
       ...sanitizedFormData,
       id: reportId,
@@ -225,6 +237,8 @@ export default function CreateReportScreen() {
         ...formData,
         title: t(template.translationKey.title),
         description: t(template.translationKey.description),
+        titleKey: template.translationKey.title,
+        descriptionKey: template.translationKey.description,
         category: template.category,
         priority: template.priority
       });
@@ -351,7 +365,7 @@ export default function CreateReportScreen() {
         <View className="mb-6">
           <Text className="text-lg font-semibold text-gray-900 mb-3">{t("step2_issueTitle")}</Text>
           <TextInput
-            value={formData.title || ""} onChangeText={(text) => setFormData({ ...formData, title: text })}
+            value={formData.title || ""} onChangeText={(text) => setFormData({ ...formData, title: text, titleKey: undefined })}
             placeholder={t("step2_titlePlaceholder")} className={`bg-gray-50 border rounded-xl p-4 text-base ${getFieldError("title") ? "border-red-500" : "border-gray-200"}`} maxLength={100}
           />
           <View className="flex-row justify-between items-center mt-1 px-1">
@@ -362,21 +376,20 @@ export default function CreateReportScreen() {
         <View className="mb-6">
           <View className="flex-row justify-between items-center mb-3">
             <Text className="text-lg font-semibold text-gray-900">{t("step2_descTitle")}</Text>
-            {(formData.description?.length || 0) > 0 && <TouchableOpacity onPress={() => setFormData({ ...formData, description: "" })}><Text className="font-semibold text-teal-600">{t("clear")}</Text></TouchableOpacity>}
+            {(formData.description?.length || 0) > 0 && <TouchableOpacity onPress={() => setFormData({ ...formData, description: "", descriptionKey: undefined })}><Text className="font-semibold text-teal-600">{t("clear")}</Text></TouchableOpacity>}
           </View>
           <TextInput
-            value={formData.description || ""} onChangeText={(text) => setFormData({ ...formData, description: text })}
+            value={formData.description || ""} onChangeText={(text) => setFormData({ ...formData, description: text, descriptionKey: undefined })}
             placeholder={t("step2_descPlaceholder")} multiline numberOfLines={6} textAlignVertical="top"
             className={`bg-gray-50 border rounded-xl p-4 text-base ${getFieldError("description") ? "border-red-500" : "border-gray-200"}`} maxLength={1000}
           />
           <View className="flex-row justify-between items-center mt-1 px-1">
             {getFieldError("description") ? <Text className="text-red-500 text-sm">{getFieldError("description")}</Text> : <Text className="text-gray-500 text-sm">{t("step2_descHint")}</Text>}
-            <Text className="text-gray-500 text-sm">{(formData.description || "").length}/1000</Text>
           </View>
         </View>
         <View className="mb-6">
           <Text className="text-lg font-semibold text-gray-900 mb-3">{t("step2_audioTitle")}</Text>
-          <AudioRecorder onTextConverted={(text) => { setFormData((prev) => ({ ...prev, description: (prev.description || "") + text })); }} />
+          <AudioRecorder onTextConverted={(text) => { setFormData((prev) => ({ ...prev, description: (prev.description || "") + text, descriptionKey: undefined })); }} />
         </View>
       </View>
     </ScrollView>
