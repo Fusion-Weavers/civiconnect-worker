@@ -1,13 +1,15 @@
 import { collection, onSnapshot, orderBy, query, where } from "firebase/firestore";
 import React, { useEffect, useState } from "react";
-import { ActivityIndicator, FlatList, Text, View, StatusBar } from "react-native";
+import { useTranslation } from "react-i18next";
+import { ActivityIndicator, FlatList, StatusBar, Text, View } from "react-native";
+import { useAuth } from "../../contexts/AuthContext";
 import { db } from "../../lib/firebase";
 import { EventLog, IssueReport } from "../../types";
-import { useAuth } from "../../contexts/AuthContext";
 
 type NotificationItem = EventLog & { reportId: string };
 
 export default function NotificationsScreen() {
+  const { t } = useTranslation();
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [loading, setLoading] = useState(true);
   const { user } = useAuth();
@@ -21,42 +23,64 @@ export default function NotificationsScreen() {
 
     setLoading(true);
     const reportsCollection = collection(db, "reports");
-    const q = query(reportsCollection, where("reporter.userId", "==", user.id), orderBy("createdAt", "desc"));
+    const q = query(
+      reportsCollection,
+      where("reporter.userId", "==", user.id),
+      orderBy("createdAt", "desc")
+    );
 
-    const unsubscribe = onSnapshot(q, (querySnapshot) => {
-      try {
-        const reports = querySnapshot.docs.map(doc => doc.data() as IssueReport);
-        const allNotifications = reports.reduce((acc: NotificationItem[], report: IssueReport) => {
-          if (report.eventLog) {
-            const reportEvents = report.eventLog.map(event => ({
-              ...event,
-              reportId: report.id,
-            }));
-            return [...acc, ...reportEvents];
-          }
-          return acc;
-        }, []);
-        
-        allNotifications.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
-        setNotifications(allNotifications);
-      } catch (error) {
-        console.error("Failed to process notifications:", error);
-      } finally {
-        setLoading(false);
-      }
-    }, (error) => {
+    const unsubscribe = onSnapshot(
+      q,
+      (querySnapshot) => {
+        try {
+          const reports = querySnapshot.docs.map(
+            (doc) => doc.data() as IssueReport
+          );
+          const allNotifications = reports.reduce(
+            (acc: NotificationItem[], report: IssueReport) => {
+              if (report.eventLog) {
+                const reportEvents = report.eventLog.map((event) => ({
+                  ...event,
+                  reportId: report.id,
+                }));
+                return [...acc, ...reportEvents];
+              }
+              return acc;
+            },
+            []
+          );
+
+          allNotifications.sort(
+            (a, b) =>
+              new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
+          );
+          setNotifications(allNotifications);
+        } catch (error) {
+          console.error("Failed to process notifications:", error);
+        } finally {
+          setLoading(false);
+        }
+      },
+      (error) => {
         console.error("Failed to fetch notifications:", error);
         setLoading(false);
-    });
+      }
+    );
 
-    return () => unsubscribe(); // Cleanup on unmount
+    return () => unsubscribe();
   }, [user]);
 
   const renderNotification = ({ item }: { item: NotificationItem }) => (
     <View className="bg-white p-4 rounded-2xl mb-4 shadow-sm">
-      <Text className="text-base font-bold text-slate-800 leading-snug"><Text className="text-teal-600 font-bold">Update on Report #{item.reportId}</Text></Text>
+      <Text className="text-base font-bold text-slate-800 leading-snug">
+        <Text className="text-teal-600 font-bold">
+          {t("notificationUpdateOnReport", { reportId: item.reportId })}
+        </Text>
+      </Text>
       <Text className="text-sm text-slate-700 my-1">{item.description}</Text>
-      <Text className="text-xs text-slate-500 mt-1">{new Date(item.timestamp).toLocaleString()}</Text>
+      <Text className="text-xs text-slate-500 mt-1">
+        {new Date(item.timestamp).toLocaleString()}
+      </Text>
     </View>
   );
 
@@ -71,10 +95,13 @@ export default function NotificationsScreen() {
   return (
     <View className="flex-1 bg-slate-100">
       <StatusBar barStyle="light-content" />
-      {/* Header */}
       <View className="bg-teal-600 px-6 pb-8 pt-16 rounded-b-3xl">
-        <Text className="text-3xl font-bold text-white">Notifications</Text>
-        <Text className="text-base text-teal-100 mt-1">Stay updated on reports and alerts</Text>
+        <Text className="text-3xl font-bold text-white">
+          {t("notificationsTitle")}
+        </Text>
+        <Text className="text-base text-teal-100 mt-1">
+          {t("notificationsSubtitle")}
+        </Text>
       </View>
 
       <View className="p-6">
@@ -82,7 +109,11 @@ export default function NotificationsScreen() {
           data={notifications}
           keyExtractor={(item) => item.id}
           renderItem={renderNotification}
-          ListEmptyComponent={<Text className="text-center text-slate-500 mt-10">No notifications yet.</Text>}
+          ListEmptyComponent={
+            <Text className="text-center text-slate-500 mt-10">
+              {t("noNotifications")}
+            </Text>
+          }
           contentContainerStyle={{ paddingBottom: 80 }}
         />
       </View>

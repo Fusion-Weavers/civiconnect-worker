@@ -14,18 +14,20 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { useTranslation } from "react-i18next"; // Import useTranslation
 
 interface CameraViewProps {
   onPhotoTaken: (uri: string) => void;
   onClose: () => void;
 }
 
-const { width, height } = Dimensions.get("window");
+const { width } = Dimensions.get("window");
 
 export const CameraView: React.FC<CameraViewProps> = ({
   onPhotoTaken,
   onClose,
 }) => {
+  const { t } = useTranslation(); // Initialize the translation hook
   const [facing, setFacing] = useState<CameraType>("back");
   const [isCapturing, setIsCapturing] = useState(false);
   const [permission, requestPermission] = useCameraPermissions();
@@ -35,7 +37,7 @@ export const CameraView: React.FC<CameraViewProps> = ({
     // Camera permissions are still loading
     return (
       <View className="flex-1 bg-black items-center justify-center">
-        <Text className="text-white">Loading camera...</Text>
+        <Text className="text-white">{t("camera_loading")}</Text>
       </View>
     );
   }
@@ -46,19 +48,19 @@ export const CameraView: React.FC<CameraViewProps> = ({
       <View className="flex-1 bg-black items-center justify-center px-4">
         <Ionicons name="camera" size={80} color="#6b7280" />
         <Text className="text-white text-lg font-semibold mt-4 mb-2 text-center">
-          Camera Access Required
+          {t("camera_accessRequired")}
         </Text>
         <Text className="text-gray-300 text-center mb-6">
-          We need access to your camera to take photos for your report
+          {t("camera_accessRequiredBody")}
         </Text>
         <TouchableOpacity
           onPress={requestPermission}
           className="bg-blue-600 px-6 py-3 rounded-lg"
         >
-          <Text className="text-white font-semibold">Grant Permission</Text>
+          <Text className="text-white font-semibold">{t("camera_grantPermission")}</Text>
         </TouchableOpacity>
         <TouchableOpacity onPress={onClose} className="mt-4">
-          <Text className="text-gray-300">Cancel</Text>
+          <Text className="text-gray-300">{t("cancel")}</Text>
         </TouchableOpacity>
       </View>
     );
@@ -77,17 +79,13 @@ export const CameraView: React.FC<CameraViewProps> = ({
       const photo = await cameraRef.current.takePictureAsync({
         quality: 0.8,
         base64: false,
-        exif: false, // Don't include EXIF data for privacy
+        exif: false,
       });
 
       if (photo?.uri) {
-        // Compress and optimize the image
         const manipulatedImage = await ImageManipulator.manipulateAsync(
           photo.uri,
-          [
-            // Resize if image is too large
-            { resize: { width: 1920 } }, // Max width of 1920px
-          ],
+          [{ resize: { width: 1920 } }],
           {
             compress: 0.8,
             format: ImageManipulator.SaveFormat.JPEG,
@@ -99,8 +97,8 @@ export const CameraView: React.FC<CameraViewProps> = ({
       }
     } catch (error) {
       console.error("Error taking picture:", error);
-      Alert.alert("Camera Error", "Failed to take photo. Please try again.", [
-        { text: "OK" },
+      Alert.alert(t("camera_errorTitle"), t("camera_errorMessage"), [
+        { text: t("ok") },
       ]);
     } finally {
       setIsCapturing(false);
@@ -115,14 +113,12 @@ export const CameraView: React.FC<CameraViewProps> = ({
         facing={facing}
         mode="picture"
       >
-        {/* Header with close button */}
         <View style={styles.header}>
           <TouchableOpacity onPress={onClose} style={styles.closeButton}>
             <Ionicons name="close" size={28} color="white" />
           </TouchableOpacity>
         </View>
 
-        {/* Camera guidelines overlay */}
         <View style={styles.guidelinesContainer}>
           <View style={styles.guidelines}>
             <View style={styles.corner} />
@@ -131,17 +127,14 @@ export const CameraView: React.FC<CameraViewProps> = ({
             <View style={[styles.corner, styles.bottomRight]} />
           </View>
           <Text style={styles.guidelineText}>
-            Position the issue within the frame
+            {t("camera_guidelineText")}
           </Text>
         </View>
 
-        {/* Bottom controls */}
         <View style={styles.controls}>
           <View style={styles.controlsRow}>
-            {/* Flash toggle placeholder - can be added later */}
             <View style={styles.controlButton} />
 
-            {/* Capture button */}
             <TouchableOpacity
               onPress={takePicture}
               disabled={isCapturing}
@@ -153,7 +146,6 @@ export const CameraView: React.FC<CameraViewProps> = ({
               <View style={styles.captureButtonInner} />
             </TouchableOpacity>
 
-            {/* Camera flip button */}
             <TouchableOpacity
               onPress={toggleCameraFacing}
               style={styles.controlButton}
@@ -162,13 +154,14 @@ export const CameraView: React.FC<CameraViewProps> = ({
             </TouchableOpacity>
           </View>
 
-          <Text style={styles.instructionText}>Tap to capture photo</Text>
+          <Text style={styles.instructionText}>{t("camera_instructionText")}</Text>
         </View>
       </ExpoCameraView>
     </View>
   );
 };
 
+// Styles remain the same
 const styles = StyleSheet.create({
   container: {
     flex: 1,

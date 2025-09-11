@@ -1,12 +1,14 @@
-import React from 'react';
-import { View, Text, Button, StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useAudioStore } from '../../stores/audioStore';
-import { playSound } from '../../lib/audioService';
 import { router } from 'expo-router';
+import React from 'react';
+import { useTranslation } from 'react-i18next';
+import { Button, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { playSound } from '../../lib/audioService';
+import { useAudioStore } from '../../stores/audioStore';
 
 const AudioScreen = () => {
+  const { t } = useTranslation();
   const { isRecording, recordingUri, start, stop, reset, error } = useAudioStore();
 
   const handlePlay = () => {
@@ -17,9 +19,9 @@ const AudioScreen = () => {
 
   return (
     <SafeAreaView style={styles.container}>
-      <Text style={styles.title}>Add a Voice Note</Text>
+      <Text style={styles.title}>{t("audioAddVoiceNote")}</Text>
       <Text style={styles.instructions}>
-        You can add a voice note to provide more details about the issue.
+        {t("audioInstructions")}
       </Text>
 
       {error && <Text style={styles.errorText}>{error}</Text>}
@@ -39,18 +41,18 @@ const AudioScreen = () => {
 
         {recordingUri && !isRecording && (
           <View style={styles.playbackContainer}>
-            <Text style={styles.playbackText}>Voice note recorded.</Text>
+            <Text style={styles.playbackText}>{t("audioNoteRecorded")}</Text>
             <View style={styles.playbackButtons}>
-              <Button title="Play" onPress={handlePlay} />
-              <Button title="Re-record" onPress={reset} />
+              <Button title={t("audioPlay")} onPress={handlePlay} />
+              <Button title={t("audioRerecord")} onPress={reset} />
             </View>
           </View>
         )}
       </View>
 
       <View style={styles.navButtons}>
-        <Button title="Back" onPress={() => router.back()} />
-        <Button title="Next" onPress={() => router.back()} />
+        <Button title={t("audioBack")} onPress={() => router.back()} />
+        <Button title={t("audioNext")} onPress={() => router.back()} />
       </View>
     </SafeAreaView>
   );
