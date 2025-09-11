@@ -86,6 +86,7 @@ export default function AboutUsScreen() {
       <ScrollView showsVerticalScrollIndicator={false}>
         <View className="p-6">
           <View className="items-center mb-8">
+            <Image source={require("../../assets/images/logo.png")} className="w-40 h-40 mb-4" resizeMode="contain" />
             <Text className="text-3xl font-bold text-slate-800">Our Team</Text>
             <Text className="text-lg text-slate-600 mt-1">
               Meet the people behind Civic Report

@@ -164,6 +164,7 @@ export default function RegisterScreen() {
           <View className="flex-1 p-6 justify-center pt-12">
             {/* --- Header (Styled like Login) --- */}
             <View className="items-center mb-8 mt-16">
+              <Image source={require("../../assets/images/logo.png")} className="w-40 h-40 mb-4" resizeMode="contain" />
               <Text className="text-4xl font-bold text-slate-900">
                 Create Account
               </Text>

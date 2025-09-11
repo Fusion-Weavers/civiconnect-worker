@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router, useRootNavigationState } from "expo-router";
-import { collection, doc, onSnapshot, orderBy, query, updateDoc, where } from "firebase/firestore";
+import { collection, deleteDoc, doc, onSnapshot, orderBy, query, updateDoc, where } from "firebase/firestore";
 import React, { useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, Alert, ScrollView, StatusBar, Text, TouchableOpacity, View } from "react-native";
 import { useAuth } from "../../contexts/AuthContext";
@@ -56,17 +56,18 @@ const ReportCard = ({ report }: { report: IssueReport }) => {
   };
 
   const handleDelete = async () => {
-    Alert.alert("Archive Report", "This will archive the report.", [
+    Alert.alert("Delete Report", "Are you sure you want to permanently delete this report? This action cannot be undone.", [
       { text: "Cancel", style: "cancel" },
       {
         text: "Confirm",
+        style: "destructive",
         onPress: async () => {
           const reportRef = doc(db, "reports", report.id);
           try {
-            await updateDoc(reportRef, { status: 'Closed' });
+            await deleteDoc(reportRef);
           } catch (e) {
             console.error(e);
-            Alert.alert("Error", "Could not archive report.");
+            Alert.alert("Error", "Could not delete report.");
           }
         },
       },
@@ -100,7 +101,7 @@ const ReportCard = ({ report }: { report: IssueReport }) => {
           </TouchableOpacity>
           <TouchableOpacity onPress={handleDelete} className="bg-red-100 px-3 py-1.5 rounded-lg flex-row items-center">
             <Ionicons name="trash-outline" size={16} color="#DC2626" />
-            <Text className="text-red-700 font-semibold text-xs ml-1">Archive</Text>
+            <Text className="text-red-700 font-semibold text-xs ml-1">Delete</Text>
           </TouchableOpacity>
         </View>
       )}

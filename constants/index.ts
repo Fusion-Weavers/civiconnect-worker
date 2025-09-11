@@ -78,27 +78,32 @@ export const PRIORITY_LEVELS: Record<
     label: string;
     icon: keyof typeof Ionicons.glyphMap;
     color: string;
+    description: string;
   }
 > = {
   Low: {
     label: "Low",
     icon: "chevron-down-circle-outline",
     color: "#22c55e",
+    description: "Minor issues, not time-sensitive.",
   },
   Medium: {
     label: "Medium",
     icon: "chevron-down-circle-outline",
     color: "#eab308",
+    description: "Standard issues that need attention.",
   },
   High: {
     label: "High",
     icon: "chevron-up-circle-outline",
     color: "#f97316",
+    description: "Requires prompt attention.",
   },
   Critical: {
     label: "Critical",
     icon: "alert-circle-outline",
     color: "#dc2626",
+    description: "Urgent safety hazards.",
   },
 };
 

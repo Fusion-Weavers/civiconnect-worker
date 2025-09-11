@@ -132,6 +132,7 @@ export default function LoginScreen() {
           <View className="flex-1 p-6 justify-center">
             {/* --- Header --- */}
             <View className="items-center mb-8">
+              <Image source={require("../../assets/images/logo.png")} className="w-40 h-40 mb-4" resizeMode="contain" />
               <Text className="text-4xl font-bold text-slate-900">
                 Welcome Back
               </Text>

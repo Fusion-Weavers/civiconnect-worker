@@ -1,7 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
-import { ScrollView, StatusBar, Text, TouchableOpacity, View } from "react-native";
+import { Image, ScrollView, StatusBar, Text, TouchableOpacity, View } from "react-native";
+import AchievementSystem from "../../components/AchievementSystem";
 import { useAuth } from "../../contexts/AuthContext";
 import { useLocationStore } from "../../stores/locationStore";
 import { collection, onSnapshot, query, where } from "firebase/firestore";
@@ -141,6 +142,8 @@ export default function HomeScreen() {
               </View>
             </View>
           </View>
+
+          {isAuthenticated && <AchievementSystem resolvedReports={stats.resolved} />}
 
           {/* Account Status Card */}
           {!isAuthenticated && (
