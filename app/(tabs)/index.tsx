@@ -102,7 +102,7 @@ export default function HomeScreen() {
               </Text>
             </TouchableOpacity>
 
-            <View className="flex-row space-x-4">
+            <View className="flex-row space-x-4 gap-4">
               <TouchableOpacity
                 className="flex-1 bg-slate-100 border border-slate-200 p-4 rounded-xl items-center justify-center"
                 onPress={handleViewNotifications}

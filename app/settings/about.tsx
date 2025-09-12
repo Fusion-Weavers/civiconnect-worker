@@ -29,7 +29,7 @@ export default function AboutUsScreen() {
       name: "Md Rizwan Molla",
       bio: t("about_team_rizwan_bio"),
       work: t("about_team_rizwan_work"),
-      avatar: require("../../assets/images/team/Rizwaan.jpg"),
+      avatar: require("../../assets/images/team/Rizwan.jpg"),
     },
     {
       name: "Suhani Dhar",
