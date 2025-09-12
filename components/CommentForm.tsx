@@ -20,7 +20,7 @@ const CommentForm: React.FC<CommentFormProps> = ({ reportId, onCommentAdded }) =
   };
 
   if (!user) {
-    return <Text className="text-gray-500">Please log in to comment.</Text>;
+    return <Text className="text-gray-500">Please log in to comment.</Text>
   }
 
   return (

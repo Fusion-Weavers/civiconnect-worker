@@ -158,11 +158,11 @@ export default function LoginScreen() {
                     editable={!isSubmitting && !isLoading}
                   />
                 </View>
-                {getFieldError("email") && (
+                                {getFieldError("email") ? (
                   <Text className="text-red-600 text-xs mt-2 ml-4">
                     {getFieldError("email")}
                   </Text>
-                )}
+                ) : null}
               </View>
 
               <View>
@@ -200,11 +200,11 @@ export default function LoginScreen() {
                     )}
                   </TouchableOpacity>
                 </View>
-                {getFieldError("password") && (
+                                {getFieldError("password") ? (
                   <Text className="text-red-600 text-xs mt-2 ml-4">
                     {getFieldError("password")}
                   </Text>
-                )}
+                ) : null}
               </View>
             </View>
 

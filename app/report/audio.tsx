@@ -24,22 +24,22 @@ const AudioScreen = () => {
         {t("audioInstructions")}
       </Text>
 
-      {error && <Text style={styles.errorText}>{error}</Text>}
+      {error ? <Text style={styles.errorText}>{error}</Text> : null}
 
       <View style={styles.controlsContainer}>
-        {!isRecording && !recordingUri && (
+        {!isRecording && !recordingUri ? (
           <TouchableOpacity style={styles.recordButton} onPress={start}>
             <Ionicons name="mic" size={64} color="white" />
           </TouchableOpacity>
-        )}
+        ) : null}
 
-        {isRecording && (
+        {isRecording ? (
           <TouchableOpacity style={[styles.recordButton, styles.stopButton]} onPress={stop}>
             <Ionicons name="stop" size={64} color="white" />
           </TouchableOpacity>
-        )}
+        ) : null}
 
-        {recordingUri && !isRecording && (
+        {recordingUri && !isRecording ? (
           <View style={styles.playbackContainer}>
             <Text style={styles.playbackText}>{t("audioNoteRecorded")}</Text>
             <View style={styles.playbackButtons}>
@@ -47,7 +47,7 @@ const AudioScreen = () => {
               <Button title={t("audioRerecord")} onPress={reset} />
             </View>
           </View>
-        )}
+        ) : null}
       </View>
 
       <View style={styles.navButtons}>

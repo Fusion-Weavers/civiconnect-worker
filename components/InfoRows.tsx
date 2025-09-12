@@ -19,9 +19,7 @@ type ActionRowProps = RowProps & {
   value?: string | number;
 };
 
-/**
- * A reusable row component for toggleable settings.
- */
+
 export const SettingRow: FC<SettingRowProps> = ({ icon, label, value, onValueChange, isLast }) => {
   return (
     <View className={`flex-row items-center justify-between p-3 h-16 ${!isLast ? 'border-b border-slate-200' : ''}`}>
@@ -39,9 +37,7 @@ export const SettingRow: FC<SettingRowProps> = ({ icon, label, value, onValueCha
   );
 };
 
-/**
- * A reusable row component for navigation actions.
- */
+
 export const ActionRow: FC<ActionRowProps> = ({ icon, label, onPress, value, isLast }) => {
   return (
     <TouchableOpacity className={`flex-row items-center justify-between p-3 h-16 ${!isLast ? 'border-b border-slate-200' : ''}`} onPress={onPress}>

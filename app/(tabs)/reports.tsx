@@ -101,11 +101,11 @@ const ReportCard = ({ report }: { report: IssueReport }) => {
         </View>
         <View className="border-t border-slate-100 mt-3 pt-2 flex-row justify-between items-center">
           <Text className="text-xs text-slate-400">{new Date(report.createdAt).toLocaleDateString()}</Text>
-          {!isMock && <Ionicons name="chevron-forward" size={20} color="#94a3b8" />}
+          {!isMock ? <Ionicons name="chevron-forward" size={20} color="#94a3b8" /> : null}
         </View>
       </TouchableOpacity>
-      {(currentStatus === 'Reported' || currentStatus === 'In Progress') && !isMock && (
-        <View className="border-t border-slate-100 mt-3 pt-3 flex-row justify-end space-x-2">
+      {(currentStatus === 'Reported' || currentStatus === 'In Progress') && !isMock ? (
+        <View className="border-t border-slate-100 mt-3 pt-3 flex-row justify-end space-x-2 gap-2">
           <TouchableOpacity onPress={handleMarkAsSolved} className="bg-emerald-100 px-3 py-1.5 rounded-lg flex-row items-center">
             <Ionicons name="checkmark-done-outline" size={16} color="#10b981" />
             <Text className="text-emerald-800 font-semibold text-xs ml-1">{t("reportsButtonMarkAsSolved")}</Text>
@@ -115,7 +115,7 @@ const ReportCard = ({ report }: { report: IssueReport }) => {
             <Text className="text-red-700 font-semibold text-xs ml-1">{t("reportsButtonDelete")}</Text>
           </TouchableOpacity>
         </View>
-      )}
+      ) : null}
     </View>
   );
 };

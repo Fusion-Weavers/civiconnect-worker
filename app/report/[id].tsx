@@ -122,7 +122,7 @@ export default function ReportDetailsScreen() {
             <Text className="text-slate-800 mt-6 text-base">{report.description}</Text>
           </View>
 
-          {report.eventLog && report.eventLog.length > 0 && (
+          {report.eventLog && report.eventLog.length > 0 ? (
             <View className="mt-4 p-5 bg-white rounded-2xl shadow-sm">
               <Text className="text-xl font-bold text-slate-900 mb-4">{t("reportDetailsHistory")}</Text>
               <View>
@@ -141,7 +141,7 @@ export default function ReportDetailsScreen() {
                 ))}
               </View>
             </View>
-          )}
+          ) : null}
 
           <View className="mt-4 p-5 bg-white rounded-2xl shadow-sm">
             <Text className="text-xl font-bold text-slate-900">{t("reportDetailsComments")}</Text>

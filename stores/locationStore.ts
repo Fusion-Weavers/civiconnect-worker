@@ -13,7 +13,7 @@ interface LocationState {
   loading: boolean;
   error: string | null;
   anonymized: boolean;
-  fetchLocation: () => Promise<void>;
+  fetchLocation: () => Promise<boolean>;
   setLocation: (location: LocationObject) => void;
   toggleAnonymized: () => void;
 }
@@ -37,14 +37,15 @@ export const useLocationStore = create<LocationState>((set, get) => ({
           location.coords.latitude,
           location.coords.longitude
         );
-        set({ address });
+        set({ address, loading: false });
+        return true;
       } else {
-        set({ error: 'Location permission denied.' });
+        set({ error: "Location permission denied.", loading: false });
+        return false;
       }
     } catch (error: any) {
-      set({ error: error.message });
-    } finally {
-      set({ loading: false });
+      set({ error: error.message, loading: false });
+      return false;
     }
   },
   setLocation: async (location: LocationObject) => {

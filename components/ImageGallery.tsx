@@ -106,7 +106,7 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
           resizeMode="cover"
         />
 
-        {/* Image overlay controls */}
+        
         <View
           style={{
             position: "absolute",
@@ -119,7 +119,7 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
           }}
         />
 
-        {/* Remove button */}
+        
         <TouchableOpacity
           onPress={() => removeImage(index)}
           style={{
@@ -137,7 +137,7 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
           <Ionicons name="close" size={16} color="white" />
         </TouchableOpacity>
 
-        {/* Reorder controls */}
+        
         {isReordering && (
           <View
             style={{
@@ -187,7 +187,7 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
           </View>
         )}
 
-        {/* Image number indicator */}
+        
         <View
           style={{
             position: "absolute",
@@ -234,7 +234,7 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
 
   return (
     <View>
-      {/* Header */}
+      
       <View className="flex-row items-center justify-between mb-4">
         <View>
           <Text className="text-lg font-semibold text-gray-900">
@@ -263,7 +263,7 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
         )}
       </View>
 
-      {/* Image grid */}
+      
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -290,7 +290,7 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
         </View>
       </ScrollView>
 
-      {/* Action buttons */}
+      
       {images.length < maxImages && (
         <View className="flex-row mt-4 space-x-3">
           <TouchableOpacity
@@ -311,7 +311,7 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
         </View>
       )}
 
-      {/* Instructions */}
+      
       {images.length === 0 && (
         <View className="bg-blue-50 rounded-lg p-4 mt-4">
           <View className="flex-row items-start">
@@ -328,7 +328,7 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
         </View>
       )}
 
-      {/* Reordering instructions */}
+      
       {isReordering && (
         <View className="bg-yellow-50 rounded-lg p-4 mt-4">
           <View className="flex-row items-start">

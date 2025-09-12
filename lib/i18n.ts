@@ -93,6 +93,7 @@ const resources = {
       resolved: "Resolved",
       pending: "Pending",
       badges: "Badges",
+      notifications: "Notifications",
       language: "Language",
       aboutUs: "About Us",
       helpSupport: "Help & Support",
@@ -267,6 +268,7 @@ const resources = {
       reportsAlertMarkAsSolvedBody:
         "Are you sure you want to mark this report as solved?",
       reportsAlertUpdateError: "Could not update report status.",
+      reportsAlertConfirm: "Confirm",
       reportsAlertDeleteTitle: "Delete Report",
       reportsAlertDeleteBody:
         "Are you sure you want to permanently delete this report? This action cannot be undone.",
@@ -668,6 +670,7 @@ const resources = {
       reportsAlertMarkAsSolvedBody:
         "क्या आप वाकई इस रिपोर्ट को समाधान के रूप में चिह्नित करना चाहते हैं?",
       reportsAlertUpdateError: "रिपोर्ट की स्थिति अपडेट नहीं हो सकी।",
+      reportsAlertConfirm: "पुष्टि करें",
       reportsAlertDeleteTitle: "रिपोर्ट हटाएं",
       reportsAlertDeleteBody:
         "क्या आप वाकई इस रिपोर्ट को स्थायी रूप से हटाना चाहते हैं? यह कार्रवाई पूर्ववत नहीं की जा सकती।",
@@ -1070,6 +1073,7 @@ const resources = {
       reportsAlertMarkAsSolvedBody:
         "আপনি কি নিশ্চিত যে এই রিপোর্টটি সমাধান হিসাবে চিহ্নিত করতে চান?",
       reportsAlertUpdateError: "রিপোর্টের অবস্থা আপডেট করা যায়নি।",
+      reportsAlertConfirm: "নিশ্চিত করুন",
       reportsAlertDeleteTitle: "রিপোর্ট মুছুন",
       reportsAlertDeleteBody:
         "আপনি কি নিশ্চিত যে এই রিপোর্টটি স্থায়ীভাবে মুছতে চান? এই কাজটি আর ফেরানো যাবে না।",

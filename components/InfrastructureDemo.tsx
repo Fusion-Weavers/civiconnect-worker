@@ -57,7 +57,7 @@ export const InfrastructureDemo: React.FC = () => {
         Infrastructure Demo
       </Text>
 
-      {/* Auth Status */}
+      
       <View className="mb-4 p-3 bg-gray-100 rounded">
         <Text className="font-semibold">Authentication Status:</Text>
         <Text>Authenticated: {isAuthenticated ? "Yes" : "No"}</Text>
@@ -68,7 +68,7 @@ export const InfrastructureDemo: React.FC = () => {
         )}
       </View>
 
-      {/* App Status */}
+      
       <View className="mb-4 p-3 bg-gray-100 rounded">
         <Text className="font-semibold">App Status:</Text>
         <Text>Online: {isOnline ? "Yes" : "No"}</Text>
@@ -76,14 +76,14 @@ export const InfrastructureDemo: React.FC = () => {
         <Text>Loading: {isLoading ? "Yes" : "No"}</Text>
       </View>
 
-      {/* Draft Report Status */}
+      
       <View className="mb-4 p-3 bg-gray-100 rounded">
         <Text className="font-semibold">Draft Report:</Text>
         <Text>Has Draft: {draftReport ? "Yes" : "No"}</Text>
-        {draftReport && <Text>Title: {draftReport.title}</Text>}
+        {draftReport ? <Text>Title: {draftReport.title}</Text> : null}
       </View>
 
-      {/* Action Buttons */}
+      
       <View className="space-y-2">
         {!isAuthenticated ? (
           <TouchableOpacity

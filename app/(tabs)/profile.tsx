@@ -49,7 +49,7 @@ const BadgesModalContent: FC<BadgesModalContentProps> = ({ resolvedReports, achi
                 <Image source={ach.image} className={`w-20 h-20 mb-2 ${isUnlocked ? '' : 'opacity-20'}`} />
                 <Text className="font-bold text-center text-slate-800 text-sm">{ach.label}</Text>
                 <Text className="text-xs text-slate-500 text-center">{`${ach.reports} reports`}</Text>
-                {isUnlocked && <Text className="text-xs mt-1 font-bold text-emerald-600">UNLOCKED</Text>}
+                {isUnlocked ? <Text className="text-xs mt-1 font-bold text-emerald-600">UNLOCKED</Text> : null}
               </View>
             );
           })}
@@ -171,7 +171,7 @@ export default function ProfileScreen() {
     setLanguageModalVisible(false);
   };
 
-  if (isLoading) return <LoadingScreen message="Loading profile..." />;
+  if (isLoading) return <LoadingScreen message="Loading profile..." />
 
   if (!isAuthenticated) {
     return (
@@ -189,7 +189,7 @@ export default function ProfileScreen() {
     );
   }
 
-  if (!user) return <LoadingScreen message="Loading user data..." />;
+  if (!user) return <LoadingScreen message="Loading user data..." />
 
   return (
     <View className="flex-1 bg-slate-100">
@@ -261,7 +261,7 @@ export default function ProfileScreen() {
         </View>
       </ScrollView>
 
-      {/* Edit Profile Modal */}
+      
       <Modal
         animationType="slide"
         transparent={true}
@@ -312,7 +312,7 @@ export default function ProfileScreen() {
         </View>
       </Modal>
 
-      {/* Badges Modal */}
+      
       <Modal
         animationType="slide"
         transparent={true}
@@ -332,7 +332,7 @@ export default function ProfileScreen() {
         </View>
       </Modal>
 
-      {/* Language Selection Modal */}
+      
       <Modal
         animationType="slide"
         transparent={true}

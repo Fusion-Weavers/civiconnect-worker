@@ -133,8 +133,8 @@ const LocationScreen = () => {
             </Text>
           </TouchableOpacity>
 
-          {loading && <ActivityIndicator size="large" color="#0d9488" className="mb-4" />}
-          {error && <Text className="text-red-500 text-center mb-4">{error}</Text>}
+          {loading ? <ActivityIndicator size="large" color="#0d9488" className="mb-4" /> : null}
+          {error ? <Text className="text-red-500 text-center mb-4">{error}</Text> : null}
 
           <TouchableOpacity onPress={fetchLocation} className="bg-gray-100 rounded-xl p-4 items-center justify-center flex-row mb-4">
             <Ionicons name="location-sharp" size={20} color="#374151" />

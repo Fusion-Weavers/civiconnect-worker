@@ -82,7 +82,7 @@ export const CategorySelector: React.FC<CategorySelectorProps> = ({
         </TouchableOpacity>
       ))}
     </View>
-    {error && <Text className="text-red-500 text-sm mt-1">{error}</Text>}
+    {error ? <Text className="text-red-500 text-sm mt-1">{error}</Text> : null}
   </View>
 );
 

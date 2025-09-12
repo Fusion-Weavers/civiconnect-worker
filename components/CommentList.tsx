@@ -28,7 +28,7 @@ const CommentList: React.FC<CommentListProps> = ({ reportId }) => {
   }, [reportId]);
 
   if (loading) {
-    return <ActivityIndicator />;
+    return <ActivityIndicator />
   }
 
   return (

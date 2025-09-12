@@ -219,11 +219,11 @@ export default function RegisterScreen() {
                     editable={!isSubmitting}
                   />
                 </View>
-                {getFieldError("name") && (
+                {getFieldError("name") ? (
                   <Text className="text-red-600 text-xs mt-2 ml-4">
                     {getFieldError("name")}
                   </Text>
-                )}
+                ) : null}
               </View>
 
               <View>
@@ -250,11 +250,11 @@ export default function RegisterScreen() {
                     editable={!isSubmitting}
                   />
                 </View>
-                {getFieldError("email") && getFieldError("email")?.trim() && (
+                {getFieldError("email") && getFieldError("email")?.trim() ? (
                   <Text className="text-red-600 text-xs mt-2 ml-4">
                     {getFieldError("email")}
                   </Text>
-                )}
+                ) : null}
               </View>
 
               <View>
@@ -280,16 +280,16 @@ export default function RegisterScreen() {
                     editable={!isSubmitting}
                   />
                 </View>
-                {getFieldError("phone") && getFieldError("phone")?.trim() && (
+                {getFieldError("phone") && getFieldError("phone")?.trim() ? (
                   <Text className="text-red-600 text-xs mt-2 ml-4">
                     {getFieldError("phone")}
                   </Text>
-                )}
-                {getFieldError("contact") && (
+                ) : null}
+                {getFieldError("contact") ? (
                   <Text className="text-red-600 text-xs mt-2 ml-4">
                     {getFieldError("contact")}
                   </Text>
-                )}
+                ) : null}
               </View>
 
               <View>
@@ -327,11 +327,11 @@ export default function RegisterScreen() {
                     )}
                   </TouchableOpacity>
                 </View>
-                {getFieldError("password") && (
+                {getFieldError("password") ? (
                   <Text className="text-red-600 text-xs mt-2 ml-4">
                     {getFieldError("password")}
                   </Text>
-                )}
+                ) : null}
               </View>
 
               <View>
@@ -371,11 +371,11 @@ export default function RegisterScreen() {
                     )}
                   </TouchableOpacity>
                 </View>
-                {getFieldError("confirmPassword") && (
+                {getFieldError("confirmPassword") ? (
                   <Text className="text-red-600 text-xs mt-2 ml-4">
                     {getFieldError("confirmPassword")}
                   </Text>
-                )}
+                ) : null}
               </View>
             </View>
 
@@ -396,7 +396,7 @@ export default function RegisterScreen() {
                 )}
               </TouchableOpacity>
 
-              {isPrivacyVisible && (
+              {isPrivacyVisible ? (
                 <View className="bg-white/80 rounded-b-2xl">
                   <View className="flex-row justify-between items-center p-4">
                     <View className="flex-1 mr-4">
@@ -417,7 +417,7 @@ export default function RegisterScreen() {
                     />
                   </View>
                 </View>
-              )}
+              ) : null}
             </View>
 
             <TouchableOpacity

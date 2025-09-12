@@ -30,11 +30,11 @@ const FAQItem = ({ question, answer }: { question: string; answer: string }) => 
           color="#0D9488" // teal-600
         />
       </TouchableOpacity>
-      {isOpen && (
+      {isOpen ? (
         <View className="mt-3">
           <Text className="text-slate-600 leading-relaxed">{answer}</Text>
         </View>
-      )}
+      ) : null}
     </View>
   );
 };
@@ -88,7 +88,7 @@ export default function HelpAndSupportScreen() {
 
       <ScrollView showsVerticalScrollIndicator={false}>
         <View className="p-6">
-          {/* Video Tutorial Section */}
+          
           <View className="bg-white p-5 rounded-2xl mb-6 shadow-sm">
             <Text className="text-xl font-bold text-slate-800 mb-4">
               {t("help_video_title")}
@@ -111,7 +111,7 @@ export default function HelpAndSupportScreen() {
             </TouchableOpacity>
           </View>
 
-          {/* FAQ Section */}
+          
           <View className="bg-white p-5 rounded-2xl mb-6 shadow-sm">
             <Text className="text-xl font-bold text-slate-800 mb-2">
               {t("help_faq_title")}
@@ -121,7 +121,7 @@ export default function HelpAndSupportScreen() {
             ))}
           </View>
 
-          {/* Contact Us Section */}
+          
           <View className="bg-white p-5 rounded-2xl shadow-sm">
             <Text className="text-xl font-bold text-slate-800 mb-4">
               {t("help_contact_title")}

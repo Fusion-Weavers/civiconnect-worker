@@ -82,7 +82,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   }
 
   // Render children if authentication check passes
-  return <>{children}</>;
+  return <>{children}</>
 };
 
 // Higher-order component for protecting screens

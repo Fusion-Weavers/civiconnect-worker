@@ -287,7 +287,7 @@ export default function CreateReportScreen() {
           <View className={`w-8 h-8 rounded-full items-center justify-center ${index + 1 <= currentStep ? "bg-teal-600" : "bg-gray-300"}`}>
             {index + 1 < currentStep ? <Ionicons name="checkmark" size={18} color="white" /> : <Text className={`text-sm font-semibold ${index + 1 <= currentStep ? "text-white" : "text-gray-600"}`}>{index + 1}</Text>}
           </View>
-          {index < totalSteps - 1 && <View className={`w-8 h-0.5 mx-2 ${index + 1 < currentStep ? "bg-teal-600" : "bg-gray-300"}`} />}
+          {index < totalSteps - 1 ? <View className={`w-8 h-0.5 mx-2 ${index + 1 < currentStep ? "bg-teal-600" : "bg-gray-300"}`} /> : null}
         </View>
       ))}
     </View>
@@ -319,7 +319,7 @@ export default function CreateReportScreen() {
             </TouchableOpacity>
           ))}
         </View>
-        {getFieldError("category") && !formData.category?.main && <Text className="text-red-500 text-sm mt-2">{getFieldError("category")}</Text>}
+        {getFieldError("category") && !formData.category?.main ? <Text className="text-red-500 text-sm mt-2">{getFieldError("category")}</Text> : null}
         {formData.category?.main && (
           <View className="mt-5 pt-5 border-t border-gray-200">
             <Text className="text-md font-semibold text-gray-800 mb-3">{t("step1_subCategoryTitle")}</Text>
@@ -334,7 +334,7 @@ export default function CreateReportScreen() {
                 </TouchableOpacity>
               ))}
             </View>
-            {getFieldError("subcategory") && <Text className="text-red-500 text-sm mt-2">{getFieldError("subcategory")}</Text>}
+            {getFieldError("subcategory") ? <Text className="text-red-500 text-sm mt-2">{getFieldError("subcategory")}</Text> : null}
           </View>
         )}
       </View>
@@ -351,7 +351,7 @@ export default function CreateReportScreen() {
               <View className="ml-4 flex-1">
                 <Text className={`text-base font-semibold ${formData.priority === key ? "text-teal-800" : "text-gray-800"}`}>{t(priority.translationKey)}</Text>
               </View>
-              {formData.priority === key && <Ionicons name="checkmark-circle" size={22} color="#0D9488" />}
+              {formData.priority === key ? <Ionicons name="checkmark-circle" size={22} color="#0D9488" /> : null}
             </TouchableOpacity>
           ))}
         </View>
@@ -376,7 +376,7 @@ export default function CreateReportScreen() {
         <View className="mb-6">
           <View className="flex-row justify-between items-center mb-3">
             <Text className="text-lg font-semibold text-gray-900">{t("step2_descTitle")}</Text>
-            {(formData.description?.length || 0) > 0 && <TouchableOpacity onPress={() => setFormData({ ...formData, description: "", descriptionKey: undefined })}><Text className="font-semibold text-teal-600">{t("clear")}</Text></TouchableOpacity>}
+            {(formData.description?.length || 0) > 0 ? <TouchableOpacity onPress={() => setFormData({ ...formData, description: "", descriptionKey: undefined })}><Text className="font-semibold text-teal-600">{t("clear")}</Text></TouchableOpacity> : null}
           </View>
           <TextInput
             value={formData.description || ""} onChangeText={(text) => setFormData({ ...formData, description: text, descriptionKey: undefined })}
@@ -401,7 +401,7 @@ export default function CreateReportScreen() {
         <Text className="text-lg font-semibold text-gray-900 mb-2">{t("step3_title")}</Text>
         <Text className="text-gray-600 mb-4">{t("step3_subtext")}</Text>
         <DynamicImageGallery images={formData.images || []} onImagesChange={handleImagesChange} onCameraPress={handleCameraPress} onUploadPress={handleImagePicker} isUploading={isUploading} />
-        {getFieldError("images") && <Text className="text-red-500 text-sm mt-2">{getFieldError("images")}</Text>}
+        {getFieldError("images") ? <Text className="text-red-500 text-sm mt-2">{getFieldError("images")}</Text> : null}
       </View>
     </ScrollView>
   );
@@ -422,7 +422,7 @@ export default function CreateReportScreen() {
             <Text className="text-green-800 text-sm ml-1">{formData.location.address}</Text>
           </View>
         )}
-        {getFieldError("location") && <Text className="text-red-500 text-sm mt-2">{getFieldError("location")}</Text>}
+        {getFieldError("location") ? <Text className="text-red-500 text-sm mt-2">{getFieldError("location")}</Text> : null}
       </View>
     </ScrollView>
   );

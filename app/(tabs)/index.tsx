@@ -3,8 +3,9 @@ import { router } from "expo-router";
 import { collection, onSnapshot, query, where } from "firebase/firestore";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Alert, ScrollView, StatusBar, Text, TouchableOpacity, View } from "react-native";
+import { ScrollView, StatusBar, Text, TouchableOpacity, View } from "react-native";
 import AchievementSystem from "../../components/AchievementSystem";
+import CustomAlert from "../../components/CustomAlert";
 import { useAuth } from "../../contexts/AuthContext";
 import { db } from "../../lib/firebase";
 import { useLocationStore } from "../../stores/locationStore";
@@ -13,14 +14,9 @@ import { IssueReport } from "../../types";
 export default function HomeScreen() {
   const { t } = useTranslation();
   const { user, isAuthenticated } = useAuth();
-  const { permissionGranted, fetchLocation, loading: locationLoading, error: locationError } = useLocationStore();
+  const { fetchLocation, loading: locationLoading, error: locationError } = useLocationStore();
   const [stats, setStats] = useState({ reports: 0, resolved: 0, pending: 0 });
-
-  useEffect(() => {
-    if (permissionGranted === null) {
-      fetchLocation();
-    }
-  }, [permissionGranted, fetchLocation]);
+  const [isAlertVisible, setAlertVisible] = useState(false);
 
   useEffect(() => {
     if (!user?.id) return;
@@ -48,12 +44,13 @@ export default function HomeScreen() {
     return () => unsubscribe();
   }, [user]);
 
-  const handleReportIssue = () => {
-    if (permissionGranted === false) {
-      Alert.alert(t("alertLocationRequired"));
-      return;
+  const handleReportIssue = async () => {
+    const granted = await fetchLocation();
+    if (granted) {
+      router.push("/report/create");
+    } else {
+      setAlertVisible(true);
     }
-    router.push("/report/create");
   };
 
   const handleViewReports = () => {
@@ -81,8 +78,8 @@ export default function HomeScreen() {
         <Text className="text-base text-teal-100">
           {t("homeSubtitle")}
         </Text>
-        {locationLoading && <Text className="text-teal-100 mt-2">{t("homeCheckingLocation")}</Text>}
-        {locationError && <Text className="text-red-300 mt-2">{t("homeLocationError", { error: locationError })}</Text>}
+        {locationLoading ? <Text className="text-teal-100 mt-2">{t("homeCheckingLocation")}</Text> : null}
+        {locationError ? <Text className="text-red-300 mt-2">{t("homeLocationError", { error: locationError })}</Text> : null}
       </View>
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 24 }}>
@@ -98,7 +95,7 @@ export default function HomeScreen() {
             >
               <Ionicons name="add-circle-outline" size={22} color="white" />
               <Text className="text-white font-semibold text-center ml-2 text-base">
-                {t("homeReportNewIssue")}
+                {locationLoading ? t("homeCheckingLocation") : t("homeReportNewIssue")}
               </Text>
             </TouchableOpacity>
 
@@ -140,9 +137,9 @@ export default function HomeScreen() {
             </View>
           </View>
 
-          {isAuthenticated && <AchievementSystem resolvedReports={stats.resolved} />}
+          {isAuthenticated ? <AchievementSystem resolvedReports={stats.resolved} /> : null}
 
-          {!isAuthenticated && (
+          {!isAuthenticated ? (
             <View className="bg-white rounded-2xl p-4 shadow-sm">
               <Text className="text-lg font-semibold text-slate-900 mb-3">
                 {t("homeJoinCommunity")}
@@ -160,9 +157,14 @@ export default function HomeScreen() {
                 </Text>
               </TouchableOpacity>
             </View>
-          )}
+          ) : null}
         </View>
       </ScrollView>
+      <CustomAlert
+        visible={isAlertVisible}
+        onClose={() => setAlertVisible(false)}
+        message={t("alertLocationRequired")}
+      />
     </View>
   );
 }

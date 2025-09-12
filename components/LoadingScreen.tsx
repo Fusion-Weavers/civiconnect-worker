@@ -14,7 +14,7 @@ interface InlineLoadingProps {
 export const LoadingScreen: React.FC<LoadingScreenProps> = ({ message }) => (
   <View className="flex-1 justify-center items-center bg-slate-100">
     <ActivityIndicator size="large" color="#0D9488" />
-    <Text className="text-lg text-slate-700 mt-4">{message}</Text>
+        {/* <Text className="text-lg text-slate-700 mt-4">{message}</Text> */}
   </View>
 );
 
@@ -27,7 +27,7 @@ export const InlineLoading: React.FC<InlineLoadingProps> = ({
   return (
     <View className="flex-row items-center justify-center p-4">
       <ActivityIndicator size={size} color={color} />
-      {message && <Text className="text-gray-600 ml-2">{message}</Text>}
+      {message ? <Text className="text-gray-600 ml-2">{message}</Text> : null}
     </View>
   );
 };
