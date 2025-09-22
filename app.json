@@ -1,11 +1,12 @@
 {
   "expo": {
-    "name": "civic-report",
-    "slug": "civic-report",
+    "name": "Civic Worker",
+    "slug": "civic-worker-app",
+    "description": "Mobile app for civic workers to manage and complete assigned tasks",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/logo.png",
-    "scheme": "civicreport",
+    "scheme": "civicworker",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
@@ -24,7 +25,7 @@
         "ACCESS_COARSE_LOCATION"
       ],
       "edgeToEdgeEnabled": true,
-      "package": "com.anonymous.civicreport"
+      "package": "com.anonymous.civicworker"
     },
     "web": {
       "bundler": "metro",

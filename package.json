@@ -1,5 +1,7 @@
 {
-  "name": "civic-report",
+  "name": "civic-worker-app",
+  "displayName": "Civic Worker App",
+  "description": "Mobile app for civic workers to manage and complete assigned tasks",
   "main": "expo-router/entry",
   "version": "1.0.0",
   "scripts": {
@@ -30,6 +32,7 @@
     "expo-blur": "~14.1.5",
     "expo-camera": "~16.1.11",
     "expo-constants": "~17.1.7",
+    "expo-firebase-recaptcha": "^2.3.1",
     "expo-font": "~13.3.2",
     "expo-haptics": "~14.1.4",
     "expo-image": "~2.4.0",

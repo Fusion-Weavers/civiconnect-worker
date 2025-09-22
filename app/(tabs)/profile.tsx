@@ -95,18 +95,25 @@ export default function ProfileScreen() {
     if (!user?.id) return;
 
     const reportsCollection = collection(db, "reports");
-    const q = query(reportsCollection, where("reporter.userId", "==", user.id));
+    const q = query(reportsCollection, where("assignedWorkerId", "==", user.id));
 
     const unsubscribe = onSnapshot(q, (querySnapshot) => {
-      let resolved = 0;
+      let completed = 0;
+      let active = 0;
       let pending = 0;
-      const reportsCount = querySnapshot.size;
+      const tasksCount = querySnapshot.size;
       querySnapshot.forEach((doc) => {
         const report = doc.data() as IssueReport;
-        if (report.status === 'Resolved') resolved++;
-        else if (report.status === 'Reported' || report.status === 'In Progress') pending++;
+        const taskStatus = (report.status as any) || 'pending';
+        if (taskStatus === 'completed' || report.status === 'Resolved' || report.status === 'Closed') {
+          completed++;
+        } else if (taskStatus === 'active' || report.status === 'In Progress') {
+          active++;
+        } else if (taskStatus === 'pending' || report.status === 'Reported') {
+          pending++;
+        }
       });
-      setStats({ reports: reportsCount, resolved, pending });
+      setStats({ reports: tasksCount, resolved: completed, pending: active + pending });
     });
 
     return () => unsubscribe();
@@ -147,7 +154,7 @@ export default function ProfileScreen() {
     }
     try {
       if (newName !== user.name) {
-        await AuthService.updateUserProfile(newName);
+        await AuthService.updateWorkerProfile(user.id, { name: newName });
         await userDB.update(user.id, { name: newName });
         updateUser({ name: newName });
         Alert.alert("Success", "Your name has been updated.");
@@ -164,7 +171,7 @@ export default function ProfileScreen() {
       Alert.alert("Error", "Could not update your profile. Please try again later.");
     }
   };
-  
+
   // <-- Function to change language
   const changeLanguage = (langCode: string) => {
     i18n.changeLanguage(langCode);
@@ -218,22 +225,15 @@ export default function ProfileScreen() {
       <ScrollView showsVerticalScrollIndicator={false}>
         <View className="p-6 pb-12">
           <View className="bg-white p-4 rounded-2xl mb-6 shadow-sm">
-            <Text className="text-lg font-semibold text-slate-800 mb-4">{t('yourImpact')}</Text>
+            <Text className="text-lg font-semibold text-slate-800 mb-4">{t('workerPerformance')}</Text>
             <View className="flex-row justify-around items-center">
-              <ImpactStat value={stats.reports} label={t('reports')} color="text-teal-600" />
-              <ImpactStat value={stats.resolved} label={t('resolved')} color="text-emerald-500" />
-              <ImpactStat value={stats.pending} label={t('pending')} color="text-amber-500" />
+              <ImpactStat value={stats.reports} label={t('totalTasks')} color="text-teal-600" />
+              <ImpactStat value={stats.resolved} label={t('tasksCompleted')} color="text-emerald-500" />
+              <ImpactStat value={stats.pending} label={t('tasksActive')} color="text-sky-500" />
             </View>
           </View>
 
-          <View className="bg-white rounded-2xl mb-6 shadow-sm">
-            <ActionRow
-              icon="ribbon-outline"
-              label={t('badges')}
-              value={`${unlockedBadgesCount}/${achievements.length}`}
-              onPress={() => setBadgesModalVisible(true)}
-            />
-          </View>
+
 
           <View className="bg-white rounded-2xl mb-6 shadow-sm">
             <SettingRow icon="notifications-outline" label={t('notifications')} value={notifications} onValueChange={(val) => handlePreferenceChange('notifications', val)} />
@@ -261,7 +261,7 @@ export default function ProfileScreen() {
         </View>
       </ScrollView>
 
-      
+
       <Modal
         animationType="slide"
         transparent={true}
@@ -312,7 +312,7 @@ export default function ProfileScreen() {
         </View>
       </Modal>
 
-      
+
       <Modal
         animationType="slide"
         transparent={true}
@@ -332,7 +332,7 @@ export default function ProfileScreen() {
         </View>
       </Modal>
 
-      
+
       <Modal
         animationType="slide"
         transparent={true}
@@ -340,24 +340,24 @@ export default function ProfileScreen() {
         onRequestClose={() => setLanguageModalVisible(false)}
       >
         <View className="flex-1 justify-end bg-black/50">
-            <View className="bg-white rounded-t-2xl p-6 w-full">
-                <Text className="text-xl font-bold text-slate-900 mb-4 text-center">{t('selectLanguage')}</Text>
-                <TouchableOpacity onPress={() => changeLanguage('en')} className="py-4 border-b border-slate-200">
-                    <Text className="text-center text-lg text-slate-700">{t('english')}</Text>
-                </TouchableOpacity>
-                <TouchableOpacity onPress={() => changeLanguage('hi')} className="py-4 border-b border-slate-200">
-                    <Text className="text-center text-lg text-slate-700">{t('hindi')}</Text>
-                </TouchableOpacity>
-                <TouchableOpacity onPress={() => changeLanguage('bn')} className="py-4">
-                    <Text className="text-center text-lg text-slate-700">{t('bengali')}</Text>
-                </TouchableOpacity>
-                 <TouchableOpacity
-                    className="mt-6 bg-slate-100 rounded-lg py-3 items-center"
-                    onPress={() => setLanguageModalVisible(false)}
-                >
-                    <Text className="text-slate-700 font-semibold">{t('cancel')}</Text>
-                </TouchableOpacity>
-            </View>
+          <View className="bg-white rounded-t-2xl p-6 w-full">
+            <Text className="text-xl font-bold text-slate-900 mb-4 text-center">{t('selectLanguage')}</Text>
+            <TouchableOpacity onPress={() => changeLanguage('en')} className="py-4 border-b border-slate-200">
+              <Text className="text-center text-lg text-slate-700">{t('english')}</Text>
+            </TouchableOpacity>
+            <TouchableOpacity onPress={() => changeLanguage('hi')} className="py-4 border-b border-slate-200">
+              <Text className="text-center text-lg text-slate-700">{t('hindi')}</Text>
+            </TouchableOpacity>
+            <TouchableOpacity onPress={() => changeLanguage('bn')} className="py-4">
+              <Text className="text-center text-lg text-slate-700">{t('bengali')}</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              className="mt-6 bg-slate-100 rounded-lg py-3 items-center"
+              onPress={() => setLanguageModalVisible(false)}
+            >
+              <Text className="text-slate-700 font-semibold">{t('cancel')}</Text>
+            </TouchableOpacity>
+          </View>
         </View>
       </Modal>
     </View>

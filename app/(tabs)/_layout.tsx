@@ -1,11 +1,10 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
 import React from "react";
-import { Platform } from "react-native";
 import { useAuth } from "../../contexts/AuthContext";
 
 export default function TabLayout() {
-  const { isAuthenticated, isGuestMode } = useAuth();
+  const { isAuthenticated } = useAuth();
 
   return (
     <Tabs
@@ -28,16 +27,16 @@ export default function TabLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: "Home",
+          title: "Dashboard",
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="home-outline" size={size} color={color} />
+            <Ionicons name="briefcase-outline" size={size} color={color} />
           ),
         }}
       />
       <Tabs.Screen
-        name="reports"
+        name="tasks"
         options={{
-          title: "Reports",
+          title: "Tasks",
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="list-outline" size={size} color={color} />
           ),
@@ -58,7 +57,7 @@ export default function TabLayout() {
           title: "Profile",
           tabBarIcon: ({ color, size }) => (
             <Ionicons
-              name={isAuthenticated ? "person-circle-outline" : "person-circle-outline"}
+              name="person-outline"
               size={size}
               color={color}
             />

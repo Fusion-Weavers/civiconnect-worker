@@ -1,4 +1,4 @@
-import { Link, router } from "expo-router";
+import { router } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -14,28 +14,28 @@ import {
   View,
 } from "react-native";
 import {
-  AtSymbolIcon,
+  DevicePhoneMobileIcon,
   EyeIcon,
   EyeSlashIcon,
   LockClosedIcon,
 } from "react-native-heroicons/outline";
 import { useAuth } from "../../contexts/AuthContext";
 import { ValidationError } from "../../types";
-import { isValidEmail, validateForm } from "../../utils/validation";
+import { isValidPhone, validateForm } from "../../utils/validation";
 
 const waveTop = require("../../assets/images/wave3.png");
 const waveBottom = require("../../assets/images/wave1.png");
 
-interface LoginForm {
-  email: string;
+interface WorkerLoginForm {
+  phone: string;
   password: string;
 }
 
 export default function LoginScreen() {
   const { t } = useTranslation(); // <-- Initialize the hook
-  const { login, enterGuestMode, isLoading } = useAuth();
-  const [form, setForm] = useState<LoginForm>({
-    email: "",
+  const { login, isLoading } = useAuth();
+  const [form, setForm] = useState<WorkerLoginForm>({
+    phone: "",
     password: "",
   });
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
@@ -44,9 +44,9 @@ export default function LoginScreen() {
 
   // Moved validation rules inside the component to access `t`
   const loginValidationRules = {
-    email: (value: string) => {
-      if (!value) return t("errorEmailRequired");
-      if (!isValidEmail(value)) return t("errorEmailInvalid");
+    phone: (value: string) => {
+      if (!value) return t("errorPhoneRequired");
+      if (!isValidPhone(value)) return t("errorPhoneInvalid");
       return null;
     },
     password: (value: string) => {
@@ -60,7 +60,7 @@ export default function LoginScreen() {
     return errors.find((error) => error.field === field)?.message;
   };
 
-  const handleInputChange = (field: keyof LoginForm, value: string) => {
+  const handleInputChange = (field: keyof WorkerLoginForm, value: string) => {
     setForm((prev) => ({ ...prev, [field]: value }));
     if (errors.some((error) => error.field === field)) {
       setErrors((prev) => prev.filter((error) => error.field !== field));
@@ -76,7 +76,7 @@ export default function LoginScreen() {
         return;
       }
       setErrors([]);
-      await login(form.email, form.password);
+      await login(form.phone, form.password);
       router.replace("/(tabs)");
     } catch (error) {
       console.error("Login error:", error);
@@ -87,16 +87,6 @@ export default function LoginScreen() {
       );
     } finally {
       setIsSubmitting(false);
-    }
-  };
-
-  const handleGuestMode = async () => {
-    try {
-      await enterGuestMode();
-      router.replace("/(tabs)");
-    } catch (error) {
-      console.error("Error entering guest mode:", error);
-      router.replace("/(tabs)");
     }
   };
 
@@ -126,41 +116,40 @@ export default function LoginScreen() {
                 resizeMode="contain"
               />
               <Text className="text-4xl font-bold text-slate-900">
-                {t("loginWelcome")}
+                {t("workerLoginWelcome")}
               </Text>
               <Text className="text-base text-slate-600 mt-2">
-                {t("loginSubtext")}
+                {t("workerLoginSubtext")}
               </Text>
             </View>
 
             <View className="space-y-6">
               <View>
                 <Text className="text-sm font-medium text-slate-800 mt-5 mb-3">
-                  {t("emailLabel")}
+                  {t("phoneLabel")}
                 </Text>
                 <View
-                  className={`flex-row items-center bg-white rounded-full border px-4 ${
-                    getFieldError("email")
-                      ? "border-red-600"
-                      : "border-slate-300"
-                  }`}
+                  className={`flex-row items-center bg-white rounded-full border px-4 ${getFieldError("phone")
+                    ? "border-red-600"
+                    : "border-slate-300"
+                    }`}
                 >
-                  <AtSymbolIcon size={20} color="#9CA3AF" />
+                  <DevicePhoneMobileIcon size={20} color="#9CA3AF" />
                   <TextInput
                     className="flex-1 ml-3 py-4 text-base text-slate-800"
-                    placeholder={t("emailPlaceholder")}
+                    placeholder={t("phonePlaceholder")}
                     placeholderTextColor="#9CA3AF"
-                    value={form.email}
-                    onChangeText={(value) => handleInputChange("email", value)}
-                    keyboardType="email-address"
+                    value={form.phone}
+                    onChangeText={(value) => handleInputChange("phone", value)}
+                    keyboardType="phone-pad"
                     autoCapitalize="none"
-                    autoComplete="email"
+                    autoComplete="tel"
                     editable={!isSubmitting && !isLoading}
                   />
                 </View>
-                                {getFieldError("email") ? (
+                {getFieldError("phone") ? (
                   <Text className="text-red-600 text-xs mt-2 ml-4">
-                    {getFieldError("email")}
+                    {getFieldError("phone")}
                   </Text>
                 ) : null}
               </View>
@@ -170,11 +159,10 @@ export default function LoginScreen() {
                   {t("passwordLabel")}
                 </Text>
                 <View
-                  className={`flex-row items-center bg-white rounded-full border px-4 ${
-                    getFieldError("password")
-                      ? "border-red-600"
-                      : "border-slate-300"
-                  }`}
+                  className={`flex-row items-center bg-white rounded-full border px-4 ${getFieldError("password")
+                    ? "border-red-600"
+                    : "border-slate-300"
+                    }`}
                 >
                   <LockClosedIcon size={20} color="#9CA3AF" />
                   <TextInput
@@ -200,7 +188,7 @@ export default function LoginScreen() {
                     )}
                   </TouchableOpacity>
                 </View>
-                                {getFieldError("password") ? (
+                {getFieldError("password") ? (
                   <Text className="text-red-600 text-xs mt-2 ml-4">
                     {getFieldError("password")}
                   </Text>
@@ -209,9 +197,8 @@ export default function LoginScreen() {
             </View>
 
             <TouchableOpacity
-              className={`w-full py-4 rounded-full shadow-md mt-8 ${
-                isSubmitting || isLoading ? "bg-teal-600/60" : "bg-teal-600"
-              }`}
+              className={`w-full py-4 rounded-full shadow-md mt-8 ${isSubmitting || isLoading ? "bg-teal-600/60" : "bg-teal-600"
+                }`}
               onPress={handleLogin}
               disabled={isSubmitting || isLoading}
             >
@@ -220,23 +207,32 @@ export default function LoginScreen() {
               </Text>
             </TouchableOpacity>
 
-            <View className="items-center mt-8">
-              <Text className="text-center text-slate-700">
-                {t("noAccountPrompt")}
-                <Link href="/(auth)/register" asChild>
-                  <Text className="text-teal-600 font-bold">
-                    {t("signUpLink")}
-                  </Text>
-                </Link>
+            <View className="items-center mt-8 z-10">
+              <Text className="text-center text-slate-600 text-sm">
+                {t("workerLoginHelp")}
               </Text>
-
               <TouchableOpacity
-                onPress={handleGuestMode}
-                disabled={isSubmitting || isLoading}
+                onPress={() => {
+                  // TODO: Implement forgot password or contact admin
+                  Alert.alert(
+                    t("contactAdminTitle"),
+                    t("contactAdminMessage"),
+                    [{ text: t("alertOK") }]
+                  );
+                }}
                 className="mt-3"
               >
-                <Text className="text-slate-800 font-semibold text-base">
-                  {t("continueAsGuest")}
+                <Text className="text-teal-600 font-semibold text-base">
+                  {t("forgotPassword")}
+                </Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                onPress={() => router.replace("/register")}
+                className="mt-4"
+              >
+                <Text className="text-slate-600 font-medium">
+                  {t("dontHaveAccount")}
                 </Text>
               </TouchableOpacity>
             </View>

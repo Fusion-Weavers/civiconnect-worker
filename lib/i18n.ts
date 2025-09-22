@@ -50,23 +50,39 @@ const resources = {
       createAccount: "Create Account",
       alreadyHaveAccount: "Already have an account? ",
 
+      // Worker-specific auth translations
+      workerLoginWelcome: "Welcome Back, Worker",
+      workerLoginSubtext: "Sign in to access your assigned tasks",
+      workerLoginHelp: "Contact your administrator if you need assistance",
+      contactAdminTitle: "Contact Administrator",
+      contactAdminMessage: "Please contact your system administrator for account assistance.",
+      alertOK: "OK",
+      phoneLabel: "Phone Number",
+      namePlaceholder: "Enter your full name",
+      registerButton: "Register as Worker",
+      registering: "Registering...",
+
       // =================================================================
       // 3. Main Tabs (Home, Reports, Notifications, Profile)
       // =================================================================
-      // Home
-      homeWelcomeUser: "Welcome, {{name}}!",
-      homeAppName: "Civic Reporter",
-      homeSubtitle: "Your voice for a better community.",
-      homeCheckingLocation: "Checking location access...",
-      homeLocationError: "Location error: {{error}}",
-      homeQuickActions: "Quick Actions",
-      homeReportNewIssue: "Report a New Issue",
-      homeNotificationsButton: "Notifications",
-      homeMyReports: "My Reports",
-      homeJoinCommunity: "Join the Community",
-      homeJoinCommunitySubtext:
-        "Sign in or create an account to track your contributions and get full access.",
-      homeSignInOrRegister: "Sign In or Register",
+      // Dashboard (Worker)
+      dashboardWelcomeUser: "Welcome back, {{name}}!",
+      dashboardAppName: "Worker Dashboard",
+      dashboardSubtitle: "Manage your assigned tasks and track your performance.",
+      dashboardCheckingLocation: "Checking location access...",
+      dashboardLocationError: "Location error: {{error}}",
+      dashboardQuickActions: "Quick Actions",
+      dashboardViewAssignedTasks: "View Assigned Tasks",
+      dashboardActiveTasks: "Active Tasks",
+      dashboardMyTasks: "My Tasks",
+      dashboardPerformanceSummary: "Performance Summary",
+      dashboardTasksCompleted: "Tasks Completed",
+      dashboardTasksActive: "Active Tasks",
+      dashboardTasksPending: "Pending Tasks",
+      dashboardJoinAsWorker: "Join as Worker",
+      dashboardJoinAsWorkerSubtext:
+        "Sign in or create a worker account to access your assigned tasks and track your performance.",
+      dashboardSignInOrRegister: "Sign In or Register",
       // Reports
       reportsTitle: "My Reports",
       reportsLoading: "Loading reports...",
@@ -195,6 +211,15 @@ const resources = {
       reportsStatusInProgress: "In Progress",
       reportsStatusResolved: "Resolved",
       reportsStatusClosed: "Closed",
+      // Task Statuses
+      task_status_pending: "Pending",
+      task_status_pending_desc: "Task assigned but not yet started",
+      task_status_active: "Active",
+      task_status_active_desc: "Task is currently being worked on",
+      task_status_completed: "Completed",
+      task_status_completed_desc: "Task has been successfully completed",
+      task_status_rejected: "Rejected",
+      task_status_rejected_desc: "Task was rejected by the worker",
       // Categories
       category_publicWorks: "Public Works",
       subcategory_potholes: "Potholes",
@@ -300,6 +325,8 @@ const resources = {
       errorPasswordsDoNotMatch: "Passwords do not match",
       errorEmailOrPhone: "Please provide either an email or a phone number",
       errorNameRequired: "Name is required",
+      errorNameLength: "Name must be at least 2 characters",
+      errorPhoneRequired: "Phone number is required",
       errorPhoneInvalid: "Please enter a valid phone number",
 
       // =================================================================
@@ -321,7 +348,7 @@ const resources = {
       location_modalLink: "Open GPS Coordinates Map",
       location_alertInvalidCoordsTitle: "Invalid Coordinates",
       location_alertInvalidCoordsBody: "Please enter valid latitude (-90 to 90) and longitude (-180 to 180).",
-      
+
       // =================================================================
       // 10. About Us Screen
       // =================================================================
@@ -452,23 +479,42 @@ const resources = {
       createAccount: "खाता बनाएं",
       alreadyHaveAccount: "पहले से ही एक खाता है? ",
 
+      // Worker-specific auth translations
+      workerLoginWelcome: "वापसी पर स्वागत है, कार्यकर्ता",
+      workerLoginSubtext: "अपने सौंपे गए कार्यों तक पहुँच के लिए साइन इन करें",
+      workerLoginHelp: "यदि आपको सहायता की आवश्यकता है तो अपने प्रशासक से संपर्क करें",
+      contactAdminTitle: "प्रशासक से संपर्क करें",
+      contactAdminMessage: "कृपया खाता सहायता के लिए अपने सिस्टम प्रशासक से संपर्क करें।",
+      alertOK: "ठीक है",
+      phoneLabel: "फ़ोन नंबर",
+      namePlaceholder: "अपना पूरा नाम दर्ज करें",
+      registerButton: "कार्यकर्ता के रूप में पंजीकरण करें",
+      registering: "पंजीकरण हो रहा है...",
+
       // =================================================================
       // 3. Main Tabs (Home, Reports, Notifications, Profile)
       // =================================================================
-      // Home
-      homeWelcomeUser: "स्वागत है, {{name}}!",
-      homeAppName: "सिविक रिपोर्टर",
-      homeSubtitle: "एक बेहतर समुदाय के लिए आपकी आवाज़।",
-      homeCheckingLocation: "स्थान की पहुँच जाँची जा रही है...",
-      homeLocationError: "स्थान त्रुटि: {{error}}",
-      homeQuickActions: "त्वरित कार्रवाइयां",
-      homeReportNewIssue: "एक नई समस्या की रिपोर्ट करें",
-      homeNotificationsButton: "सूचनाएं",
-      homeMyReports: "मेरी रिपोर्ट",
-      homeJoinCommunity: "समुदाय में शामिल हों",
-      homeJoinCommunitySubtext:
-        "अपने योगदानों को ट्रैक करने और पूर्ण पहुँच प्राप्त करने के लिए साइन इन करें या एक खाता बनाएँ।",
-      homeSignInOrRegister: "साइन इन या रजिस्टर करें",
+      // =================================================================
+      // 3. Main Tabs (Home, Reports, Notifications, Profile)
+      // =================================================================
+      // Dashboard (Worker)
+      dashboardWelcomeUser: "वापसी पर स्वागत है, {{name}}!",
+      dashboardAppName: "कार्यकर्ता डैशबोर्ड",
+      dashboardSubtitle: "अपने सौंपे गए कार्यों का प्रबंधन करें और अपनी प्रदर्शन को ट्रैक करें।",
+      dashboardCheckingLocation: "स्थान की पहुँच जाँची जा रही है...",
+      dashboardLocationError: "स्थान त्रुटि: {{error}}",
+      dashboardQuickActions: "त्वरित कार्रवाइयां",
+      dashboardViewAssignedTasks: "सौंपे गए कार्य देखें",
+      dashboardActiveTasks: "सक्रिय कार्य",
+      dashboardMyTasks: "मेरे कार्य",
+      dashboardPerformanceSummary: "प्रदर्शन सारांश",
+      dashboardTasksCompleted: "पूर्ण कार्य",
+      dashboardTasksActive: "सक्रिय कार्य",
+      dashboardTasksPending: "लंबित कार्य",
+      dashboardJoinAsWorker: "कार्यकर्ता के रूप में शामिल हों",
+      dashboardJoinAsWorkerSubtext:
+        "अपने सौंपे गए कार्यों तक पहुँच प्राप्त करने और अपने प्रदर्शन को ट्रैक करने के लिए साइन इन करें या एक कार्यकर्ता खाता बनाएँ।",
+      dashboardSignInOrRegister: "साइन इन या पंजीकरण करें",
       // Reports
       reportsTitle: "मेरी रिपोर्ट",
       reportsLoading: "रिपोर्ट लोड हो रही हैं...",
@@ -597,6 +643,15 @@ const resources = {
       reportsStatusInProgress: "प्रगति में है",
       reportsStatusResolved: "समाधान हो गया",
       reportsStatusClosed: "बंद",
+      // Task Statuses
+      task_status_pending: "लंबित",
+      task_status_pending_desc: "कार्य सौंपा गया लेकिन अभी तक शुरू नहीं हुआ",
+      task_status_active: "सक्रिय",
+      task_status_active_desc: "कार्य वर्तमान में काम किया जा रहा है",
+      task_status_completed: "पूर्ण",
+      task_status_completed_desc: "कार्य सफलतापूर्वक पूरा हो गया है",
+      task_status_rejected: "अस्वीकृत",
+      task_status_rejected_desc: "कार्य कार्यकर्ता द्वारा अस्वीकृत कर दिया गया था",
       // Categories
       category_publicWorks: "सार्वजनिक कार्य",
       subcategory_potholes: "गड्ढे",
@@ -701,8 +756,10 @@ const resources = {
       errorPasswordsDoNotMatch: "पासवर्ड मेल नहीं खाते",
       errorEmailOrPhone: "कृपया एक ईमेल या फ़ोन नंबर प्रदान करें",
       errorNameRequired: "नाम आवश्यक है",
+      errorNameLength: "नाम कम से कम 2 अक्षरों का होना चाहिए",
+      errorPhoneRequired: "फ़ोन नंबर आवश्यक है",
       errorPhoneInvalid: "कृपया एक वैध फ़ोन नंबर दर्ज करें",
-      
+
       // =================================================================
       // 9. Location Screen
       // =================================================================
@@ -722,7 +779,7 @@ const resources = {
       location_modalLink: "जीपीएस निर्देशांक मानचित्र खोलें",
       location_alertInvalidCoordsTitle: "अमान्य निर्देशांक",
       location_alertInvalidCoordsBody: "कृपया मान्य अक्षांश (-90 से 90) और देशांतर (-180 से 180) दर्ज करें।",
-      
+
       // =================================================================
       // 10. About Us Screen
       // =================================================================
@@ -791,7 +848,7 @@ const resources = {
       // 14. Audio Recorder Component
       // =================================================================
       audio_transcribing: "ट्रांसक्राइब हो रहा है...",
-      
+
       // =================================================================
       // 15. Camera View
       // =================================================================
@@ -853,20 +910,39 @@ const resources = {
       createAccount: "অ্যাকাউন্ট তৈরি করুন",
       alreadyHaveAccount: "ইতিমধ্যে একটি অ্যাকাউন্ট আছে? ",
 
+      // Worker-specific auth translations
+      workerLoginWelcome: "আবারো স্বাগতম, কর্মী",
+      workerLoginSubtext: "আপনার নির্ধারিত কাজগুলিতে অ্যাক্সেস করতে সাইন ইন করুন",
+      workerLoginHelp: "যদি আপনার সাহায্যের প্রয়োজন হয় তাহলে আপনার প্রশাসকের সাথে যোগাযোগ করুন",
+      contactAdminTitle: "প্রশাসকের সাথে যোগাযোগ করুন",
+      contactAdminMessage: "অনুগ্রহ করে অ্যাকাউন্ট সহায়তার জন্য আপনার সিস্টেম প্রশাসকের সাথে যোগাযোগ করুন।",
+      alertOK: "ঠিক আছে",
+      phoneLabel: "ফোন নম্বর",
+      namePlaceholder: "আপনার পুরো নাম লিখুন",
+      registerButton: "কর্মী হিসাবে নিবন্ধন করুন",
+      registering: "নিবন্ধন করা হচ্ছে...",
+
       // =================================================================
       // 3. Main Tabs (Home, Reports, Notifications, Profile)
       // =================================================================
-      // Home
-      homeWelcomeUser: "স্বাগতম, {{name}}!",
-      homeAppName: "সিভিক রিপোর্টার",
-      homeSubtitle: "একটি উন্নত সম্প্রদায়ের জন্য আপনার কণ্ঠস্বর।",
-      homeCheckingLocation: "লোকেশন অ্যাক্সেস চেক করা হচ্ছে...",
-      homeLocationError: "লোকেশন ত্রুটি: {{error}}",
-      homeQuickActions: "দ্রুত পদক্ষেপ",
-      homeReportNewIssue: "একটি নতুন সমস্যা রিপোর্ট করুন",
-      homeNotificationsButton: "বিজ্ঞপ্তি",
-      homeMyReports: "আমার রিপোর্ট",
-      homeJoinCommunity: "সম্প্রদায়ে যোগ দিন",
+      // Dashboard (Worker)
+      dashboardWelcomeUser: "আবারো স্বাগতম, {{name}}!",
+      dashboardAppName: "কর্মী ড্যাশবোর্ড",
+      dashboardSubtitle: "আপনার নির্ধারিত কাজগুলি পরিচালনা করুন এবং আপনার কর্মক্ষমতা ট্র্যাক করুন।",
+      dashboardCheckingLocation: "অবস্থান অ্যাক্সেস চেক করা হচ্ছে...",
+      dashboardLocationError: "অবস্থান ত্রুটি: {{error}}",
+      dashboardQuickActions: "দ্রুত ক্রিয়াকলাপ",
+      dashboardViewAssignedTasks: "নির্ধারিত কাজগুলি দেখুন",
+      dashboardActiveTasks: "সক্রিয় কাজ",
+      dashboardMyTasks: "আমার কাজ",
+      dashboardPerformanceSummary: "কর্মক্ষমতা সারাংশ",
+      dashboardTasksCompleted: "সম্পন্ন কাজ",
+      dashboardTasksActive: "সক্রিয় কাজ",
+      dashboardTasksPending: "মুলতুবি কাজ",
+      dashboardJoinAsWorker: "কর্মী হিসাবে যোগ দিন",
+      dashboardJoinAsWorkerSubtext:
+        "আপনার নির্ধারিত কাজগুলিতে অ্যাক্সেস পেতে এবং আপনার কর্মক্ষমতা ট্র্যাক করতে সাইন ইন করুন বা একটি কর্মী অ্যাকাউন্ট তৈরি করুন।",
+      dashboardSignInOrRegister: "সাইন ইন বা নিবন্ধন করুন",
       homeJoinCommunitySubtext:
         "আপনার অবদান ট্র্যাক করতে এবং সম্পূর্ণ অ্যাক্সেস পেতে সাইন ইন করুন বা একটি অ্যাকাউন্ট তৈরি করুন।",
       homeSignInOrRegister: "সাইন ইন বা নিবন্ধন করুন",
@@ -999,6 +1075,15 @@ const resources = {
       reportsStatusInProgress: "চলছে",
       reportsStatusResolved: "সমাধান হয়েছে",
       reportsStatusClosed: "বন্ধ",
+      // Task Statuses
+      task_status_pending: "মুলতুবি",
+      task_status_pending_desc: "কাজ নির্ধারিত কিন্তু এখনও শুরু হয়নি",
+      task_status_active: "সক্রিয়",
+      task_status_active_desc: "কাজটি বর্তমানে কাজ করা হচ্ছে",
+      task_status_completed: "সম্পন্ন",
+      task_status_completed_desc: "কাজটি সফলভাবে সম্পন্ন হয়েছে",
+      task_status_rejected: "প্রত্যাখ্যাত",
+      task_status_rejected_desc: "কাজটি কর্মী দ্বারা প্রত্যাখ্যাত হয়েছে",
       // Categories
       category_publicWorks: "পাবলিক ওয়ার্কস",
       subcategory_potholes: "গর্ত",
@@ -1106,8 +1191,10 @@ const resources = {
       errorPasswordsDoNotMatch: "পাসওয়ার্ড মেলে না",
       errorEmailOrPhone: "অনুগ্রহ করে একটি ইমেল বা ফোন নম্বর দিন",
       errorNameRequired: "নাম প্রয়োজন",
+      errorNameLength: "নাম অন্তত ২ অক্ষরের হতে হবে",
+      errorPhoneRequired: "ফোন নম্বর প্রয়োজন",
       errorPhoneInvalid: "অনুগ্রহ করে একটি বৈধ ফোন নম্বর লিখুন",
-      
+
       // =================================================================
       // 9. Location Screen
       // =================================================================
@@ -1191,7 +1278,7 @@ const resources = {
       achievements_resolvedReports_other: "{{count}}টি সমাধান করা রিপোর্ট",
       achievements_none: "এখনও কোন অর্জন নেই। রিপোর্ট করতে থাকুন!",
       achievements_nextGoal: "পরবর্তী লক্ষ্য: {{count}}টি রিপোর্টে স্তর {{level}}",
-      
+
       // =================================================================
       // 14. Audio Recorder Component
       // =================================================================

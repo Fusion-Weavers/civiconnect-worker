@@ -8,10 +8,7 @@ import React, {
   useReducer,
 } from "react";
 import { AuthService } from "../lib/auth";
-import { auth } from "../lib/firebase";
-import { signInWithEmailAndPassword } from "firebase/auth";
-import { getUserProfile } from "../lib/user"; // <-- implement this to fetch user profile from Firestore/DB
-import { AuthState, User } from "../types";
+import { User, WorkerAuthState, WorkerProfile } from "../types";
 
 // Auth actions
 type AuthAction =
@@ -20,65 +17,81 @@ type AuthAction =
   | { type: "LOGOUT" }
   | { type: "UPDATE_USER"; payload: User }
   | { type: "SET_TOKEN"; payload: string }
-  | { type: "ENTER_GUEST_MODE" };
+  | { type: "SET_OTP_VERIFICATION"; payload: { phoneNumber: string; verificationId: string } }
+  | { type: "CLEAR_OTP_VERIFICATION" };
 
 // Auth context type
-interface AuthContextType extends AuthState {
-  login: (emailOrPhone: string, password: string) => Promise<void>;
+interface AuthContextType extends WorkerAuthState {
+  login: (mobile: string, password: string) => Promise<void>;
   register: (userData: Partial<User>, password: string) => Promise<void>;
+  verifyOTP: (otp: string) => Promise<void>;
+  resendOTP: () => Promise<void>;
   logout: () => Promise<void>;
   updateUser: (userData: Partial<User>) => Promise<void>;
   refreshToken: () => Promise<void>;
-  enterGuestMode: () => void;
-  isGuestMode: boolean;
+  updatePassword: (password: string) => Promise<void>;
+  updateProfile: (data: { name: string }) => Promise<void>;
+  setOtpVerification: (phoneNumber: string, verificationId: string) => void;
 }
 
 // Initial state
-const initialState: AuthState = {
-  user: null,
+const initialState: WorkerAuthState = {
+  user: null as any, // WorkerAuthState allows null user
   isAuthenticated: false,
   isLoading: true,
   token: undefined,
+  otpVerification: undefined,
+  currentTask: undefined,
+  assignedTasks: [],
+  notifications: [],
 };
 
 // Auth reducer
-const authReducer = (state: AuthState, action: AuthAction): AuthState => {
+const authReducer = (state: WorkerAuthState, action: AuthAction): WorkerAuthState => {
   switch (action.type) {
     case "SET_LOADING":
       return { ...state, isLoading: action.payload };
     case "LOGIN_SUCCESS":
       return {
         ...state,
-        user: action.payload.user,
+        user: action.payload.user as User & { role: 'worker'; workerProfile: WorkerProfile },
         token: action.payload.token,
         isAuthenticated: true,
         isLoading: false,
+        otpVerification: undefined,
       };
     case "LOGOUT":
       return {
         ...state,
-        user: null,
+        user: null as any, // WorkerAuthState allows null user
         token: undefined,
         isAuthenticated: false,
         isLoading: false,
+        otpVerification: undefined,
       };
     case "UPDATE_USER":
       return {
         ...state,
-        user: action.payload,
+        user: action.payload as User & { role: 'worker'; workerProfile: WorkerProfile },
       };
     case "SET_TOKEN":
       return {
         ...state,
         token: action.payload,
       };
-    case "ENTER_GUEST_MODE":
+    case "SET_OTP_VERIFICATION":
       return {
         ...state,
-        user: null,
-        token: undefined,
-        isAuthenticated: false,
-        isLoading: false,
+        otpVerification: {
+          phoneNumber: action.payload.phoneNumber,
+          verificationId: action.payload.verificationId,
+          isVerifying: true,
+        },
+      };
+    case "CLEAR_OTP_VERIFICATION":
+      return {
+        ...state,
+        otpVerification: undefined,
       };
     default:
       return state;
@@ -92,7 +105,6 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 const STORAGE_KEYS = {
   TOKEN: "@civic_app_token",
   USER: "@civic_app_user",
-  GUEST_MODE: "@civic_app_guest_mode",
 } as const;
 
 // Auth provider component
@@ -100,7 +112,6 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
   children,
 }) => {
   const [state, dispatch] = useReducer(authReducer, initialState);
-  const [isGuestMode, setIsGuestMode] = React.useState(false);
 
   useEffect(() => {
     const unsubscribe = AuthService.onAuthStateChanged(async (user) => {
@@ -121,27 +132,60 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
     return () => unsubscribe();
   }, []);
 
-  const login = async (emailOrPhone: string, password: string) => {
-    // Only email login is supported by Firebase Auth by default
-    // If you want phone login, you need to implement phone auth separately
-    await signInWithEmailAndPassword(auth, emailOrPhone, password);
-    // The onAuthStateChanged will handle updating state and storage
+  const login = async (mobile: string, password: string) => {
+    try {
+      dispatch({ type: "SET_LOADING", payload: true });
+      const response = await AuthService.sendOtp(mobile);
+      dispatch({ type: "SET_OTP_VERIFICATION", payload: { phoneNumber: mobile, verificationId: response.verificationId } });
+      dispatch({ type: "SET_LOADING", payload: false });
+    } catch (error) {
+      dispatch({ type: "SET_LOADING", payload: false });
+      throw error;
+    }
+  };
+
+  const verifyOTP = async (otp: string) => {
+    try {
+      if (!state.otpVerification?.verificationId) {
+        throw new Error("No OTP verification in progress");
+      }
+      const response = await AuthService.verifyOtp({
+        verificationId: state.otpVerification.verificationId,
+        otp: otp,
+      });
+      await AsyncStorage.setItem(STORAGE_KEYS.TOKEN, response.token);
+      await AsyncStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(response.user));
+      dispatch({ type: "LOGIN_SUCCESS", payload: { user: response.user, token: response.token } });
+    } catch (error) {
+      dispatch({ type: "CLEAR_OTP_VERIFICATION" });
+      throw error;
+    }
   };
 
   const register = async (userData: Partial<User>, password: string) => {
     try {
       dispatch({ type: "SET_LOADING", payload: true });
-      const response = await AuthService.register({ userData, password });
+      const response = await AuthService.registerWorker({
+        userData: { ...userData, role: 'worker' },
+        password,
+      });
       await AsyncStorage.setItem(STORAGE_KEYS.TOKEN, response.token);
       await AsyncStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(response.user));
-      await AsyncStorage.removeItem(STORAGE_KEYS.GUEST_MODE);
-      dispatch({
-        type: "LOGIN_SUCCESS",
-        payload: { user: response.user, token: response.token },
-      });
-      setIsGuestMode(false);
+      dispatch({ type: "LOGIN_SUCCESS", payload: { user: response.user, token: response.token } });
     } catch (error) {
       dispatch({ type: "SET_LOADING", payload: false });
+      throw error;
+    }
+  };
+
+  const resendOTP = async () => {
+    try {
+      if (!state.otpVerification?.phoneNumber) {
+        throw new Error("No phone number available for resend");
+      }
+      const response = await AuthService.resendOtp(state.otpVerification.phoneNumber);
+      dispatch({ type: "SET_OTP_VERIFICATION", payload: { phoneNumber: state.otpVerification.phoneNumber, verificationId: response.verificationId } });
+    } catch (error) {
       throw error;
     }
   };
@@ -152,14 +196,11 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
       await Promise.all([
         AsyncStorage.removeItem(STORAGE_KEYS.TOKEN),
         AsyncStorage.removeItem(STORAGE_KEYS.USER),
-        AsyncStorage.removeItem(STORAGE_KEYS.GUEST_MODE),
       ]);
       dispatch({ type: "LOGOUT" });
-      setIsGuestMode(false);
     } catch (error) {
       console.error("Error during logout:", error);
       dispatch({ type: "LOGOUT" });
-      setIsGuestMode(false);
     }
   };
 
@@ -205,31 +246,38 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
     }
   };
 
-  const enterGuestMode = async () => {
-    try {
-      await Promise.all([
-        AsyncStorage.removeItem(STORAGE_KEYS.TOKEN),
-        AsyncStorage.removeItem(STORAGE_KEYS.USER),
-        AsyncStorage.setItem(STORAGE_KEYS.GUEST_MODE, "true"),
-      ]);
-      dispatch({ type: "ENTER_GUEST_MODE" });
-      setIsGuestMode(true);
-    } catch (error) {
-      console.error("Error entering guest mode:", error);
-      dispatch({ type: "ENTER_GUEST_MODE" });
-      setIsGuestMode(true);
+  const updatePassword = async (password: string) => {
+    await AuthService.updatePassword(password);
+  };
+
+  const updateProfile = async (data: { name: string }) => {
+    const user = getAuth().currentUser;
+    if (user) {
+      await AuthService.updateWorkerProfile(user.uid, { name: data.name });
+      const updatedUser = { ...state.user, name: data.name, updatedAt: new Date() } as User;
+      await AsyncStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(updatedUser));
+      dispatch({ type: "UPDATE_USER", payload: updatedUser });
+    } else {
+      throw new Error("No authenticated user found to update profile.");
     }
+  };
+
+  const setOtpVerification = (phoneNumber: string, verificationId: string) => {
+    dispatch({ type: "SET_OTP_VERIFICATION", payload: { phoneNumber, verificationId } });
   };
 
   const contextValue: AuthContextType = {
     ...state,
     login,
     register,
+    verifyOTP,
+    resendOTP,
     logout,
     updateUser,
     refreshToken,
-    enterGuestMode,
-    isGuestMode,
+    updatePassword,
+    updateProfile,
+    setOtpVerification,
   };
 
   return (
