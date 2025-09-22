@@ -16,6 +16,7 @@ const TaskCard = ({ task }: { task: IssueReport }) => {
 
     const getTranslatedStatus = (status: string) => {
         const statusKey = status.toLowerCase() as keyof typeof TASK_STATUSES;
+        // Assuming TASK_STATUSES maps statuses to their translation keys, e.g., { pending: { translationKey: 'task_status_pending' } }
         return t(TASK_STATUSES[statusKey]?.translationKey || status);
     };
 
@@ -61,8 +62,6 @@ const TaskCard = ({ task }: { task: IssueReport }) => {
     };
 
     const handleStartTask = async () => {
-        // Update task status to active
-        // This would be implemented with proper task management
         Alert.alert(t("taskStartTitle"), t("taskStartMessage"));
     };
 
@@ -82,7 +81,7 @@ const TaskCard = ({ task }: { task: IssueReport }) => {
                         </View>
                         <Text className="text-sm text-slate-500 mt-1">{task.location.address}</Text>
                         <Text className="text-xs text-slate-400 mt-1">
-                            {new Date(task.createdAt).toLocaleDateString()} • {task.priority} Priority
+                            {new Date(task.createdAt).toLocaleDateString()} • {t('taskPriorityLabel', { priority: task.priority })}
                         </Text>
                     </View>
                     <View className={`flex-row items-center rounded-full px-2.5 py-1 ml-2 ${statusColorClass}`}>
@@ -94,13 +93,12 @@ const TaskCard = ({ task }: { task: IssueReport }) => {
                 </View>
                 <View className="border-t border-slate-100 mt-3 pt-2 flex-row justify-between items-center">
                     <Text className="text-xs text-slate-400">
-                        Category: {task.category.main}
+                        {t('taskCategoryLabel')}: {task.category.main}
                     </Text>
                     <Ionicons name="chevron-forward" size={20} color="#94a3b8" />
                 </View>
             </TouchableOpacity>
 
-            {/* Task Actions */}
             {(currentStatus === 'pending') && (
                 <View className="border-t border-slate-100 mt-3 pt-3 flex-row justify-end space-x-2 gap-2">
                     <TouchableOpacity
@@ -158,7 +156,6 @@ export default function TasksScreen() {
     const tasksToDisplay = useMemo(() => {
         let filtered = allTasks;
 
-        // Filter by status
         if (activeFilter !== 'All') {
             filtered = filtered.filter(task => {
                 const taskStatus = (task.status as any)?.toLowerCase() || 'pending';
@@ -166,7 +163,6 @@ export default function TasksScreen() {
             });
         }
 
-        // Filter by search query
         if (searchQuery.trim()) {
             const query = searchQuery.toLowerCase();
             filtered = filtered.filter(task =>
@@ -226,7 +222,6 @@ export default function TasksScreen() {
 
             <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 80 }}>
                 <View className="p-6">
-                    {/* Search Bar */}
                     <View className="bg-white rounded-2xl p-4 mb-4 shadow-sm">
                         <View className="flex-row items-center">
                             <Ionicons name="search-outline" size={20} color="#94a3b8" />
@@ -236,7 +231,6 @@ export default function TasksScreen() {
                         </View>
                     </View>
 
-                    {/* Filter Buttons */}
                     <View className="mb-6">
                         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingVertical: 4, gap: 8 }}>
                             {filterOptions.map(option => (
@@ -263,16 +257,16 @@ export default function TasksScreen() {
                     ) : tasksToDisplay.length === 0 ? (
                         <TaskCard key="mock-task-1" task={{
                             id: "mock-task-1",
-                            title: "Welcome! This is a mock task.",
-                            description: "This is a sample task to show you how the task screen works. You can view task details, start tasks, and complete them.",
+                            title: t("mockTaskTitle"),
+                            description: t("mockTaskDescription"),
                             location: {
                                 latitude: 20.5937,
                                 longitude: 78.9629,
-                                address: "India",
+                                address: t("mockTaskAddress"),
                             },
                             category: {
-                                main: "General",
-                                sub: "Other",
+                                main: t("mockTaskCategoryMain"),
+                                sub: t("mockTaskCategorySub"),
                             },
                             status: "pending",
                             priority: "Medium",

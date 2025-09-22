@@ -12,7 +12,7 @@ import { useLocationStore } from "../../stores/locationStore";
 import { IssueReport } from "../../types";
 
 export default function DashboardScreen() {
-  const { t } = useTranslation();
+  const { t } = useTranslation(); 
   const { user, isAuthenticated } = useAuth();
   const { fetchLocation, loading: locationLoading, error: locationError } = useLocationStore();
   const [stats, setStats] = useState({

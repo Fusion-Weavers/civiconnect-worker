@@ -49,7 +49,7 @@ export default function TaskRejectionScreen() {
     const handleAddRejectionPhoto = (uri: string) => {
         const newPhoto: RejectionPhoto = {
             uri,
-            caption: `Rejection evidence ${rejectionPhotos.length + 1}`
+            caption: t('rejectionEvidenceCaption', { count: rejectionPhotos.length + 1 })
         };
         setRejectionPhotos(prev => [...prev, newPhoto]);
     };

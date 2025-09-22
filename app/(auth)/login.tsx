@@ -32,7 +32,7 @@ interface WorkerLoginForm {
 }
 
 export default function LoginScreen() {
-  const { t } = useTranslation(); // <-- Initialize the hook
+  const { t } = useTranslation();
   const { login, isLoading } = useAuth();
   const [form, setForm] = useState<WorkerLoginForm>({
     email: "",
@@ -130,8 +130,8 @@ export default function LoginScreen() {
                 </Text>
                 <View
                   className={`flex-row items-center bg-white rounded-full border px-4 ${getFieldError("email")
-                    ? "border-red-600"
-                    : "border-slate-300"
+                      ? "border-red-600"
+                      : "border-slate-300"
                     }`}
                 >
                   <EnvelopeIcon size={20} color="#9CA3AF" />
@@ -160,8 +160,8 @@ export default function LoginScreen() {
                 </Text>
                 <View
                   className={`flex-row items-center bg-white rounded-full border px-4 ${getFieldError("password")
-                    ? "border-red-600"
-                    : "border-slate-300"
+                      ? "border-red-600"
+                      : "border-slate-300"
                     }`}
                 >
                   <LockClosedIcon size={20} color="#9CA3AF" />
@@ -213,7 +213,6 @@ export default function LoginScreen() {
               </Text>
               <TouchableOpacity
                 onPress={() => {
-                  // TODO: Implement forgot password or contact admin
                   Alert.alert(
                     t("contactAdminTitle"),
                     t("contactAdminMessage"),

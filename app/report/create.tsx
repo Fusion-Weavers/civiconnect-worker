@@ -159,9 +159,9 @@ export default function CreateReportScreen() {
         break;
       case 2:
         const titleError = reportCreationRules.title(formData.title || "");
-        if (titleError) stepErrors.push({ field: "title", message: t(titleError) }); // Translate validation message
+        if (titleError) stepErrors.push({ field: "title", message: t(titleError) });
         const descError = reportCreationRules.description(formData.description || "");
-        if (descError) stepErrors.push({ field: "description", message: t(descError) }); // Translate validation message
+        if (descError) stepErrors.push({ field: "description", message: t(descError) });
         break;
       case 3:
         if ((formData.images || []).length === 0) stepErrors.push({ field: "images", message: t("validation_addPhoto") });
@@ -212,7 +212,7 @@ export default function CreateReportScreen() {
       updatedAt: new Date().toISOString(),
       comments: [],
       internalNotes: [],
-      eventLog: [{ id: `${Date.now()}`, timestamp: new Date().toISOString(), description: "Report created successfully." }],
+      eventLog: [{ id: `${Date.now()}`, timestamp: new Date().toISOString(), description: t("eventLogReportCreated") }],
     } as IssueReport;
 
     try {
@@ -456,17 +456,17 @@ export default function CreateReportScreen() {
           <Text className="text-gray-600 text-center mb-6">{t("step5_subtext")}</Text>
         </View>
         <SummaryCard title={t("step5_cardDetails")}>
-          <InfoRow icon="document-text-outline" label={t("step5_rowTitle")} value={formData.title || "N/A"} />
+          <InfoRow icon="document-text-outline" label={t("step5_rowTitle")} value={formData.title || t("notAvailable")} />
           <InfoRow
             icon="grid-outline"
             label={t("step5_rowCategory")}
-            value={category ? `${t(category.translationKey)} → ${subcategoryTranslationKey ? t(subcategoryTranslationKey) : "N/A"}` : "N/A"}
+            value={category ? t('categorySubcategoryPair', { category: t(category.translationKey), subcategory: subcategoryTranslationKey ? t(subcategoryTranslationKey) : t("notAvailable") }) : t("notAvailable")}
           />
           <InfoRow icon={priority.icon} label={t("step5_rowPriority")} value={t(priority.translationKey)} valueColor={priority.color} />
         </SummaryCard>
         <SummaryCard title={t("step5_cardDesc")}><Text className="text-base text-gray-700 leading-relaxed">{formData.description || t("step5_noDesc")}</Text></SummaryCard>
         <SummaryCard title={t("step5_cardPhotos")}>{(formData.images || []).length > 0 ? <ImageCarousel images={formData.images || []} /> : <Text className="text-gray-500 text-center py-4">{t("step5_noPhotos")}</Text>}</SummaryCard>
-        <SummaryCard title={t("step5_cardLocation")}>{formData.location ? (<><InfoRow icon="map-outline" label={t("step5_rowAddress")} value={formData.location.address || "N/A"} /><InfoRow icon="compass-outline" label={t("step5_rowCoords")} value={`${formData.location.lat.toFixed(6)}, ${formData.location.lng.toFixed(6)}`} /></>) : <Text className="text-gray-500 text-center py-4">{t("step5_noLocation")}</Text>}</SummaryCard>
+        <SummaryCard title={t("step5_cardLocation")}>{formData.location ? (<><InfoRow icon="map-outline" label={t("step5_rowAddress")} value={formData.location.address || t("notAvailable")} /><InfoRow icon="compass-outline" label={t("step5_rowCoords")} value={`${formData.location.lat.toFixed(6)}, ${formData.location.lng.toFixed(6)}`} /></>) : <Text className="text-gray-500 text-center py-4">{t("step5_noLocation")}</Text>}</SummaryCard>
       </ScrollView>
     );
   };
@@ -499,10 +499,10 @@ export default function CreateReportScreen() {
         <View className="bg-white border-t border-gray-200 px-6 py-4">
           <View className="flex-row gap-4">
             <TouchableOpacity onPress={handleBack} className={`flex-1 bg-gray-100 rounded-xl py-4 items-center ${isUploading ? 'opacity-50' : ''}`} disabled={isUploading}>
-                <Text className="text-gray-800 font-semibold text-base">{currentStep === 1 ? t("cancel") : t("back")}</Text>
+              <Text className="text-gray-800 font-semibold text-base">{currentStep === 1 ? t("cancel") : t("back")}</Text>
             </TouchableOpacity>
             <TouchableOpacity onPress={handleNext} className={`flex-1 bg-teal-600 rounded-xl py-4 items-center ${isSubmitting || isUploading ? 'opacity-50' : ''}`} disabled={isSubmitting || isUploading}>
-                <Text className="text-white font-semibold text-base">{currentStep === totalSteps ? t("submit") : t("next")}</Text>
+              <Text className="text-white font-semibold text-base">{currentStep === totalSteps ? t("submit") : t("next")}</Text>
             </TouchableOpacity>
           </View>
         </View>

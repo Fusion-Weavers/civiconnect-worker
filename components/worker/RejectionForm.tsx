@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
     Alert,
     Image,
@@ -28,6 +29,7 @@ const RejectionForm: React.FC<RejectionFormProps> = ({
     onCancel,
     isLoading = false
 }) => {
+    const { t } = useTranslation();
     const [selectedReason, setSelectedReason] = useState<TaskRejectionReason | null>(null);
     const [rejectionNotes, setRejectionNotes] = useState('');
     const [photos, setPhotos] = useState<TaskPhoto[]>([]);
@@ -37,9 +39,9 @@ const RejectionForm: React.FC<RejectionFormProps> = ({
         const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
         if (status !== 'granted') {
             Alert.alert(
-                'Permission Required',
-                'Camera roll permissions are required to upload photos.',
-                [{ text: 'OK' }]
+                t('alert_permissionTitle'),
+                t('cameraRollPermissionRequired'),
+                [{ text: t('ok') }]
             );
             return false;
         }
@@ -71,7 +73,7 @@ const RejectionForm: React.FC<RejectionFormProps> = ({
                 setPhotos(prev => [...prev, newPhoto]);
             }
         } catch (error) {
-            Alert.alert('Error', 'Failed to pick image. Please try again.');
+            Alert.alert(t('error'), t('imagePickError'));
         }
     };
 
@@ -79,9 +81,9 @@ const RejectionForm: React.FC<RejectionFormProps> = ({
         const { status } = await ImagePicker.requestCameraPermissionsAsync();
         if (status !== 'granted') {
             Alert.alert(
-                'Permission Required',
-                'Camera permissions are required to take photos.',
-                [{ text: 'OK' }]
+                t('alert_permissionTitle'),
+                t('cameraPermissionRequired'),
+                [{ text: t('ok') }]
             );
             return;
         }
@@ -106,7 +108,7 @@ const RejectionForm: React.FC<RejectionFormProps> = ({
                 setPhotos(prev => [...prev, newPhoto]);
             }
         } catch (error) {
-            Alert.alert('Error', 'Failed to take photo. Please try again.');
+            Alert.alert(t('error'), t('takePhotoError'));
         }
     };
 
@@ -118,15 +120,15 @@ const RejectionForm: React.FC<RejectionFormProps> = ({
         const newErrors: { [key: string]: string } = {};
 
         if (!selectedReason) {
-            newErrors.reason = 'Please select a rejection reason';
+            newErrors.reason = t('rejectionReasonRequired');
         }
 
         if (!rejectionNotes.trim()) {
-            newErrors.rejectionNotes = 'Rejection explanation is required';
+            newErrors.rejectionNotes = t('rejectionNotesRequired');
         }
 
         if (photos.length === 0) {
-            newErrors.photos = 'At least one photo is required to reject the task';
+            newErrors.photos = t('rejectionPhotosRequired');
         }
 
         setErrors(newErrors);
@@ -158,10 +160,10 @@ const RejectionForm: React.FC<RejectionFormProps> = ({
             >
                 <Text className={`font-semibold capitalize ${isSelected ? 'text-red-700' : 'text-slate-900'
                     }`}>
-                    {reason.replace(/_/g, ' ')}
+                    {t(reasonConfig.translationKey)}
                 </Text>
                 <Text className="text-sm text-slate-600 mt-1">
-                    {reasonConfig.descriptionKey}
+                    {t(reasonConfig.descriptionKey)}
                 </Text>
             </TouchableOpacity>
         );
@@ -171,16 +173,16 @@ const RejectionForm: React.FC<RejectionFormProps> = ({
         <ScrollView className="flex-1 bg-white">
             <View className="p-6">
                 <Text className="text-2xl font-bold text-slate-900 mb-2">
-                    Reject Task
+                    {t('rejectTask')}
                 </Text>
                 <Text className="text-sm text-slate-600 mb-6">
-                    Please provide a reason and evidence for rejecting this task.
+                    {t('rejectTaskDescription')}
                 </Text>
 
                 {/* Rejection Reason */}
                 <View className="mb-6">
                     <Text className="text-lg font-semibold text-slate-900 mb-3">
-                        Reason for Rejection *
+                        {t('rejectionReasonTitle')} *
                     </Text>
                     {Object.keys(TASK_REJECTION_REASONS).map((reason) =>
                         renderReasonOption(reason as TaskRejectionReason)
@@ -193,15 +195,15 @@ const RejectionForm: React.FC<RejectionFormProps> = ({
                 {/* Rejection Notes */}
                 <View className="mb-6">
                     <Text className="text-lg font-semibold text-slate-900 mb-2">
-                        Explanation *
+                        {t('rejectionExplanationTitle')} *
                     </Text>
                     <Text className="text-sm text-slate-600 mb-3">
-                        Provide detailed explanation for rejecting this task
+                        {t('rejectionExplanationDescription')}
                     </Text>
                     <TextInput
                         value={rejectionNotes}
                         onChangeText={setRejectionNotes}
-                        placeholder="Explain why this task cannot be completed..."
+                        placeholder={t('rejectionNotesPlaceholder')}
                         className="bg-gray-50 border border-gray-300 rounded-lg p-4 min-h-[100px]"
                         multiline
                         textAlignVertical="top"
@@ -214,10 +216,10 @@ const RejectionForm: React.FC<RejectionFormProps> = ({
                 {/* Photo Upload */}
                 <View className="mb-6">
                     <Text className="text-lg font-semibold text-slate-900 mb-2">
-                        Evidence Photos *
+                        {t('evidencePhotosTitle')} *
                     </Text>
                     <Text className="text-sm text-slate-600 mb-4">
-                        Upload photos showing why this task cannot be completed (required)
+                        {t('evidencePhotosDescription')}
                     </Text>
 
                     {/* Photo Grid */}
@@ -247,7 +249,7 @@ const RejectionForm: React.FC<RejectionFormProps> = ({
                             onPress={takePhoto}
                         >
                             <Ionicons name="camera" size={20} color="white" />
-                            <Text className="text-white font-semibold ml-2">Take Photo</Text>
+                            <Text className="text-white font-semibold ml-2">{t('takePhoto')}</Text>
                         </TouchableOpacity>
 
                         <TouchableOpacity
@@ -255,7 +257,7 @@ const RejectionForm: React.FC<RejectionFormProps> = ({
                             onPress={pickImage}
                         >
                             <Ionicons name="images" size={20} color="white" />
-                            <Text className="text-white font-semibold ml-2">Gallery</Text>
+                            <Text className="text-white font-semibold ml-2">{t('gallery')}</Text>
                         </TouchableOpacity>
                     </View>
 
@@ -268,11 +270,10 @@ const RejectionForm: React.FC<RejectionFormProps> = ({
                 <View className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-6">
                     <View className="flex-row items-center mb-2">
                         <Ionicons name="warning-outline" size={20} color="#d97706" />
-                        <Text className="text-yellow-800 font-semibold ml-2">Important</Text>
+                        <Text className="text-yellow-800 font-semibold ml-2">{t('important')}</Text>
                     </View>
                     <Text className="text-yellow-700 text-sm">
-                        Task rejection will notify supervisors and may require approval.
-                        Please ensure your reason and evidence are accurate.
+                        {t('rejectionWarning')}
                     </Text>
                 </View>
 
@@ -283,7 +284,7 @@ const RejectionForm: React.FC<RejectionFormProps> = ({
                         onPress={onCancel}
                         disabled={isLoading}
                     >
-                        <Text className="text-gray-700 font-semibold">Cancel</Text>
+                        <Text className="text-gray-700 font-semibold">{t('cancel')}</Text>
                     </TouchableOpacity>
 
                     <TouchableOpacity
@@ -292,9 +293,9 @@ const RejectionForm: React.FC<RejectionFormProps> = ({
                         disabled={isLoading}
                     >
                         {isLoading ? (
-                            <Text className="text-white font-semibold">Rejecting...</Text>
+                            <Text className="text-white font-semibold">{t('rejecting')}</Text>
                         ) : (
-                            <Text className="text-white font-semibold">Reject Task</Text>
+                            <Text className="text-white font-semibold">{t('rejectTask')}</Text>
                         )}
                     </TouchableOpacity>
                 </View>

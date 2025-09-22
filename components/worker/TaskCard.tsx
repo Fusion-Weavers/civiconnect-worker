@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { IssueReport } from '../../types';
 import TaskStatusBadge from './TaskStatusBadge';
@@ -19,6 +20,8 @@ const TaskCard: React.FC<TaskCardProps> = ({
     onComplete,
     onReject
 }) => {
+    const { t, i18n } = useTranslation();
+
     const getPriorityColor = (priority: string) => {
         switch (priority) {
             case 'Critical': return 'bg-red-100 border-red-300';
@@ -40,7 +43,7 @@ const TaskCard: React.FC<TaskCardProps> = ({
     };
 
     const formatDate = (dateString: string) => {
-        return new Date(dateString).toLocaleDateString('en-US', {
+        return new Date(dateString).toLocaleDateString(i18n.language, {
             month: 'short',
             day: 'numeric',
             hour: '2-digit',
@@ -56,10 +59,10 @@ const TaskCard: React.FC<TaskCardProps> = ({
         const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
         const diffDays = Math.floor(diffHours / 24);
 
-        if (diffMs < 0) return { text: 'Overdue', urgent: true };
-        if (diffDays > 0) return { text: `${diffDays}d left`, urgent: false };
-        if (diffHours > 0) return { text: `${diffHours}h left`, urgent: diffHours < 24 };
-        return { text: 'Due soon', urgent: true };
+        if (diffMs < 0) return { text: t('timeRemainingOverdue'), urgent: true };
+        if (diffDays > 0) return { text: t('timeRemainingDays', { count: diffDays }), urgent: false };
+        if (diffHours > 0) return { text: t('timeRemainingHours', { count: diffHours }), urgent: diffHours < 24 };
+        return { text: t('timeRemainingDueSoon'), urgent: true };
     };
 
     const timeRemaining = getTimeRemaining();
@@ -73,7 +76,7 @@ const TaskCard: React.FC<TaskCardProps> = ({
             <View className="flex-row justify-between items-start mb-2">
                 <View className="flex-row items-center flex-1">
                     <Text className={`text-xs font-bold px-2 py-1 rounded-full ${getPriorityTextColor(task.priority)} bg-white bg-opacity-80`}>
-                        {task.priority}
+                        {t(`priority${task.priority}` as any, task.priority)}
                     </Text>
                     <View className="ml-2">
                         <TaskStatusBadge status={task.assignedTo?.status || 'pending'} />
@@ -107,13 +110,13 @@ const TaskCard: React.FC<TaskCardProps> = ({
                 <View className="flex-row items-center">
                     <Ionicons name="folder-outline" size={14} color="#64748b" />
                     <Text className="text-xs text-slate-500 ml-1 capitalize">
-                        {task.category.main.replace(/([A-Z])/g, ' $1').toLowerCase()}
+                        {t(`category_${task.category.main}` as any, task.category.main)}
                     </Text>
                 </View>
                 <View className="flex-row items-center">
                     <Ionicons name="person-outline" size={14} color="#64748b" />
                     <Text className="text-xs text-slate-500 ml-1">
-                        {task.reporter.isAnonymized ? 'Anonymous' : (task.reporter.name || 'Unknown')}
+                        {task.reporter.isAnonymized ? t('reporterAnonymous') : (task.reporter.name || t('reporterUnknown'))}
                     </Text>
                 </View>
             </View>
@@ -123,7 +126,7 @@ const TaskCard: React.FC<TaskCardProps> = ({
                 <View className="flex-row items-center mb-3 p-2 bg-slate-50 rounded-lg">
                     <Ionicons name="briefcase-outline" size={14} color="#64748b" />
                     <Text className="text-xs text-slate-600 ml-1">
-                        Assigned {new Date(task.assignedTo.assignedAt).toLocaleDateString()}
+                        {t('taskAssignedOn', { date: new Date(task.assignedTo.assignedAt).toLocaleDateString() })}
                     </Text>
                 </View>
             )}
@@ -133,7 +136,7 @@ const TaskCard: React.FC<TaskCardProps> = ({
                 <View className="flex-row items-center mb-3">
                     <Ionicons name="images-outline" size={14} color="#64748b" />
                     <Text className="text-xs text-slate-500 ml-1">
-                        {task.images.length} photo{task.images.length !== 1 ? 's' : ''}
+                        {t('photosCount', { count: task.images.length })}
                     </Text>
                 </View>
             )}
@@ -146,7 +149,7 @@ const TaskCard: React.FC<TaskCardProps> = ({
                         onPress={onStart}
                     >
                         <Ionicons name="play" size={14} color="white" />
-                        <Text className="text-white text-xs font-semibold ml-1">Start</Text>
+                        <Text className="text-white text-xs font-semibold ml-1">{t('start')}</Text>
                     </TouchableOpacity>
                 )}
 
@@ -158,7 +161,7 @@ const TaskCard: React.FC<TaskCardProps> = ({
                                 onPress={onComplete}
                             >
                                 <Ionicons name="checkmark" size={14} color="white" />
-                                <Text className="text-white text-xs font-semibold ml-1">Complete</Text>
+                                <Text className="text-white text-xs font-semibold ml-1">{t('complete')}</Text>
                             </TouchableOpacity>
                         )}
 
@@ -168,7 +171,7 @@ const TaskCard: React.FC<TaskCardProps> = ({
                                 onPress={onReject}
                             >
                                 <Ionicons name="close" size={14} color="white" />
-                                <Text className="text-white text-xs font-semibold ml-1">Reject</Text>
+                                <Text className="text-white text-xs font-semibold ml-1">{t('reject')}</Text>
                             </TouchableOpacity>
                         )}
                     </>
@@ -178,11 +181,11 @@ const TaskCard: React.FC<TaskCardProps> = ({
             {/* Footer with timestamps */}
             <View className="flex-row justify-between items-center mt-3 pt-2 border-t border-gray-100">
                 <Text className="text-xs text-gray-500">
-                    Created: {formatDate(task.createdAt)}
+                    {t('createdOn', { date: formatDate(task.createdAt) })}
                 </Text>
                 {task.updatedAt !== task.createdAt && (
                     <Text className="text-xs text-gray-500">
-                        Updated: {formatDate(task.updatedAt)}
+                        {t('updatedOn', { date: formatDate(task.updatedAt) })}
                     </Text>
                 )}
             </View>

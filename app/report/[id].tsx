@@ -54,7 +54,6 @@ export default function ReportDetailsScreen() {
   };
   
   const getTranslatedCategory = (category: string) => {
-    // Basic mapping, can be expanded
     const keyMap: Record<string, string> = {
       pothole: "categoryPothole",
       streetlight: "categoryStreetlight",

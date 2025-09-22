@@ -74,17 +74,14 @@ export default function TaskDetailScreen() {
     };
 
     const handleStartTask = () => {
-        // Navigate to task completion workflow
         router.push(`/task/complete?id=${id}` as any);
     };
 
     const handleCompleteTask = () => {
-        // Navigate to task completion workflow
         router.push(`/task/complete?id=${id}` as any);
     };
 
     const handleRejectTask = () => {
-        // Navigate to task rejection workflow
         router.push(`/task/reject?id=${id}` as any);
     };
 
@@ -172,15 +169,15 @@ export default function TaskDetailScreen() {
                             <View className="mt-6 p-4 bg-slate-50 rounded-xl">
                                 <Text className="text-sm font-semibold text-slate-700 mb-2">{t('taskAssignedTo')}</Text>
                                 <Text className="text-slate-600 text-sm">
-                                    {t('assignedAt')}: {new Date(report.assignedTo.assignedAt).toLocaleDateString()}
+                                    {t('assignedAtLabel', { date: new Date(report.assignedTo.assignedAt).toLocaleDateString() })}
                                 </Text>
                                 {report.assignedTo.dueDate && (
                                     <Text className="text-slate-600 text-sm">
-                                        {t('dueDate')}: {new Date(report.assignedTo.dueDate).toLocaleDateString()}
+                                        {t('dueDateLabel', { date: new Date(report.assignedTo.dueDate).toLocaleDateString() })}
                                     </Text>
                                 )}
                                 <Text className="text-slate-600 text-sm">
-                                    {t('taskPriority')}: {getTranslatedPriority(report.assignedTo.priority)}
+                                    {t('taskPriorityLabel', { priority: getTranslatedPriority(report.assignedTo.priority) })}
                                 </Text>
                             </View>
                         )}
