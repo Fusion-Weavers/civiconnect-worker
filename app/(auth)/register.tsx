@@ -1,5 +1,5 @@
 import { router } from "expo-router";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
     Alert,
@@ -14,7 +14,7 @@ import {
     View,
 } from "react-native";
 import {
-    DevicePhoneMobileIcon,
+    EnvelopeIcon,
     EyeIcon,
     EyeSlashIcon,
     LockClosedIcon,
@@ -22,31 +22,25 @@ import {
 } from "react-native-heroicons/outline";
 import { useAuth } from "../../contexts/AuthContext";
 import { ValidationError } from "../../types";
-import { isValidPhone, validateForm } from "../../utils/validation";
-import { FirebaseRecaptchaVerifierModal } from 'expo-firebase-recaptcha';
-import { getApp } from 'firebase/app';
-import { PhoneAuthProvider } from 'firebase/auth';
-import { auth } from '../../lib/firebase';
+import { isValidEmail, validateForm } from "../../utils/validation";
 
 const waveTop = require("../../assets/images/wave3.png");
 const waveBottom = require("../../assets/images/wave1.png");
 
 interface WorkerRegisterForm {
     name: string;
-    phone: string;
+    email: string;
     password: string;
     confirmPassword: string;
 }
 
 export default function RegisterScreen() {
     const { t } = useTranslation();
-    const { setOtpVerification, isLoading } = useAuth();
-    const recaptchaVerifier = useRef(null);
-    const firebaseConfig = getApp().options;
+    const { register, isLoading } = useAuth();
 
     const [form, setForm] = useState<WorkerRegisterForm>({
         name: "",
-        phone: "",
+        email: "",
         password: "",
         confirmPassword: "",
     });
@@ -61,9 +55,9 @@ export default function RegisterScreen() {
             if (value.length < 2) return t("errorNameLength");
             return null;
         },
-        phone: (value: string) => {
-            if (!value) return t("errorPhoneRequired");
-            if (!isValidPhone(value)) return t("errorPhoneInvalid");
+        email: (value: string) => {
+            if (!value) return t("errorEmailRequired");
+            if (!isValidEmail(value)) return t("errorEmailInvalid");
             return null;
         },
         password: (value: string) => {
@@ -100,23 +94,8 @@ export default function RegisterScreen() {
         setErrors([]);
 
         try {
-            const phoneProvider = new PhoneAuthProvider(auth);
-            const formattedPhone = `+91${form.phone.replace(/\D/g, '')}`;
-            const verificationId = await phoneProvider.verifyPhoneNumber(
-                formattedPhone,
-                recaptchaVerifier.current!
-            );
-            setOtpVerification(formattedPhone, verificationId);
-
-            router.push({
-                pathname: "/otp-verify",
-                params: {
-                    name: form.name,
-                    phone: formattedPhone,
-                    password: form.password,
-                    from: 'register'
-                },
-            });
+            await register({ name: form.name, email: form.email }, form.password);
+            router.replace("/(tabs)");
         } catch (error) {
             console.error("Registration error:", error);
             Alert.alert(
@@ -135,12 +114,6 @@ export default function RegisterScreen() {
 
     return (
         <SafeAreaView className="flex-1 bg-slate-100">
-            <FirebaseRecaptchaVerifierModal
-                ref={recaptchaVerifier}
-                firebaseConfig={firebaseConfig}
-                title={t("recaptchaTitle")}
-                cancelLabel={t("recaptchaCancel")}
-            />
             <KeyboardAvoidingView
                 behavior={Platform.OS === "ios" ? "padding" : "height"}
                 className="flex-1"
@@ -203,33 +176,33 @@ export default function RegisterScreen() {
                                 ) : null}
                             </View>
 
-                            {/* Phone Field */}
+                            {/* Email Field */}
                             <View>
                                 <Text className="text-sm font-medium text-slate-800 mb-3">
-                                    {t("phoneLabel")}
+                                    {t("emailLabel")}
                                 </Text>
                                 <View
-                                    className={`flex-row items-center bg-white rounded-full border px-4 ${getFieldError("phone")
+                                    className={`flex-row items-center bg-white rounded-full border px-4 ${getFieldError("email")
                                         ? "border-red-600"
                                         : "border-slate-300"
                                         }`}
                                 >
-                                    <DevicePhoneMobileIcon size={20} color="#9CA3AF" />
+                                    <EnvelopeIcon size={20} color="#9CA3AF" />
                                     <TextInput
                                         className="flex-1 ml-3 py-4 text-base text-slate-800"
-                                        placeholder={t("phonePlaceholder")}
+                                        placeholder={t("emailPlaceholder")}
                                         placeholderTextColor="#9CA3AF"
-                                        value={form.phone}
-                                        onChangeText={(value) => handleInputChange("phone", value)}
-                                        keyboardType="phone-pad"
+                                        value={form.email}
+                                        onChangeText={(value) => handleInputChange("email", value)}
+                                        keyboardType="email-address"
                                         autoCapitalize="none"
-                                        autoComplete="tel"
+                                        autoComplete="email"
                                         editable={!isSubmitting && !isLoading}
                                     />
                                 </View>
-                                {getFieldError("phone") ? (
+                                {getFieldError("email") ? (
                                     <Text className="text-red-600 text-xs mt-1 ml-4">
-                                        {getFieldError("phone")}
+                                        {getFieldError("email")}
                                     </Text>
                                 ) : null}
                             </View>

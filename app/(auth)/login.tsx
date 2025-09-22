@@ -14,20 +14,20 @@ import {
   View,
 } from "react-native";
 import {
-  DevicePhoneMobileIcon,
+  EnvelopeIcon,
   EyeIcon,
   EyeSlashIcon,
   LockClosedIcon,
 } from "react-native-heroicons/outline";
 import { useAuth } from "../../contexts/AuthContext";
 import { ValidationError } from "../../types";
-import { isValidPhone, validateForm } from "../../utils/validation";
+import { isValidEmail, validateForm } from "../../utils/validation";
 
 const waveTop = require("../../assets/images/wave3.png");
 const waveBottom = require("../../assets/images/wave1.png");
 
 interface WorkerLoginForm {
-  phone: string;
+  email: string;
   password: string;
 }
 
@@ -35,7 +35,7 @@ export default function LoginScreen() {
   const { t } = useTranslation(); // <-- Initialize the hook
   const { login, isLoading } = useAuth();
   const [form, setForm] = useState<WorkerLoginForm>({
-    phone: "",
+    email: "",
     password: "",
   });
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
@@ -44,9 +44,9 @@ export default function LoginScreen() {
 
   // Moved validation rules inside the component to access `t`
   const loginValidationRules = {
-    phone: (value: string) => {
-      if (!value) return t("errorPhoneRequired");
-      if (!isValidPhone(value)) return t("errorPhoneInvalid");
+    email: (value: string) => {
+      if (!value) return t("errorEmailRequired");
+      if (!isValidEmail(value)) return t("errorEmailInvalid");
       return null;
     },
     password: (value: string) => {
@@ -76,7 +76,7 @@ export default function LoginScreen() {
         return;
       }
       setErrors([]);
-      await login(form.phone, form.password);
+      await login(form.email, form.password);
       router.replace("/(tabs)");
     } catch (error) {
       console.error("Login error:", error);
@@ -126,30 +126,30 @@ export default function LoginScreen() {
             <View className="space-y-6">
               <View>
                 <Text className="text-sm font-medium text-slate-800 mt-5 mb-3">
-                  {t("phoneLabel")}
+                  {t("emailLabel")}
                 </Text>
                 <View
-                  className={`flex-row items-center bg-white rounded-full border px-4 ${getFieldError("phone")
+                  className={`flex-row items-center bg-white rounded-full border px-4 ${getFieldError("email")
                     ? "border-red-600"
                     : "border-slate-300"
                     }`}
                 >
-                  <DevicePhoneMobileIcon size={20} color="#9CA3AF" />
+                  <EnvelopeIcon size={20} color="#9CA3AF" />
                   <TextInput
                     className="flex-1 ml-3 py-4 text-base text-slate-800"
-                    placeholder={t("phonePlaceholder")}
+                    placeholder={t("emailPlaceholder")}
                     placeholderTextColor="#9CA3AF"
-                    value={form.phone}
-                    onChangeText={(value) => handleInputChange("phone", value)}
-                    keyboardType="phone-pad"
+                    value={form.email}
+                    onChangeText={(value) => handleInputChange("email", value)}
+                    keyboardType="email-address"
                     autoCapitalize="none"
-                    autoComplete="tel"
+                    autoComplete="email"
                     editable={!isSubmitting && !isLoading}
                   />
                 </View>
-                {getFieldError("phone") ? (
+                {getFieldError("email") ? (
                   <Text className="text-red-600 text-xs mt-2 ml-4">
-                    {getFieldError("phone")}
+                    {getFieldError("email")}
                   </Text>
                 ) : null}
               </View>

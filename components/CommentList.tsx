@@ -1,21 +1,21 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, ActivityIndicator } from 'react-native';
+import { ActivityIndicator, Text, View } from 'react-native';
 import { commentDB } from '../lib/database';
 import { Comment as CommentType } from '../types';
 import Comment from './Comment';
 
 interface CommentListProps {
-  reportId: string;
+  taskId: string;
 }
 
-const CommentList: React.FC<CommentListProps> = ({ reportId }) => {
+const CommentList: React.FC<CommentListProps> = ({ taskId }) => {
   const [comments, setComments] = useState<CommentType[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchComments = async () => {
       try {
-        const fetchedComments = await commentDB.getByReportId(reportId);
+        const fetchedComments = await commentDB.getByReportId(taskId);
         setComments(fetchedComments);
       } catch (error) {
         console.error('Error fetching comments:', error);
@@ -25,7 +25,7 @@ const CommentList: React.FC<CommentListProps> = ({ reportId }) => {
     };
 
     fetchComments();
-  }, [reportId]);
+  }, [taskId]);
 
   if (loading) {
     return <ActivityIndicator />

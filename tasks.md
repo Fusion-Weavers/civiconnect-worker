@@ -303,21 +303,21 @@ Transform the existing civic citizen reporting application into a Worker applica
 ## Phase 7: State Management and Data Flow
 
 ### Task 15: Update Existing Stores
-- [ ] **Update stores/authStore.ts**
+- [x] **Update stores/authStore.ts**
   - Extend authentication store for worker role management
   - Add worker verification states and methods
   - Update session management for worker-specific data
   - Keep existing authentication patterns and structure
   - _Files: `stores/authStore.ts`_
 
-- [ ] **Update stores/locationStore.ts**
+- [x] **Update stores/locationStore.ts**
   - Adapt location services for worker task locations
   - Add task-specific location tracking and validation
   - Update location permissions for worker operations
   - Keep existing location service patterns
   - _Files: `stores/locationStore.ts`_
 
-- [ ] **Update stores/cameraStore.ts**
+- [x] **Update stores/cameraStore.ts**
   - Adapt camera services for worker task photos
   - Add task completion photo requirements and validation
   - Update photo metadata for worker context

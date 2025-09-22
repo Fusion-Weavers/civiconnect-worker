@@ -11,42 +11,40 @@ import { AuthService } from "../lib/auth";
 import { User, WorkerAuthState, WorkerProfile } from "../types";
 
 // Auth actions
+
 type AuthAction =
   | { type: "SET_LOADING"; payload: boolean }
   | { type: "LOGIN_SUCCESS"; payload: { user: User; token: string } }
   | { type: "LOGOUT" }
   | { type: "UPDATE_USER"; payload: User }
-  | { type: "SET_TOKEN"; payload: string }
-  | { type: "SET_OTP_VERIFICATION"; payload: { phoneNumber: string; verificationId: string } }
-  | { type: "CLEAR_OTP_VERIFICATION" };
+  | { type: "SET_TOKEN"; payload: string };
 
 // Auth context type
+
 interface AuthContextType extends WorkerAuthState {
-  login: (mobile: string, password: string) => Promise<void>;
+  login: (email: string, password: string) => Promise<void>;
   register: (userData: Partial<User>, password: string) => Promise<void>;
-  verifyOTP: (otp: string) => Promise<void>;
-  resendOTP: () => Promise<void>;
   logout: () => Promise<void>;
   updateUser: (userData: Partial<User>) => Promise<void>;
   refreshToken: () => Promise<void>;
   updatePassword: (password: string) => Promise<void>;
   updateProfile: (data: { name: string }) => Promise<void>;
-  setOtpVerification: (phoneNumber: string, verificationId: string) => void;
 }
 
 // Initial state
+
 const initialState: WorkerAuthState = {
   user: null as any, // WorkerAuthState allows null user
   isAuthenticated: false,
   isLoading: true,
   token: undefined,
-  otpVerification: undefined,
   currentTask: undefined,
   assignedTasks: [],
   notifications: [],
 };
 
 // Auth reducer
+
 const authReducer = (state: WorkerAuthState, action: AuthAction): WorkerAuthState => {
   switch (action.type) {
     case "SET_LOADING":
@@ -58,7 +56,6 @@ const authReducer = (state: WorkerAuthState, action: AuthAction): WorkerAuthStat
         token: action.payload.token,
         isAuthenticated: true,
         isLoading: false,
-        otpVerification: undefined,
       };
     case "LOGOUT":
       return {
@@ -67,7 +64,6 @@ const authReducer = (state: WorkerAuthState, action: AuthAction): WorkerAuthStat
         token: undefined,
         isAuthenticated: false,
         isLoading: false,
-        otpVerification: undefined,
       };
     case "UPDATE_USER":
       return {
@@ -79,35 +75,24 @@ const authReducer = (state: WorkerAuthState, action: AuthAction): WorkerAuthStat
         ...state,
         token: action.payload,
       };
-    case "SET_OTP_VERIFICATION":
-      return {
-        ...state,
-        otpVerification: {
-          phoneNumber: action.payload.phoneNumber,
-          verificationId: action.payload.verificationId,
-          isVerifying: true,
-        },
-      };
-    case "CLEAR_OTP_VERIFICATION":
-      return {
-        ...state,
-        otpVerification: undefined,
-      };
     default:
       return state;
   }
 };
 
 // Create context
+
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 // Storage keys
+
 const STORAGE_KEYS = {
   TOKEN: "@civic_app_token",
   USER: "@civic_app_user",
 } as const;
 
 // Auth provider component
+
 export const AuthProvider: React.FC<{ children: ReactNode }> = ({
   children,
 }) => {
@@ -132,32 +117,15 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
     return () => unsubscribe();
   }, []);
 
-  const login = async (mobile: string, password: string) => {
+  const login = async (email: string, password: string) => {
     try {
       dispatch({ type: "SET_LOADING", payload: true });
-      const response = await AuthService.sendOtp(mobile);
-      dispatch({ type: "SET_OTP_VERIFICATION", payload: { phoneNumber: mobile, verificationId: response.verificationId } });
-      dispatch({ type: "SET_LOADING", payload: false });
-    } catch (error) {
-      dispatch({ type: "SET_LOADING", payload: false });
-      throw error;
-    }
-  };
-
-  const verifyOTP = async (otp: string) => {
-    try {
-      if (!state.otpVerification?.verificationId) {
-        throw new Error("No OTP verification in progress");
-      }
-      const response = await AuthService.verifyOtp({
-        verificationId: state.otpVerification.verificationId,
-        otp: otp,
-      });
+      const response = await AuthService.login({ email, password });
       await AsyncStorage.setItem(STORAGE_KEYS.TOKEN, response.token);
       await AsyncStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(response.user));
       dispatch({ type: "LOGIN_SUCCESS", payload: { user: response.user, token: response.token } });
     } catch (error) {
-      dispatch({ type: "CLEAR_OTP_VERIFICATION" });
+      dispatch({ type: "SET_LOADING", payload: false });
       throw error;
     }
   };
@@ -174,18 +142,6 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
       dispatch({ type: "LOGIN_SUCCESS", payload: { user: response.user, token: response.token } });
     } catch (error) {
       dispatch({ type: "SET_LOADING", payload: false });
-      throw error;
-    }
-  };
-
-  const resendOTP = async () => {
-    try {
-      if (!state.otpVerification?.phoneNumber) {
-        throw new Error("No phone number available for resend");
-      }
-      const response = await AuthService.resendOtp(state.otpVerification.phoneNumber);
-      dispatch({ type: "SET_OTP_VERIFICATION", payload: { phoneNumber: state.otpVerification.phoneNumber, verificationId: response.verificationId } });
-    } catch (error) {
       throw error;
     }
   };
@@ -262,22 +218,15 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
     }
   };
 
-  const setOtpVerification = (phoneNumber: string, verificationId: string) => {
-    dispatch({ type: "SET_OTP_VERIFICATION", payload: { phoneNumber, verificationId } });
-  };
-
   const contextValue: AuthContextType = {
     ...state,
     login,
     register,
-    verifyOTP,
-    resendOTP,
     logout,
     updateUser,
     refreshToken,
     updatePassword,
     updateProfile,
-    setOtpVerification,
   };
 
   return (
@@ -286,6 +235,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
 };
 
 // Custom hook to use auth context
+
 export const useAuth = (): AuthContextType => {
   const context = useContext(AuthContext);
   if (!context) {

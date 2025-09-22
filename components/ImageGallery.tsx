@@ -26,7 +26,7 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
   images,
   onImagesChange,
   onCameraPress,
-  maxImages = APP_CONFIG.MAX_IMAGES_PER_REPORT,
+  maxImages = APP_CONFIG.maxPhotosPerTask,
 }) => {
   const [isReordering, setIsReordering] = useState(false);
 
@@ -106,7 +106,7 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
           resizeMode="cover"
         />
 
-        
+
         <View
           style={{
             position: "absolute",
@@ -119,7 +119,7 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
           }}
         />
 
-        
+
         <TouchableOpacity
           onPress={() => removeImage(index)}
           style={{
@@ -137,7 +137,7 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
           <Ionicons name="close" size={16} color="white" />
         </TouchableOpacity>
 
-        
+
         {isReordering && (
           <View
             style={{
@@ -187,7 +187,7 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
           </View>
         )}
 
-        
+
         <View
           style={{
             position: "absolute",
@@ -234,7 +234,7 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
 
   return (
     <View>
-      
+
       <View className="flex-row items-center justify-between mb-4">
         <View>
           <Text className="text-lg font-semibold text-gray-900">
@@ -248,14 +248,12 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
         {images.length > 1 && (
           <TouchableOpacity
             onPress={() => setIsReordering(!isReordering)}
-            className={`px-3 py-1 rounded-lg ${
-              isReordering ? "bg-blue-600" : "bg-gray-100"
-            }`}
+            className={`px-3 py-1 rounded-lg ${isReordering ? "bg-blue-600" : "bg-gray-100"
+              }`}
           >
             <Text
-              className={`text-sm font-medium ${
-                isReordering ? "text-white" : "text-gray-700"
-              }`}
+              className={`text-sm font-medium ${isReordering ? "text-white" : "text-gray-700"
+                }`}
             >
               {isReordering ? "Done" : "Reorder"}
             </Text>
@@ -263,7 +261,7 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
         )}
       </View>
 
-      
+
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -290,7 +288,7 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
         </View>
       </ScrollView>
 
-      
+
       {images.length < maxImages && (
         <View className="flex-row mt-4 space-x-3">
           <TouchableOpacity
@@ -311,7 +309,7 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
         </View>
       )}
 
-      
+
       {images.length === 0 && (
         <View className="bg-blue-50 rounded-lg p-4 mt-4">
           <View className="flex-row items-start">
@@ -328,7 +326,7 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
         </View>
       )}
 
-      
+
       {isReordering && (
         <View className="bg-yellow-50 rounded-lg p-4 mt-4">
           <View className="flex-row items-start">

@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
-import { View, TextInput, TouchableOpacity, Text } from 'react-native';
+import { Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useAuth } from '../contexts/AuthContext';
 
 interface CommentFormProps {
-  reportId: string;
+  taskId: string;
   onCommentAdded: (newComment: any) => void;
 }
 
-const CommentForm: React.FC<CommentFormProps> = ({ reportId, onCommentAdded }) => {
+const CommentForm: React.FC<CommentFormProps> = ({ taskId, onCommentAdded }) => {
   const { user } = useAuth();
   const [content, setContent] = useState('');
 
@@ -15,7 +15,7 @@ const CommentForm: React.FC<CommentFormProps> = ({ reportId, onCommentAdded }) =
     if (!user || !content.trim()) return;
 
     // The actual insertion will be handled in the screen to simplify this component
-        onCommentAdded({ comment: content, userId: user.id });
+    onCommentAdded({ comment: content, userId: user.id });
     setContent('');
   };
 

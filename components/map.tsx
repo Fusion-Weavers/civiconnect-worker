@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Text, View } from "react-native";
 import MapView, { Marker, PROVIDER_GOOGLE } from "react-native-maps";
-import { reportDB } from "../lib/database";
+import { useAuth } from "../contexts/AuthContext";
+import { taskDB } from "../lib/database";
 import { IssueReport } from "../types";
 
-const getMarkerColor = (priority: IssueReport["priority"]) => {
+const getMarkerColor = (priority: "Low" | "Medium" | "High" | "Critical") => {
   switch (priority) {
     case "High":
     case "Critical":
@@ -19,23 +20,26 @@ const getMarkerColor = (priority: IssueReport["priority"]) => {
 };
 
 export default function MapScreen() {
-  const [reports, setReports] = useState<IssueReport[]>([]);
+  const { user } = useAuth();
+  const [tasks, setTasks] = useState<IssueReport[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetchReports = async () => {
+    const fetchTasks = async () => {
+      if (!user?.id) return;
+
       try {
-        const allReports = await reportDB.getAll();
-        setReports(allReports);
+        const assignedTasks = await taskDB.getAssignedTasks(user.id);
+        setTasks(assignedTasks);
       } catch (error) {
-        console.error("Error fetching reports:", error);
+        console.error("Error fetching tasks:", error);
       } finally {
         setLoading(false);
       }
     };
 
-    fetchReports();
-  }, []);
+    fetchTasks();
+  }, [user?.id]);
 
   if (loading) {
     return (
@@ -49,9 +53,9 @@ export default function MapScreen() {
   return (
     <View className="flex-1 bg-secondary">
       <View className="bg-white border-b border-neutral px-6 py-4 pt-12">
-        <Text className="text-xl font-bold text-neutral">Issue Map</Text>
+        <Text className="text-xl font-bold text-neutral">Task Map</Text>
         <Text className="text-neutral text-sm">
-          View reported issues in your area
+          View assigned tasks in your area
         </Text>
       </View>
       <MapView
@@ -66,16 +70,16 @@ export default function MapScreen() {
         showsUserLocation
         showsMyLocationButton
       >
-        {reports.map((report, index) => (
+        {tasks.map((task, index) => (
           <Marker
-            key={report.id || `report-${index}`} // Ensure unique key; fallback to index if id is missing
+            key={task.id || `task-${index}`} // Ensure unique key; fallback to index if id is missing
             coordinate={{
-              latitude: report.location.lat,
-              longitude: report.location.lng,
+              latitude: task.location.lat,
+              longitude: task.location.lng,
             }}
-            pinColor={getMarkerColor(report.priority)}
-            title={report.title}
-            description={report.description}
+            pinColor={getMarkerColor(task.assignedTo?.priority || "Low")}
+            title={task.title}
+            description={task.description}
           />
         ))}
       </MapView>

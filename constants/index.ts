@@ -196,6 +196,7 @@ export const APP_CONFIG = {
   otpLength: 6,
   otpExpiryTime: 5 * 60 * 1000, // 5 minutes
   maxRetryAttempts: 3,
+  IMAGE_QUALITY: 0.8, // JPEG quality for image compression
 } as const;
 
 // Worker performance metrics

@@ -1,15 +1,16 @@
 
-import React from 'react';
-import { View, Text, TouchableOpacity, Modal } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import React from 'react';
+import { Modal, Text, TouchableOpacity, View } from 'react-native';
 
 interface CustomAlertProps {
   visible: boolean;
   onClose: () => void;
   message: string;
+  title?: string;
 }
 
-const CustomAlert: React.FC<CustomAlertProps> = ({ visible, onClose, message }) => {
+const CustomAlert: React.FC<CustomAlertProps> = ({ visible, onClose, message, title = "Alert" }) => {
   return (
     <Modal
       transparent={true}
@@ -21,7 +22,7 @@ const CustomAlert: React.FC<CustomAlertProps> = ({ visible, onClose, message }) 
         <View className="bg-white rounded-2xl p-6 w-80 items-center shadow-lg">
           <Ionicons name="warning-outline" size={48} color="#F59E0B" />
           <Text className="text-lg font-bold text-slate-900 mt-4 text-center">
-            Location Required
+            {title}
           </Text>
           <Text className="text-base text-slate-600 mt-2 text-center mb-6">
             {message}

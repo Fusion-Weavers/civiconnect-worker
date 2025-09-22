@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ScrollView, StatusBar, Text, TouchableOpacity, View } from "react-native";
 import CustomAlert from "../../components/CustomAlert";
+import { TASK_STATUSES } from "../../constants";
 import { useAuth } from "../../contexts/AuthContext";
 import { db } from "../../lib/firebase";
 import { useLocationStore } from "../../stores/locationStore";
@@ -14,7 +15,16 @@ export default function DashboardScreen() {
   const { t } = useTranslation();
   const { user, isAuthenticated } = useAuth();
   const { fetchLocation, loading: locationLoading, error: locationError } = useLocationStore();
-  const [stats, setStats] = useState({ tasks: 0, completed: 0, active: 0, pending: 0 });
+  const [stats, setStats] = useState({
+    tasks: 0,
+    completed: 0,
+    active: 0,
+    pending: 0,
+    rejected: 0,
+    highPriority: 0,
+    overdue: 0
+  });
+  const [recentTasks, setRecentTasks] = useState<IssueReport[]>([]);
   const [isAlertVisible, setAlertVisible] = useState(false);
 
   useEffect(() => {
@@ -27,21 +37,51 @@ export default function DashboardScreen() {
       let completed = 0;
       let active = 0;
       let pending = 0;
-      const tasksCount = querySnapshot.size;
+      let rejected = 0;
+      let highPriority = 0;
+      let overdue = 0;
+      const tasks: IssueReport[] = [];
 
       querySnapshot.forEach((doc) => {
         const report = doc.data() as IssueReport;
         const taskStatus = (report.status as any) || 'pending';
+
         if (taskStatus === 'completed' || report.status === 'Resolved' || report.status === 'Closed') {
           completed++;
         } else if (taskStatus === 'active' || report.status === 'In Progress') {
           active++;
         } else if (taskStatus === 'pending' || report.status === 'Reported') {
           pending++;
+        } else if (taskStatus === 'rejected') {
+          rejected++;
         }
+
+        // Check priority
+        if (report.priority === 'High' || report.priority === 'Critical') {
+          highPriority++;
+        }
+
+        // Check if overdue (simplified - tasks older than 7 days)
+        const createdDate = new Date(report.createdAt);
+        const sevenDaysAgo = new Date();
+        sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+        if (createdDate < sevenDaysAgo && (taskStatus === 'pending' || taskStatus === 'active')) {
+          overdue++;
+        }
+
+        tasks.push(report);
       });
 
-      setStats({ tasks: tasksCount, completed, active, pending });
+      setStats({
+        tasks: querySnapshot.size,
+        completed,
+        active,
+        pending,
+        rejected,
+        highPriority,
+        overdue
+      });
+      setRecentTasks(tasks.slice(0, 3)); // Show only 3 most recent tasks
     });
 
     return () => unsubscribe();
@@ -55,8 +95,27 @@ export default function DashboardScreen() {
     router.push("/(tabs)/notifications");
   };
 
+  const handleViewTask = (taskId: string) => {
+    router.push(`/report/${taskId}`);
+  };
+
   const handleSignIn = () => {
     router.push("/(auth)/login");
+  };
+
+  const getStatusColor = (status: string) => {
+    const statusKey = status.toLowerCase() as keyof typeof TASK_STATUSES;
+    return TASK_STATUSES[statusKey]?.color || '#64748b';
+  };
+
+  const getPriorityColor = (priority: string) => {
+    switch (priority) {
+      case 'Critical': return '#dc2626';
+      case 'High': return '#ea580c';
+      case 'Medium': return '#ca8a04';
+      case 'Low': return '#16a34a';
+      default: return '#64748b';
+    }
   };
 
   return (
@@ -78,6 +137,7 @@ export default function DashboardScreen() {
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 24 }}>
         <View className="p-4">
+          {/* Quick Actions */}
           <View className="bg-white rounded-2xl p-4 mb-4 shadow-sm">
             <Text className="text-lg font-semibold text-slate-900 mb-4">
               {t("dashboardQuickActions")}
@@ -98,34 +158,121 @@ export default function DashboardScreen() {
                 onPress={handleViewNotifications}
               >
                 <Ionicons name="notifications-outline" size={24} color="#0D9488" />
-                <Text className="text-slate-900 mt-2 text-sm font-medium">{t("dashboardActiveTasks")}</Text>
+                <Text className="text-slate-900 mt-2 text-sm font-medium">{t("dashboardNotifications")}</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 className="flex-1 bg-slate-100 border border-slate-200 p-4 rounded-xl items-center justify-center"
-                onPress={handleViewAssignedTasks}
+                onPress={() => router.push("/(tabs)/profile")}
               >
-                <Ionicons name="checkmark-circle-outline" size={24} color="#0D9488" />
-                <Text className="text-slate-900 mt-2 text-sm font-medium">{t("dashboardMyTasks")}</Text>
+                <Ionicons name="person-outline" size={24} color="#0D9488" />
+                <Text className="text-slate-900 mt-2 text-sm font-medium">{t("dashboardMyProfile")}</Text>
               </TouchableOpacity>
             </View>
           </View>
 
+          {/* Task Overview Stats */}
+          <View className="bg-white rounded-2xl p-4 mb-4 shadow-sm">
+            <Text className="text-lg font-semibold text-slate-900 mb-4">
+              {t("dashboardTaskOverview")}
+            </Text>
+            <View className="flex-row justify-between mb-4">
+              <View className="items-center flex-1">
+                <Text className="text-2xl font-bold text-teal-600">{stats.tasks}</Text>
+                <Text className="text-slate-500 text-xs mt-1">{t("dashboardTotalTasks")}</Text>
+              </View>
+              <View className="items-center flex-1">
+                <Text className="text-2xl font-bold text-emerald-500">{stats.active}</Text>
+                <Text className="text-slate-500 text-xs mt-1">{t("dashboardTasksActive")}</Text>
+              </View>
+              <View className="items-center flex-1">
+                <Text className="text-2xl font-bold text-amber-500">{stats.pending}</Text>
+                <Text className="text-slate-500 text-xs mt-1">{t("dashboardTasksPending")}</Text>
+              </View>
+              <View className="items-center flex-1">
+                <Text className="text-2xl font-bold text-slate-500">{stats.completed}</Text>
+                <Text className="text-slate-500 text-xs mt-1">{t("dashboardTasksCompleted")}</Text>
+              </View>
+            </View>
+
+            {/* Priority and Overdue Alerts */}
+            {(stats.highPriority > 0 || stats.overdue > 0) && (
+              <View className="bg-amber-50 border border-amber-200 rounded-lg p-3">
+                <View className="flex-row items-center mb-2">
+                  <Ionicons name="warning-outline" size={20} color="#f59e0b" />
+                  <Text className="text-amber-800 font-semibold ml-2">{t("dashboardAlerts")}</Text>
+                </View>
+                {stats.highPriority > 0 && (
+                  <Text className="text-amber-700 text-sm">
+                    {stats.highPriority} {t("dashboardHighPriorityTasks")}
+                  </Text>
+                )}
+                {stats.overdue > 0 && (
+                  <Text className="text-amber-700 text-sm">
+                    {stats.overdue} {t("dashboardOverdueTasks")}
+                  </Text>
+                )}
+              </View>
+            )}
+          </View>
+
+          {/* Recent Tasks */}
+          {recentTasks.length > 0 && (
+            <View className="bg-white rounded-2xl p-4 mb-4 shadow-sm">
+              <Text className="text-lg font-semibold text-slate-900 mb-4">
+                {t("dashboardRecentTasks")}
+              </Text>
+              {recentTasks.map((task) => (
+                <TouchableOpacity
+                  key={task.id}
+                  className="flex-row items-center p-3 border border-slate-100 rounded-lg mb-2"
+                  onPress={() => handleViewTask(task.id)}
+                >
+                  <View className="flex-1">
+                    <Text className="text-sm font-semibold text-slate-800" numberOfLines={1}>
+                      #{task.id} {task.title}
+                    </Text>
+                    <Text className="text-xs text-slate-500 mt-1">{task.location.address}</Text>
+                  </View>
+                  <View className="flex-row items-center ml-2">
+                    <View
+                      className="w-2 h-2 rounded-full mr-2"
+                      style={{ backgroundColor: getPriorityColor(task.priority) }}
+                    />
+                    <View
+                      className="px-2 py-1 rounded-full"
+                      style={{ backgroundColor: getStatusColor(task.status) }}
+                    >
+                      <Text className="text-xs text-white font-medium">
+                        {task.status}
+                      </Text>
+                    </View>
+                  </View>
+                </TouchableOpacity>
+              ))}
+            </View>
+          )}
+
+          {/* Performance Summary */}
           <View className="bg-white rounded-2xl p-4 mb-4 shadow-sm">
             <Text className="text-lg font-semibold text-slate-900 mb-4">
               {t("dashboardPerformanceSummary")}
             </Text>
             <View className="flex-row justify-around">
               <View className="items-center">
-                <Text className="text-3xl font-bold text-teal-600">{stats.tasks}</Text>
+                <Text className="text-3xl font-bold text-teal-600">
+                  {stats.tasks > 0 ? Math.round((stats.completed / stats.tasks) * 100) : 0}%
+                </Text>
+                <Text className="text-slate-500 text-sm mt-1">{t("dashboardCompletionRate")}</Text>
+              </View>
+              <View className="items-center">
+                <Text className="text-3xl font-bold text-emerald-500">{stats.completed}</Text>
                 <Text className="text-slate-500 text-sm mt-1">{t("dashboardTasksCompleted")}</Text>
               </View>
               <View className="items-center">
-                <Text className="text-3xl font-bold text-emerald-500">{stats.active}</Text>
-                <Text className="text-slate-500 text-sm mt-1">{t("dashboardTasksActive")}</Text>
-              </View>
-              <View className="items-center">
-                <Text className="text-3xl font-bold text-amber-500">{stats.pending}</Text>
-                <Text className="text-slate-500 text-sm mt-1">{t("dashboardTasksPending")}</Text>
+                <Text className="text-3xl font-bold text-sky-500">
+                  {stats.active + stats.pending}
+                </Text>
+                <Text className="text-slate-500 text-sm mt-1">{t("dashboardTasksInProgress")}</Text>
               </View>
             </View>
           </View>

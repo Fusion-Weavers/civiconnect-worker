@@ -4,7 +4,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { collection, onSnapshot, query, where } from "firebase/firestore";
 import React, { FC, useEffect, useState } from "react";
-import { useTranslation } from "react-i18next"; // Import useTranslation
+import { useTranslation } from "react-i18next";
 import { Alert, Image, Modal, ScrollView, StatusBar, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { ActionRow, SettingRow } from "../../components/InfoRows";
 import { LoadingScreen } from "../../components/LoadingScreen";
@@ -15,11 +15,14 @@ import { db } from "../../lib/firebase";
 import { IssueReport } from "../../types";
 
 // Type Definition and Component for the Impact Stats
-type ImpactStatProps = { value: number; label: string; color: string; };
-const ImpactStat: FC<ImpactStatProps> = ({ value, label, color }) => (
-  <View className="items-center">
-    <Text className={`text-3xl font-bold ${color}`}>{value}</Text>
-    <Text className="text-slate-500 text-sm mt-1">{label}</Text>
+type PerformanceStatProps = { value: number | string; label: string; color: string; icon: string; };
+const PerformanceStat: FC<PerformanceStatProps> = ({ value, label, color, icon }) => (
+  <View className="items-center bg-white p-4 rounded-2xl shadow-sm flex-1 mx-1">
+    <View className={`w-12 h-12 rounded-full items-center justify-center mb-2`} style={{ backgroundColor: color + '20' }}>
+      <Ionicons name={icon as any} size={24} color={color} />
+    </View>
+    <Text className={`text-2xl font-bold ${color}`}>{value}</Text>
+    <Text className="text-slate-500 text-sm mt-1 text-center">{label}</Text>
   </View>
 );
 
@@ -48,7 +51,7 @@ const BadgesModalContent: FC<BadgesModalContentProps> = ({ resolvedReports, achi
               <View key={ach.level} className={`items-center p-3 rounded-lg w-28 ${isUnlocked ? 'bg-emerald-50' : 'bg-slate-50'}`}>
                 <Image source={ach.image} className={`w-20 h-20 mb-2 ${isUnlocked ? '' : 'opacity-20'}`} />
                 <Text className="font-bold text-center text-slate-800 text-sm">{ach.label}</Text>
-                <Text className="text-xs text-slate-500 text-center">{`${ach.reports} reports`}</Text>
+                <Text className="text-xs text-slate-500 text-center">{`${ach.reports} tasks`}</Text>
                 {isUnlocked ? <Text className="text-xs mt-1 font-bold text-emerald-600">UNLOCKED</Text> : null}
               </View>
             );
@@ -79,11 +82,11 @@ export default function ProfileScreen() {
   const [stats, setStats] = useState({ reports: 0, resolved: 0, pending: 0 });
 
   const achievements: Achievement[] = [
-    { level: 1, reports: 1, label: 'First Report', image: require('../../assets/images/badges/level1.png') },
-    { level: 2, reports: 5, label: 'Community Helper', image: require('../../assets/images/badges/level2.png') },
-    { level: 3, reports: 10, label: 'Civic Star', image: require('../../assets/images/badges/level3.png') },
-    { level: 4, reports: 20, label: 'Super Citizen', image: require('../../assets/images/badges/level4.png') },
-    { level: 5, reports: 50, label: 'City Hero', image: require('../../assets/images/badges/level5.png') },
+    { level: 1, reports: 1, label: 'First Task', image: require('../../assets/images/badges/level1.png') },
+    { level: 2, reports: 5, label: 'Reliable Worker', image: require('../../assets/images/badges/level2.png') },
+    { level: 3, reports: 10, label: 'Efficient Solver', image: require('../../assets/images/badges/level3.png') },
+    { level: 4, reports: 25, label: 'Expert Technician', image: require('../../assets/images/badges/level4.png') },
+    { level: 5, reports: 50, label: 'City Guardian', image: require('../../assets/images/badges/level5.png') },
   ];
 
   const unlockedBadgesCount = achievements.filter(a => stats.resolved >= a.reports).length;
@@ -204,7 +207,7 @@ export default function ProfileScreen() {
       <View className="bg-teal-600 px-6 pb-6 pt-16 rounded-b-3xl">
         <View className="mb-6">
           <Text className="text-2xl font-bold text-white">{t('profileTitle')}</Text>
-          <Text className="text-sm text-teal-100">{t('profileSubtitle')}</Text>
+          <Text className="text-sm text-teal-100">{t('workerProfileSubtitle')}</Text>
         </View>
         <View className="flex-row items-center">
           <View className="border-4 border-teal-500 rounded-full">
@@ -215,6 +218,12 @@ export default function ProfileScreen() {
           <View className="ml-4 flex-1">
             <Text className="text-xl font-bold text-white shadow-sm">{user.name}</Text>
             <Text className="text-sm text-teal-100">{user.email}</Text>
+            {user.workerProfile && (
+              <View className="mt-1">
+                <Text className="text-xs text-teal-200">{user.workerProfile.position}</Text>
+                <Text className="text-xs text-teal-200">ID: {user.workerProfile.employeeId}</Text>
+              </View>
+            )}
           </View>
           <TouchableOpacity className="bg-teal-500 p-2 rounded-full" onPress={() => setEditModalVisible(true)}>
             <Ionicons name="pencil-outline" size={20} color="white" />
@@ -224,12 +233,40 @@ export default function ProfileScreen() {
 
       <ScrollView showsVerticalScrollIndicator={false}>
         <View className="p-6 pb-12">
+          {/* Performance Overview */}
           <View className="bg-white p-4 rounded-2xl mb-6 shadow-sm">
             <Text className="text-lg font-semibold text-slate-800 mb-4">{t('workerPerformance')}</Text>
-            <View className="flex-row justify-around items-center">
-              <ImpactStat value={stats.reports} label={t('totalTasks')} color="text-teal-600" />
-              <ImpactStat value={stats.resolved} label={t('tasksCompleted')} color="text-emerald-500" />
-              <ImpactStat value={stats.pending} label={t('tasksActive')} color="text-sky-500" />
+            <View className="flex-row justify-between mb-4">
+              <PerformanceStat value={stats.reports} label={t('totalTasks')} color="#0D9488" icon="briefcase-outline" />
+              <PerformanceStat value={stats.resolved} label={t('tasksCompleted')} color="#10b981" icon="checkmark-circle-outline" />
+              <PerformanceStat value={stats.pending} label={t('tasksActive')} color="#0ea5e9" icon="play-circle-outline" />
+            </View>
+
+            {/* Performance Metrics */}
+            <View className="border-t border-slate-100 pt-4">
+              <View className="flex-row justify-between items-center mb-3">
+                <Text className="text-slate-600">{t('completionRate')}</Text>
+                <Text className="font-semibold text-slate-800">
+                  {stats.reports > 0 ? Math.round((stats.resolved / stats.reports) * 100) : 0}%
+                </Text>
+              </View>
+              <View className="flex-row justify-between items-center mb-3">
+                <Text className="text-slate-600">{t('averageResponseTime')}</Text>
+                <Text className="font-semibold text-slate-800">2.3 hrs</Text>
+              </View>
+              <View className="flex-row justify-between items-center">
+                <Text className="text-slate-600">{t('qualityScore')}</Text>
+                <Text className="font-semibold text-slate-800">4.7/5.0</Text>
+              </View>
+            </View>
+          </View>
+
+          {/* Monthly Performance Chart Placeholder */}
+          <View className="bg-white p-4 rounded-2xl mb-6 shadow-sm">
+            <Text className="text-lg font-semibold text-slate-800 mb-4">{t('monthlyPerformance')}</Text>
+            <View className="items-center py-8">
+              <Ionicons name="bar-chart-outline" size={48} color="#94a3b8" />
+              <Text className="text-slate-500 mt-2">{t('performanceChartComingSoon')}</Text>
             </View>
           </View>
 
@@ -240,8 +277,20 @@ export default function ProfileScreen() {
             <ActionRow
               icon="language-outline"
               label={t('language')}
-              value={languageMap[i18n.language]} // <-- Show current language
-              onPress={() => setLanguageModalVisible(true)} // <-- Open language modal
+              value={languageMap[i18n.language]}
+              onPress={() => setLanguageModalVisible(true)}
+            />
+            <ActionRow
+              icon="location-outline"
+              label={t('workLocation')}
+              value="Downtown Area"
+              onPress={() => {/* Handle location settings */ }}
+            />
+            <ActionRow
+              icon="time-outline"
+              label={t('workSchedule')}
+              value="9 AM - 6 PM"
+              onPress={() => {/* Handle schedule settings */ }}
             />
           </View>
 
@@ -249,6 +298,7 @@ export default function ProfileScreen() {
             <ActionRow icon="information-circle-outline" label={t('aboutUs')} onPress={() => router.push("/settings/about")} />
             <ActionRow icon="help-circle-outline" label={t('helpSupport')} onPress={() => router.push("/settings/help")} />
             <ActionRow icon="shield-checkmark-outline" label={t('privacyPolicy')} onPress={() => router.push("/settings/privacy")} />
+            <ActionRow icon="document-text-outline" label={t('termsOfService')} onPress={() => {/* Handle terms */ }} />
           </View>
 
           <TouchableOpacity

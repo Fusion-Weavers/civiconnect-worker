@@ -1,10 +1,10 @@
+import { LocationObject } from 'expo-location';
 import { create } from 'zustand';
 import {
   getCurrentLocation,
   requestLocationPermissions,
   reverseGeocode,
 } from '../lib/locationService';
-import { LocationObject } from 'expo-location';
 
 interface LocationState {
   location: LocationObject | null;
@@ -12,10 +12,8 @@ interface LocationState {
   permissionGranted: boolean | null;
   loading: boolean;
   error: string | null;
-  anonymized: boolean;
   fetchLocation: () => Promise<boolean>;
   setLocation: (location: LocationObject) => void;
-  toggleAnonymized: () => void;
 }
 
 export const useLocationStore = create<LocationState>((set, get) => ({
@@ -24,7 +22,6 @@ export const useLocationStore = create<LocationState>((set, get) => ({
   permissionGranted: null,
   loading: false,
   error: null,
-  anonymized: false,
   fetchLocation: async () => {
     set({ loading: true, error: null });
     try {
@@ -61,8 +58,5 @@ export const useLocationStore = create<LocationState>((set, get) => ({
     } finally {
       set({ loading: false });
     }
-  },
-  toggleAnonymized: () => {
-    set((state) => ({ anonymized: !state.anonymized }));
   },
 }));

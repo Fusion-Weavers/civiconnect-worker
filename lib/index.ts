@@ -9,8 +9,9 @@ export * from "../contexts/AppContext";
 export * from "../contexts/AuthContext";
 
 // Stores
-export * from "../stores/reportStore";
+export * from "../stores/taskStore";
 export * from "../stores/uiStore";
+export * from "../stores/workerStore";
 
 // Utilities
 export * from "../utils/sanitization";

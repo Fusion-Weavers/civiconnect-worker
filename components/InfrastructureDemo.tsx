@@ -2,13 +2,13 @@ import React from "react";
 import { Text, TouchableOpacity, View } from "react-native";
 import { useApp } from "../contexts/AppContext";
 import { useAuth } from "../contexts/AuthContext";
-import { useReportStore } from "../stores/reportStore";
+import { useTaskStore } from "../stores/taskStore";
 import { useUIStore } from "../stores/uiStore";
 
 export const InfrastructureDemo: React.FC = () => {
   const { user, isAuthenticated, login, logout } = useAuth();
   const { isOnline, syncStatus, forceSync } = useApp();
-  const { draftReport, setDraftReport } = useReportStore();
+  const { assignedTasks, getPendingTasksCount } = useTaskStore();
   const { showToast, isLoading, setLoading } = useUIStore();
 
   const handleTestLogin = async () => {
@@ -32,14 +32,10 @@ export const InfrastructureDemo: React.FC = () => {
     }
   };
 
-  const handleTestDraftReport = () => {
-    setDraftReport({
-      title: "Test Report",
-      description: "This is a test report created from infrastructure demo",
-      category: { main: "Roads", sub: "Potholes" },
-      priority: "medium",
-    });
-    showToast("Draft report created", "info");
+  const handleTestTaskStore = () => {
+    // Test task store functionality
+    const pendingCount = getPendingTasksCount();
+    showToast(`Task store working - ${pendingCount} pending tasks`, "info");
   };
 
   const handleTestSync = async () => {
@@ -57,7 +53,7 @@ export const InfrastructureDemo: React.FC = () => {
         Infrastructure Demo
       </Text>
 
-      
+
       <View className="mb-4 p-3 bg-gray-100 rounded">
         <Text className="font-semibold">Authentication Status:</Text>
         <Text>Authenticated: {isAuthenticated ? "Yes" : "No"}</Text>
@@ -68,7 +64,7 @@ export const InfrastructureDemo: React.FC = () => {
         )}
       </View>
 
-      
+
       <View className="mb-4 p-3 bg-gray-100 rounded">
         <Text className="font-semibold">App Status:</Text>
         <Text>Online: {isOnline ? "Yes" : "No"}</Text>
@@ -76,14 +72,14 @@ export const InfrastructureDemo: React.FC = () => {
         <Text>Loading: {isLoading ? "Yes" : "No"}</Text>
       </View>
 
-      
+
       <View className="mb-4 p-3 bg-gray-100 rounded">
         <Text className="font-semibold">Draft Report:</Text>
-        <Text>Has Draft: {draftReport ? "Yes" : "No"}</Text>
-        {draftReport ? <Text>Title: {draftReport.title}</Text> : null}
+        <Text>Assigned Tasks: {assignedTasks.length}</Text>
+        <Text>Pending Tasks: {getPendingTasksCount()}</Text>
       </View>
 
-      
+
       <View className="space-y-2">
         {!isAuthenticated ? (
           <TouchableOpacity
@@ -108,7 +104,7 @@ export const InfrastructureDemo: React.FC = () => {
         )}
 
         <TouchableOpacity
-          onPress={handleTestDraftReport}
+          onPress={handleTestTaskStore}
           className="bg-green-500 p-3 rounded"
           disabled={isLoading}
         >

@@ -2,26 +2,18 @@ import {
   createUserWithEmailAndPassword,
   User as FirebaseUser,
   onAuthStateChanged,
-  PhoneAuthProvider,
-  signInWithCredential,
   signInWithEmailAndPassword,
-  signInWithPhoneNumber,
   signOut,
   updatePassword,
   updateProfile
 } from "firebase/auth";
-import { collection, doc, getDoc, getDocs, query, setDoc, updateDoc, where } from "firebase/firestore";
+import { doc, getDoc, setDoc, updateDoc } from "firebase/firestore";
 import { User, WorkerProfile } from "../types";
 import { auth, db } from "./firebase";
 
 export interface WorkerLoginRequest {
-  phone: string;
+  email: string;
   password: string;
-}
-
-export interface OtpVerificationRequest {
-  verificationId: string;
-  otp: string;
 }
 
 export interface WorkerRegisterRequest {
@@ -34,34 +26,16 @@ export interface AuthResponse {
   token: string;
 }
 
-export interface OtpResponse {
-  verificationId: string;
-  phoneNumber: string;
-}
-
 export class AuthService {
   static auth = auth;
 
-  // Worker login with phone/password
+  // Worker login with email/password
   static async login(request: WorkerLoginRequest): Promise<AuthResponse> {
-    const { phone, password } = request;
+    const { email, password } = request;
 
-    // For worker authentication, we need to find the user by phone number
-    // and then authenticate with their email (since Firebase Auth requires email)
-    const userProfile = await this.getUserProfileByPhone(phone);
-
-    if (!userProfile || !userProfile.email) {
-      throw new Error("Worker account not found. Please contact administrator.");
-    }
-
-    if (userProfile.role !== 'worker') {
-      throw new Error("This login is for workers only.");
-    }
-
-    // Authenticate using the worker's email
     const userCredential = await signInWithEmailAndPassword(
       this.auth,
-      userProfile.email,
+      email,
       password
     );
 
@@ -73,123 +47,19 @@ export class AuthService {
       throw new Error("User profile not found.");
     }
 
+    if (user.role !== 'worker') {
+      throw new Error("This login is for workers only.");
+    }
+
     return { user, token };
   }
 
-  // Send OTP for phone verification
-  static async sendOtp(phoneNumber: string): Promise<OtpResponse> {
-    try {
-      // Format phone number with country code if not present
-      const formattedPhone = phoneNumber.startsWith('+')
-        ? phoneNumber
-        : `+91${phoneNumber.replace(/\D/g, '')}`; // Default to India (+91)
-
-      const confirmationResult = await signInWithPhoneNumber(
-        this.auth,
-        formattedPhone
-      );
-
-      return {
-        verificationId: confirmationResult.verificationId,
-        phoneNumber: formattedPhone,
-      };
-    } catch (error) {
-      console.error('Error sending OTP:', error);
-      throw new Error('Failed to send OTP. Please check your phone number.');
-    }
-  }
-
-  // Verify OTP and complete authentication
-  static async verifyOtp(request: OtpVerificationRequest): Promise<AuthResponse> {
-    const { verificationId, otp } = request;
-
-    try {
-      const credential = PhoneAuthProvider.credential(verificationId, otp);
-      const userCredential = await signInWithCredential(this.auth, credential);
-
-      const firebaseUser = userCredential.user;
-      const token = await firebaseUser.getIdToken();
-
-      // Get or create user profile
-      let user = await this.getUserProfile(firebaseUser.uid);
-
-      if (!user) {
-        // Create new user profile for OTP-verified user
-        user = await this.createUserProfileFromOtp(firebaseUser, request);
-      }
-
-      return { user, token };
-    } catch (error) {
-      console.error('Error verifying OTP:', error);
-      throw new Error('Invalid OTP. Please try again.');
-    }
-  }
-
-  // Resend OTP
-  static async resendOtp(phoneNumber: string): Promise<OtpResponse> {
-    return this.sendOtp(phoneNumber);
-  }
-
-  // Get user profile by phone number
-  static async getUserProfileByPhone(phone: string): Promise<User | null> {
-    try {
-      const usersRef = collection(db, "users");
-      const q = query(usersRef, where("phone", "==", phone));
-      const querySnapshot = await getDocs(q);
-
-      if (!querySnapshot.empty) {
-        const doc = querySnapshot.docs[0];
-        return { id: doc.id, ...doc.data() } as User;
-      }
-      return null;
-    } catch (error) {
-      console.error("Error getting user by phone:", error);
-      return null;
-    }
-  }
-
-  // Create user profile from OTP verification
-  static async createUserProfileFromOtp(
-    firebaseUser: FirebaseUser,
-    request: OtpVerificationRequest
-  ): Promise<User> {
-    // Try to find existing user profile by phone
-    const phoneNumber = firebaseUser.phoneNumber || "";
-    const existingUser = await this.getUserProfileByPhone(phoneNumber);
-
-    if (existingUser) {
-      return existingUser;
-    }
-
-    // Create new user profile
-    const userProfile: User = {
-      id: firebaseUser.uid,
-      name: firebaseUser.displayName || "Worker",
-      phone: phoneNumber,
-      role: 'worker',
-      preferences: {
-        notifications: true,
-        locationSharing: true,
-        anonymousReporting: false,
-      },
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    };
-
-    await setDoc(doc(db, "users", firebaseUser.uid), userProfile);
-    return userProfile;
-  }
-
-  // Register new worker (typically done by admin)
+  // Register new worker
   static async registerWorker(request: WorkerRegisterRequest): Promise<AuthResponse> {
     const { userData, password } = request;
 
     if (!userData.email) {
       throw new Error("Email is required for worker registration.");
-    }
-
-    if (!userData.phone) {
-      throw new Error("Phone number is required for worker registration.");
     }
 
     const userCredential = await createUserWithEmailAndPassword(
@@ -210,9 +80,7 @@ export class AuthService {
       id: firebaseUser.uid,
       name: userData.name || "",
       email: userData.email,
-      phone: userData.phone,
       role: 'worker',
-      workerProfile: userData.workerProfile,
       preferences: {
         notifications: true,
         locationSharing: true,
