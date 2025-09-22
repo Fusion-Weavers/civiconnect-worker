@@ -87,6 +87,13 @@ export class AuthService {
         anonymousReporting: false,
         ...userData.preferences,
       },
+      workerProfile: {
+        employeeId: `TEMP-${firebaseUser.uid.slice(0, 5).toUpperCase()}`,
+        department: "Unassigned",
+        position: "New Recruit",
+        isVerified: false,
+        phone: "",
+      },
       createdAt: new Date(),
       updatedAt: new Date(),
     };

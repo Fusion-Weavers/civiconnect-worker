@@ -6,6 +6,12 @@ export const isValidPhone = (phone: string): boolean => {
   return phoneRegex.test(phone.replace(/\s|-/g, ""));
 };
 
+// Email validation
+export const isValidEmail = (email: string): boolean => {
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  return emailRegex.test(email);
+};
+
 // Password validation (updated to match login.tsx: at least 6 characters)
 export const isValidPassword = (password: string): boolean => {
   return password.length >= 6;

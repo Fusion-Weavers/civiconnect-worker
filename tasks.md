@@ -58,39 +58,27 @@ Transform the existing civic citizen reporting application into a Worker applica
   - Extend authentication context for role-based access
   - Add worker-specific authentication states
   - Implement role detection logic
-  - Add OTP verification states and methods
   - Update user session management for workers
   - _Files: `contexts/AuthContext.tsx`_
 
 ### Task 4: Replace Authentication Screens
-- [ ] **Replace app/(auth)/login.tsx**
-  - Change from email/password to mobile/password login
+- [ ] **Update app/(auth)/login.tsx**
+  - Ensure email/password login is implemented
   - Update UI design for worker-specific login
-  - Add OTP verification trigger
-  - Remove citizen signup options and links
+  - Update signup options and links for workers
   - Keep existing styling patterns and components
   - Add worker-specific validation and error handling
   - _Files: `app/(auth)/login.tsx`_
 
-- [ ] **Create app/(auth)/otp-verify.tsx**
-  - Build OTP verification screen for workers
-  - Implement 6-digit OTP input interface
-  - Add resend OTP functionality
-  - Integrate with Firebase Auth phone verification
-  - Use existing styling patterns and form components
-  - Add proper error handling and loading states
-  - _Files: `app/(auth)/otp-verify.tsx` (NEW)_
-
-- [ ] **Remove app/(auth)/register.tsx**
-  - Delete citizen signup screen (workers are created by admin)
+- [ ] **Update app/(auth)/register.tsx**
+  - Update citizen signup screen for worker registration
   - Update any navigation references to signup
-  - Remove signup-related imports and routes
-  - _Files: `app/(auth)/register.tsx` (DELETE)_
+  - Update signup-related imports and routes
+  - _Files: `app/(auth)/register.tsx`_
 
 ### Task 5: Update Authentication Services
 - [ ] **Update lib/auth.ts**
-  - Replace email/password authentication with mobile/password
-  - Implement OTP verification service integration
+  - Ensure email/password authentication is implemented
   - Add worker role validation and verification
   - Update session management for worker-specific data
   - Keep existing error handling patterns
@@ -430,7 +418,7 @@ Transform the existing civic citizen reporting application into a Worker applica
 
 ### Task 25: Create New Worker Tests
 - [ ] **Add worker-specific tests**
-  - Create tests for worker authentication and OTP verification
+  - Create tests for worker authentication
   - Add tests for task management operations
   - Test offline sync and conflict resolution
   - Create tests for worker components and forms
@@ -489,14 +477,12 @@ app/(tabs)/reports.tsx → app/(tabs)/tasks.tsx
 
 ### Files to Delete:
 ```
-app/(auth)/register.tsx
 Any unused citizen-specific components
 Unused assets and images
 ```
 
 ### New Files to Create:
 ```
-app/(auth)/otp-verify.tsx
 app/task/[id].tsx
 app/task/complete.tsx
 app/task/reject.tsx
@@ -527,7 +513,7 @@ Security rules - Worker access controls
 ## Success Criteria
 
 ✅ **Functional Requirements Met:**
-- Worker authentication with OTP verification
+- Worker authentication with email and password
 - Task assignment and management system
 - Task completion and rejection workflows
 - Real-time notifications and updates
