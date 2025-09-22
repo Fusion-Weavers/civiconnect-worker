@@ -21,6 +21,16 @@ export const sanitizeUserInput = (input: string): string => {
     .trim();
 };
 
+// Sanitize employee ID (uppercase alphanumeric)
+export const sanitizeEmployeeId = (employeeId: string): string => {
+  if (!employeeId) return "";
+
+  return employeeId
+    .replace(/[^A-Z0-9]/gi, "") // Remove non-alphanumeric
+    .toUpperCase()
+    .substring(0, 10); // Limit to 10 characters
+};
+
 // Sanitize file names
 export const sanitizeFileName = (fileName: string): string => {
   if (!fileName) return "";
@@ -38,11 +48,15 @@ export const sanitizePhoneNumber = (phone: string): string => {
   return phone.replace(/[\s\-\(\)\+]/g, "");
 };
 
-// Sanitize email (lowercase and trim)
-export const sanitizeEmail = (email: string): string => {
-  if (!email) return "";
+// Sanitize task notes and descriptions
+export const sanitizeTaskContent = (content: string): string => {
+  if (!content) return "";
 
-  return email.toLowerCase().trim();
+  return content
+    .replace(/<[^>]*>/g, "") // Remove HTML tags
+    .replace(/[<>'"&]/g, "") // Remove dangerous characters
+    .replace(/\n{3,}/g, "\n\n") // Limit consecutive newlines
+    .trim();
 };
 
 // Remove sensitive EXIF data from image metadata
@@ -52,34 +66,49 @@ export const sanitizeImageMetadata = (imageUri: string): string => {
   return imageUri;
 };
 
-// Sanitize location data for privacy
+// Sanitize task data before submission
+export const sanitizeTaskData = (taskData: any) => {
+  return {
+    ...taskData,
+    title: sanitizeText(taskData.title),
+    description: sanitizeText(taskData.description),
+    completionNotes: taskData.completionNotes ? sanitizeTaskContent(taskData.completionNotes) : undefined,
+    rejectionNotes: taskData.rejectionNotes ? sanitizeTaskContent(taskData.rejectionNotes) : undefined,
+    // Keep other fields as-is (they should be validated separately)
+  };
+};
+
+// Sanitize worker profile data
+export const sanitizeWorkerProfile = (profileData: any) => {
+  return {
+    ...profileData,
+    name: sanitizeText(profileData.name),
+    employeeId: sanitizeEmployeeId(profileData.employeeId),
+    department: sanitizeText(profileData.department),
+    position: sanitizeText(profileData.position),
+    phone: sanitizePhoneNumber(profileData.phone),
+    // Keep other fields as-is
+  };
+};
+
+// Sanitize location data for privacy (worker context)
 export const sanitizeLocation = (
   latitude: number,
   longitude: number,
-  anonymize: boolean = false
+  precision: 'exact' | 'approximate' | 'area' = 'exact'
 ): { latitude: number; longitude: number } => {
-  if (!anonymize) {
+  if (precision === 'exact') {
     return { latitude, longitude };
   }
 
-  // Add small random offset for anonymization (within ~100m radius)
-  const offset = 0.001; // Approximately 100 meters
+  // Add small random offset for reduced precision
+  const offset = precision === 'approximate' ? 0.001 : 0.01; // ~100m or ~1km radius
   const randomLat = (Math.random() - 0.5) * offset;
   const randomLng = (Math.random() - 0.5) * offset;
 
   return {
-    latitude: latitude + randomLat,
-    longitude: longitude + randomLng,
-  };
-};
-
-// Sanitize report content before submission
-export const sanitizeReportData = (reportData: any) => {
-  return {
-    ...reportData,
-    title: sanitizeText(reportData.title),
-    description: sanitizeText(reportData.description),
-    // Sanitize other fields as needed
+    latitude: Math.round((latitude + randomLat) * 10000) / 10000,
+    longitude: Math.round((longitude + randomLng) * 10000) / 10000,
   };
 };
 

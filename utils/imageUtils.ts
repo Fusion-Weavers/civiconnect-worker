@@ -8,6 +8,37 @@ export interface ImageProcessingOptions {
   format?: ImageManipulator.SaveFormat;
 }
 
+export interface TaskPhotoOptions extends ImageProcessingOptions {
+  photoType: 'before' | 'after' | 'evidence' | 'completion';
+}
+
+/**
+ * Processes images for task completion with worker-specific requirements
+ */
+export const processTaskPhoto = async (
+  uri: string,
+  options: TaskPhotoOptions
+): Promise<string> => {
+  const { photoType, ...processingOptions } = options;
+
+  // Different quality settings based on photo type
+  const qualitySettings = {
+    before: 0.9,      // High quality for before photos (reference)
+    after: 0.9,       // High quality for after photos (verification)
+    evidence: 0.8,    // Good quality for evidence photos
+    completion: 0.7   // Standard quality for completion documentation
+  };
+
+  const defaultOptions: ImageProcessingOptions = {
+    maxWidth: 1920,
+    maxHeight: 1920,
+    quality: qualitySettings[photoType] || 0.8,
+    format: ImageManipulator.SaveFormat.JPEG,
+  };
+
+  return processImage(uri, { ...defaultOptions, ...processingOptions });
+};
+
 /**
  * Compresses and optimizes an image, removing EXIF data for privacy
  */
@@ -83,6 +114,56 @@ export const processImages = async (
     console.error("Error processing images:", error);
     throw new Error("Failed to process images");
   }
+};
+
+/**
+ * Processes multiple task photos with different types
+ */
+export const processTaskPhotos = async (
+  photos: Array<{ uri: string; type: TaskPhotoOptions['photoType'] }>,
+  options: Partial<TaskPhotoOptions> = {}
+): Promise<string[]> => {
+  try {
+    const processedPhotos = await Promise.all(
+      photos.map((photo) =>
+        processTaskPhoto(photo.uri, { ...options, photoType: photo.type })
+      )
+    );
+    return processedPhotos;
+  } catch (error) {
+    console.error("Error processing task photos:", error);
+    throw new Error("Failed to process task photos");
+  }
+};
+
+/**
+ * Validates task photo requirements
+ */
+export const validateTaskPhotos = (
+  photos: Array<{ uri: string; type: string }>,
+  taskType: 'completion' | 'rejection'
+): { isValid: boolean; errors: string[] } => {
+  const errors: string[] = [];
+
+  if (taskType === 'completion') {
+    // Completion requires at least before and after photos
+    const hasBefore = photos.some(p => p.type === 'before');
+    const hasAfter = photos.some(p => p.type === 'after');
+
+    if (!hasBefore) errors.push("At least one 'before' photo is required");
+    if (!hasAfter) errors.push("At least one 'after' photo is required");
+    if (photos.length < 2) errors.push("At least 2 photos are required for task completion");
+    if (photos.length > 10) errors.push("Maximum 10 photos allowed for task completion");
+  } else if (taskType === 'rejection') {
+    // Rejection requires at least one evidence photo
+    if (photos.length === 0) errors.push("At least one photo is required for task rejection");
+    if (photos.length > 5) errors.push("Maximum 5 photos allowed for task rejection");
+  }
+
+  return {
+    isValid: errors.length === 0,
+    errors
+  };
 };
 
 /**

@@ -2,8 +2,8 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { TaskStatus } from "../constants";
-import { IssueReport } from "../types";
 import { taskDB } from "../lib/database";
+import { IssueReport } from "../types";
 
 interface TaskAssignmentSummary {
     id: string; // assignment ID (same as taskId)
