@@ -149,18 +149,18 @@ export default function RegisterScreen() {
                             {/* Name Field */}
                             <View>
                                 <Text className="text-sm font-medium text-slate-800 mt-5 mb-3">
-                                    {t("nameLabel")}
+                                    {t("fullNameLabel")}
                                 </Text>
                                 <View
                                     className={`flex-row items-center bg-white rounded-full border px-4 ${getFieldError("name")
-                                        ? "border-red-600"
-                                        : "border-slate-300"
+                                            ? "border-red-600"
+                                            : "border-slate-300"
                                         }`}
                                 >
                                     <UserIcon size={20} color="#9CA3AF" />
                                     <TextInput
                                         className="flex-1 ml-3 py-4 text-base text-slate-800"
-                                        placeholder={t("namePlaceholder")}
+                                        placeholder={t("fullNamePlaceholder")}
                                         placeholderTextColor="#9CA3AF"
                                         value={form.name}
                                         onChangeText={(value) => handleInputChange("name", value)}
@@ -183,8 +183,8 @@ export default function RegisterScreen() {
                                 </Text>
                                 <View
                                     className={`flex-row items-center bg-white rounded-full border px-4 ${getFieldError("email")
-                                        ? "border-red-600"
-                                        : "border-slate-300"
+                                            ? "border-red-600"
+                                            : "border-slate-300"
                                         }`}
                                 >
                                     <EnvelopeIcon size={20} color="#9CA3AF" />
@@ -214,14 +214,14 @@ export default function RegisterScreen() {
                                 </Text>
                                 <View
                                     className={`flex-row items-center bg-white rounded-full border px-4 ${getFieldError("password")
-                                        ? "border-red-600"
-                                        : "border-slate-300"
+                                            ? "border-red-600"
+                                            : "border-slate-300"
                                         }`}
                                 >
                                     <LockClosedIcon size={20} color="#9CA3AF" />
                                     <TextInput
                                         className="flex-1 ml-3 py-4 text-base text-slate-800"
-                                        placeholder={t("passwordPlaceholder")}
+                                        placeholder={t("createPasswordPlaceholder")}
                                         placeholderTextColor="#9CA3AF"
                                         value={form.password}
                                         onChangeText={(value) => handleInputChange("password", value)}
@@ -255,8 +255,8 @@ export default function RegisterScreen() {
                                 </Text>
                                 <View
                                     className={`flex-row items-center bg-white rounded-full border px-4 ${getFieldError("confirmPassword")
-                                        ? "border-red-600"
-                                        : "border-slate-300"
+                                            ? "border-red-600"
+                                            : "border-slate-300"
                                         }`}
                                 >
                                     <LockClosedIcon size={20} color="#9CA3AF" />
@@ -292,8 +292,8 @@ export default function RegisterScreen() {
 
                         <TouchableOpacity
                             className={`w-full py-4 rounded-full shadow-md mt-8 mb-6 ${isSubmitting || isLoading
-                                ? "bg-teal-600/60"
-                                : "bg-teal-600"
+                                    ? "bg-teal-600/60"
+                                    : "bg-teal-600"
                                 }`}
                             onPress={handleRegister}
                             disabled={isSubmitting || isLoading}

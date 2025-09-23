@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
     Alert,
     Image,
@@ -27,6 +28,7 @@ const CompletionForm: React.FC<CompletionFormProps> = ({
     onCancel,
     isLoading = false
 }) => {
+    const { t } = useTranslation();
     const [completionNotes, setCompletionNotes] = useState('');
     const [photos, setPhotos] = useState<TaskPhoto[]>([]);
     const [qualityRating, setQualityRating] = useState(5);
@@ -36,9 +38,9 @@ const CompletionForm: React.FC<CompletionFormProps> = ({
         const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
         if (status !== 'granted') {
             Alert.alert(
-                'Permission Required',
-                'Camera roll permissions are required to upload photos.',
-                [{ text: 'OK' }]
+                t('alert_permissionTitle'),
+                t('cameraRollPermissionRequired'),
+                [{ text: t('ok') }]
             );
             return false;
         }
@@ -70,7 +72,7 @@ const CompletionForm: React.FC<CompletionFormProps> = ({
                 setPhotos(prev => [...prev, newPhoto]);
             }
         } catch (error) {
-            Alert.alert('Error', 'Failed to pick image. Please try again.');
+            Alert.alert(t('error'), t('imagePickError'));
         }
     };
 
@@ -78,9 +80,9 @@ const CompletionForm: React.FC<CompletionFormProps> = ({
         const { status } = await ImagePicker.requestCameraPermissionsAsync();
         if (status !== 'granted') {
             Alert.alert(
-                'Permission Required',
-                'Camera permissions are required to take photos.',
-                [{ text: 'OK' }]
+                t('alert_permissionTitle'),
+                t('cameraPermissionRequired'),
+                [{ text: t('ok') }]
             );
             return;
         }
@@ -105,7 +107,7 @@ const CompletionForm: React.FC<CompletionFormProps> = ({
                 setPhotos(prev => [...prev, newPhoto]);
             }
         } catch (error) {
-            Alert.alert('Error', 'Failed to take photo. Please try again.');
+            Alert.alert(t('error'), t('takePhotoError'));
         }
     };
 
@@ -117,15 +119,15 @@ const CompletionForm: React.FC<CompletionFormProps> = ({
         const newErrors: { [key: string]: string } = {};
 
         if (!completionNotes.trim()) {
-            newErrors.completionNotes = 'Completion notes are required';
+            newErrors.completionNotes = t('completionNotesRequired');
         }
 
         if (photos.length === 0) {
-            newErrors.photos = 'At least one photo is required to complete the task';
+            newErrors.photos = t('completionPhotosRequired');
         }
 
         if (qualityRating < 1 || qualityRating > 5) {
-            newErrors.qualityRating = 'Quality rating must be between 1 and 5';
+            newErrors.qualityRating = t('qualityRatingInvalid');
         }
 
         setErrors(newErrors);
@@ -166,16 +168,16 @@ const CompletionForm: React.FC<CompletionFormProps> = ({
         <ScrollView className="flex-1 bg-white">
             <View className="p-6">
                 <Text className="text-2xl font-bold text-slate-900 mb-6">
-                    Complete Task
+                    {t('completeTask')}
                 </Text>
 
                 {/* Quality Rating */}
                 <View className="mb-6">
                     <Text className="text-lg font-semibold text-slate-900 mb-2">
-                        Quality Rating
+                        {t('qualityRatingTitle')}
                     </Text>
                     <Text className="text-sm text-slate-600 mb-4">
-                        How would you rate the quality of your work?
+                        {t('qualityRatingDescription')}
                     </Text>
                     {renderStars()}
                     {errors.qualityRating && (
@@ -186,12 +188,12 @@ const CompletionForm: React.FC<CompletionFormProps> = ({
                 {/* Completion Notes */}
                 <View className="mb-6">
                     <Text className="text-lg font-semibold text-slate-900 mb-2">
-                        Completion Notes *
+                        {t('completionNotes')} *
                     </Text>
                     <TextInput
                         value={completionNotes}
                         onChangeText={setCompletionNotes}
-                        placeholder="Describe what you did to complete this task..."
+                        placeholder={t('completionNotesPlaceholder')}
                         className="bg-gray-50 border border-gray-300 rounded-lg p-4 min-h-[100px]"
                         multiline
                         textAlignVertical="top"
@@ -204,10 +206,10 @@ const CompletionForm: React.FC<CompletionFormProps> = ({
                 {/* Photo Upload */}
                 <View className="mb-6">
                     <Text className="text-lg font-semibold text-slate-900 mb-2">
-                        Photos *
+                        {t('photosTitle')} *
                     </Text>
                     <Text className="text-sm text-slate-600 mb-4">
-                        Upload photos showing the completed work (required)
+                        {t('photosDescription')}
                     </Text>
 
                     {/* Photo Grid */}
@@ -237,7 +239,7 @@ const CompletionForm: React.FC<CompletionFormProps> = ({
                             onPress={takePhoto}
                         >
                             <Ionicons name="camera" size={20} color="white" />
-                            <Text className="text-white font-semibold ml-2">Take Photo</Text>
+                            <Text className="text-white font-semibold ml-2">{t('takePhoto')}</Text>
                         </TouchableOpacity>
 
                         <TouchableOpacity
@@ -245,7 +247,7 @@ const CompletionForm: React.FC<CompletionFormProps> = ({
                             onPress={pickImage}
                         >
                             <Ionicons name="images" size={20} color="white" />
-                            <Text className="text-white font-semibold ml-2">Gallery</Text>
+                            <Text className="text-white font-semibold ml-2">{t('gallery')}</Text>
                         </TouchableOpacity>
                     </View>
 
@@ -261,7 +263,7 @@ const CompletionForm: React.FC<CompletionFormProps> = ({
                         onPress={onCancel}
                         disabled={isLoading}
                     >
-                        <Text className="text-gray-700 font-semibold">Cancel</Text>
+                        <Text className="text-gray-700 font-semibold">{t('cancel')}</Text>
                     </TouchableOpacity>
 
                     <TouchableOpacity
@@ -270,9 +272,9 @@ const CompletionForm: React.FC<CompletionFormProps> = ({
                         disabled={isLoading}
                     >
                         {isLoading ? (
-                            <Text className="text-white font-semibold">Completing...</Text>
+                            <Text className="text-white font-semibold">{t('completing')}</Text>
                         ) : (
-                            <Text className="text-white font-semibold">Complete Task</Text>
+                            <Text className="text-white font-semibold">{t('completeTask')}</Text>
                         )}
                     </TouchableOpacity>
                 </View>

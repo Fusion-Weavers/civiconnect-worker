@@ -50,7 +50,7 @@ export default function TaskCompletionScreen() {
         const newPhoto: CompletionPhoto = {
             uri,
             type: 'before',
-            caption: `Before photo ${beforePhotos.length + 1}`
+            caption: t('beforePhotoCaption', { count: beforePhotos.length + 1 })
         };
         setBeforePhotos(prev => [...prev, newPhoto]);
     };
@@ -59,7 +59,7 @@ export default function TaskCompletionScreen() {
         const newPhoto: CompletionPhoto = {
             uri,
             type: 'after',
-            caption: `After photo ${afterPhotos.length + 1}`
+            caption: t('afterPhotoCaption', { count: afterPhotos.length + 1 })
         };
         setAfterPhotos(prev => [...prev, newPhoto]);
     };

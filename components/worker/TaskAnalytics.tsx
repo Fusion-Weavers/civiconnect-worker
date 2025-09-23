@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { ScrollView, Text, View } from 'react-native';
 import { WorkerPerformanceMetrics } from '../../types';
 
@@ -12,14 +13,16 @@ const TaskAnalytics: React.FC<TaskAnalyticsProps> = ({
     metrics,
     period = 'monthly'
 }) => {
+    const { t } = useTranslation();
+
     const formatTime = (milliseconds: number) => {
         const hours = Math.floor(milliseconds / (1000 * 60 * 60));
         const minutes = Math.floor((milliseconds % (1000 * 60 * 60)) / (1000 * 60));
 
         if (hours > 0) {
-            return `${hours}h ${minutes}m`;
+            return t('timeHoursMinutes', { hours, minutes });
         }
-        return `${minutes}m`;
+        return t('timeMinutes', { minutes });
     };
 
     const formatPercentage = (value: number) => {
@@ -96,43 +99,43 @@ const TaskAnalytics: React.FC<TaskAnalyticsProps> = ({
         <ScrollView className="flex-1 bg-gray-50">
             <View className="p-6">
                 <Text className="text-2xl font-bold text-slate-900 mb-6">
-                    Performance Analytics
+                    {t('analyticsTitle')}
                 </Text>
 
                 {/* Key Metrics Grid */}
                 <View className="mb-6">
                     <Text className="text-lg font-semibold text-slate-900 mb-4">
-                        Key Metrics
+                        {t('analyticsKeyMetrics')}
                     </Text>
                     <View className="flex-row flex-wrap">
                         <MetricCard
-                            title="Tasks Completed"
+                            title={t('analyticsTasksCompleted')}
                             value={metrics.totalTasksCompleted}
-                            subtitle={`This ${period}`}
+                            subtitle={t('analyticsPeriod', { period })}
                             icon="checkmark-circle"
                             color="text-green-600"
                             bgColor="bg-green-100"
                         />
                         <MetricCard
-                            title="Completion Rate"
+                            title={t('completionRate')}
                             value={formatPercentage(metrics.completionRate)}
-                            subtitle="Success rate"
+                            subtitle={t('analyticsSuccessRate')}
                             icon="trending-up"
                             color="text-blue-600"
                             bgColor="bg-blue-100"
                         />
                         <MetricCard
-                            title="Avg Response"
+                            title={t('analyticsAvgResponse')}
                             value={formatTime(metrics.averageResponseTime)}
-                            subtitle="Time to start"
+                            subtitle={t('analyticsTimeToStart')}
                             icon="time"
                             color="text-orange-600"
                             bgColor="bg-orange-100"
                         />
                         <MetricCard
-                            title="Avg Completion"
+                            title={t('analyticsAvgCompletion')}
                             value={formatTime(metrics.averageCompletionTime)}
-                            subtitle="Time to finish"
+                            subtitle={t('analyticsTimeToFinish')}
                             icon="timer"
                             color="text-purple-600"
                             bgColor="bg-purple-100"
@@ -143,7 +146,7 @@ const TaskAnalytics: React.FC<TaskAnalyticsProps> = ({
                 {/* Quality Score */}
                 <View className="bg-white rounded-xl p-6 mb-6 shadow-sm">
                     <Text className="text-lg font-semibold text-slate-900 mb-4">
-                        Quality Score
+                        {t('qualityScore')}
                     </Text>
                     <View className="flex-row items-center justify-between mb-4">
                         <View className="flex-row items-center">
@@ -155,9 +158,9 @@ const TaskAnalytics: React.FC<TaskAnalyticsProps> = ({
                         </View>
                         <View className={`px-3 py-1 rounded-full ${getQualityBgColor(metrics.qualityScore)}`}>
                             <Text className={`text-sm font-semibold ${getQualityColor(metrics.qualityScore)}`}>
-                                {metrics.qualityScore >= 4.5 ? 'Excellent' :
-                                    metrics.qualityScore >= 3.5 ? 'Good' :
-                                        metrics.qualityScore >= 2.5 ? 'Average' : 'Needs Improvement'}
+                                {metrics.qualityScore >= 4.5 ? t('qualityExcellent') :
+                                    metrics.qualityScore >= 3.5 ? t('qualityGood') :
+                                        metrics.qualityScore >= 2.5 ? t('qualityAverage') : t('qualityNeedsImprovement')}
                             </Text>
                         </View>
                     </View>
@@ -165,19 +168,19 @@ const TaskAnalytics: React.FC<TaskAnalyticsProps> = ({
                     {/* Quality Breakdown */}
                     <View className="space-y-3">
                         <ProgressBar
-                            label="5 Stars"
+                            label={t('quality5Stars')}
                             value={Math.round(metrics.qualityScore * 20)} // Approximate distribution
                             maxValue={100}
                             color="bg-green-600"
                         />
                         <ProgressBar
-                            label="4 Stars"
+                            label={t('quality4Stars')}
                             value={Math.round((5 - metrics.qualityScore) * 15)}
                             maxValue={100}
                             color="bg-yellow-600"
                         />
                         <ProgressBar
-                            label="3 Stars or below"
+                            label={t('quality3StarsAndBelow')}
                             value={Math.round((5 - metrics.qualityScore) * 10)}
                             maxValue={100}
                             color="bg-red-600"
@@ -189,7 +192,7 @@ const TaskAnalytics: React.FC<TaskAnalyticsProps> = ({
                 {metrics.monthlyStats && metrics.monthlyStats.length > 0 && (
                     <View className="bg-white rounded-xl p-6 mb-6 shadow-sm">
                         <Text className="text-lg font-semibold text-slate-900 mb-4">
-                            Monthly Performance
+                            {t('monthlyPerformanceHistory')}
                         </Text>
                         <ScrollView horizontal showsHorizontalScrollIndicator={false}>
                             <View className="flex-row space-x-4">
@@ -200,19 +203,19 @@ const TaskAnalytics: React.FC<TaskAnalyticsProps> = ({
                                         </Text>
                                         <View className="space-y-2">
                                             <View className="flex-row justify-between">
-                                                <Text className="text-xs text-slate-600">Completed</Text>
+                                                <Text className="text-xs text-slate-600">{t('dashboardTasksCompleted')}</Text>
                                                 <Text className="text-xs font-semibold text-green-600">
                                                     {month.tasksCompleted}
                                                 </Text>
                                             </View>
                                             <View className="flex-row justify-between">
-                                                <Text className="text-xs text-slate-600">Avg Time</Text>
+                                                <Text className="text-xs text-slate-600">{t('avgTime')}</Text>
                                                 <Text className="text-xs font-semibold text-slate-900">
                                                     {formatTime(month.averageCompletionTime)}
                                                 </Text>
                                             </View>
                                             <View className="flex-row justify-between">
-                                                <Text className="text-xs text-slate-600">Quality</Text>
+                                                <Text className="text-xs text-slate-600">{t('quality')}</Text>
                                                 <Text className={`text-xs font-semibold ${getQualityColor(month.qualityScore)}`}>
                                                     {month.qualityScore.toFixed(1)}
                                                 </Text>
@@ -228,7 +231,7 @@ const TaskAnalytics: React.FC<TaskAnalyticsProps> = ({
                 {/* Performance Insights */}
                 <View className="bg-white rounded-xl p-6 shadow-sm">
                     <Text className="text-lg font-semibold text-slate-900 mb-4">
-                        Performance Insights
+                        {t('performanceInsights')}
                     </Text>
 
                     <View className="space-y-4">
@@ -237,14 +240,14 @@ const TaskAnalytics: React.FC<TaskAnalyticsProps> = ({
                             <Ionicons name="bulb" size={20} color="#3b82f6" />
                             <View className="ml-3 flex-1">
                                 <Text className="text-sm font-semibold text-blue-900 mb-1">
-                                    Response Time
+                                    {t('responseTimeInsightTitle')}
                                 </Text>
                                 <Text className="text-sm text-blue-700">
                                     {metrics.averageResponseTime < 3600000 // Less than 1 hour
-                                        ? "Excellent response time! You're quick to start tasks."
+                                        ? t('responseTimeInsightExcellent')
                                         : metrics.averageResponseTime < 7200000 // Less than 2 hours
-                                            ? "Good response time. Consider starting tasks even faster."
-                                            : "Response time could be improved. Try to start tasks sooner."
+                                            ? t('responseTimeInsightGood')
+                                            : t('responseTimeInsightNeedsImprovement')
                                     }
                                 </Text>
                             </View>
@@ -255,14 +258,14 @@ const TaskAnalytics: React.FC<TaskAnalyticsProps> = ({
                             <Ionicons name="checkmark-circle" size={20} color="#22c55e" />
                             <View className="ml-3 flex-1">
                                 <Text className="text-sm font-semibold text-green-900 mb-1">
-                                    Completion Rate
+                                    {t('completionRateInsightTitle')}
                                 </Text>
                                 <Text className="text-sm text-green-700">
                                     {metrics.completionRate >= 90
-                                        ? "Outstanding completion rate! Keep up the great work."
+                                        ? t('completionRateInsightExcellent')
                                         : metrics.completionRate >= 75
-                                            ? "Good completion rate. Focus on finishing assigned tasks."
-                                            : "Completion rate needs improvement. Try to complete more tasks."
+                                            ? t('completionRateInsightGood')
+                                            : t('completionRateInsightNeedsImprovement')
                                     }
                                 </Text>
                             </View>
@@ -273,14 +276,14 @@ const TaskAnalytics: React.FC<TaskAnalyticsProps> = ({
                             <Ionicons name="star" size={20} color="#f59e0b" />
                             <View className="ml-3 flex-1">
                                 <Text className="text-sm font-semibold text-yellow-900 mb-1">
-                                    Quality Score
+                                    {t('qualityScoreInsightTitle')}
                                 </Text>
                                 <Text className="text-sm text-yellow-700">
                                     {metrics.qualityScore >= 4.5
-                                        ? "Excellent quality! Your work consistently meets high standards."
+                                        ? t('qualityScoreInsightExcellent')
                                         : metrics.qualityScore >= 3.5
-                                            ? "Good quality. Focus on maintaining high standards."
-                                            : "Quality could be improved. Review feedback and adjust your approach."
+                                            ? t('qualityScoreInsightGood')
+                                            : t('qualityScoreInsightNeedsImprovement')
                                     }
                                 </Text>
                             </View>

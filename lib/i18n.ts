@@ -16,8 +16,12 @@ const resources = {
       submit: "Submit",
       confirm: "Confirm",
       error: "Error",
+      success: "Success",
+      loading: "Loading...",
       upload: "Upload",
       clear: "Clear",
+      alertSuccess: "Success",
+      notAvailable: "N/A",
 
       // =================================================================
       // 2. Auth Screens (Login, Register)
@@ -49,6 +53,9 @@ const resources = {
       creatingAccount: "Creating Account...",
       createAccount: "Create Account",
       alreadyHaveAccount: "Already have an account? ",
+      forgotPassword: "Forgot Password?",
+      dontHaveAccount: "Don't have an account?",
+      signInOrRegister: "Sign In or Register",
 
       // Worker-specific auth translations
       workerLoginWelcome: "Welcome Back, Worker",
@@ -73,16 +80,25 @@ const resources = {
       dashboardLocationError: "Location error: {{error}}",
       dashboardQuickActions: "Quick Actions",
       dashboardViewAssignedTasks: "View Assigned Tasks",
-      dashboardActiveTasks: "Active Tasks",
-      dashboardMyTasks: "My Tasks",
+      dashboardNotifications: "Notifications",
+      dashboardMyProfile: "My Profile",
+      dashboardTaskOverview: "Task Overview",
+      dashboardTotalTasks: "Total Tasks",
+      dashboardTasksActive: "Active",
+      dashboardTasksPending: "Pending",
+      dashboardAlerts: "Alerts",
+      dashboardHighPriorityTasks: "high priority tasks require attention.",
+      dashboardOverdueTasks: "tasks are overdue.",
+      dashboardRecentTasks: "Recent Tasks",
+      dashboardTasksCompleted: "Completed",
       dashboardPerformanceSummary: "Performance Summary",
-      dashboardTasksCompleted: "Tasks Completed",
-      dashboardTasksActive: "Active Tasks",
-      dashboardTasksPending: "Pending Tasks",
+      dashboardCompletionRate: "Completion Rate",
+      dashboardTasksInProgress: "In Progress",
       dashboardJoinAsWorker: "Join as Worker",
       dashboardJoinAsWorkerSubtext:
         "Sign in or create a worker account to access your assigned tasks and track your performance.",
       dashboardSignInOrRegister: "Sign In or Register",
+      
       // Reports
       reportsTitle: "My Reports",
       reportsLoading: "Loading reports...",
@@ -96,11 +112,21 @@ const resources = {
       reportsMockAddress: "Tap the + button to submit your first report.",
       reportsButtonMarkAsSolved: "Mark as Solved",
       reportsButtonDelete: "Delete",
+
       // Notifications
       notificationsTitle: "Notifications",
       notificationsSubtitle: "Stay updated on reports and alerts",
       notificationUpdateOnReport: "Update on Report #{{reportId}}",
       noNotifications: "No notifications yet.",
+      notificationTaskAssigned: "You have been assigned a new task for Report #{{taskId}}.",
+      notificationTaskDueSoon: "Task for Report #{{taskId}} is due soon.",
+      notificationTaskOverdue: "Task for Report #{{taskId}} is overdue.",
+      noNotificationsDescription: "You're all caught up! New notifications will appear here.",
+      noNotificationsForFilter: "No notifications found for the '{{filter}}' filter.",
+      notificationsFilterAll: "All",
+      notificationsFilterTasks: "Tasks",
+      notificationsFilterAdmin: "Admin",
+
       // Profile
       profileTitle: "Profile",
       profileSubtitle: "Manage your account and preferences",
@@ -109,13 +135,42 @@ const resources = {
       resolved: "Resolved",
       pending: "Pending",
       badges: "Badges",
-      notifications: "Notifications",
       language: "Language",
       aboutUs: "About Us",
       helpSupport: "Help & Support",
       privacyPolicy: "Privacy Policy",
       signOut: "Sign Out",
+      loadingProfile: "Loading profile...",
+      loadingUserData: "Loading user data...",
+      profileJoinCommunity: "Join the Community",
+      profileJoinCommunitySubtext: "Sign in to track your impact and manage your profile.",
 
+      // Worker Profile
+      workerProfileSubtitle: "Manage your performance, settings, and personal info.",
+      workerPerformance: "Performance Overview",
+      totalTasks: "Total Tasks",
+      tasksCompleted: "Completed",
+      tasksActive: "Active / Pending",
+      completionRate: "Completion Rate",
+      averageResponseTime: "Avg. Response Time",
+      qualityScore: "Quality Score",
+      monthlyPerformance: "Monthly Performance",
+      performanceChartComingSoon: "Performance chart coming soon.",
+      workLocation: "Work Location",
+      workSchedule: "Work Schedule",
+      termsOfService: "Terms of Service",
+      workerIdLabel: "ID: {{id}}",
+
+      // Badges
+      badgeUnlocked: "UNLOCKED",
+      badgeTasksRequired_one: "{{count}} task",
+      badgeTasksRequired_other: "{{count}} tasks",
+      badgeFirstTask: "First Task",
+      badgeReliableWorker: "Reliable Worker",
+      badgeEfficientSolver: "Efficient Solver",
+      badgeExpertTechnician: "Expert Technician",
+      badgeCityGuardian: "City Guardian",
+      
       // =================================================================
       // 4. Report Creation Flow (Create, Camera, Audio)
       // =================================================================
@@ -174,6 +229,8 @@ const resources = {
       audioNoteRecorded: "Voice note recorded.",
       audioPlay: "Play",
       audioRerecord: "Re-record",
+      audioBack: "Back",
+      audioNext: "Next",
 
       // =================================================================
       // 5. Report Details Screen
@@ -211,6 +268,10 @@ const resources = {
       reportsStatusInProgress: "In Progress",
       reportsStatusResolved: "Resolved",
       reportsStatusClosed: "Closed",
+      statusReported: "Reported",
+      statusInProgress: "In Progress",
+      statusResolved: "Resolved",
+      statusClosed: "Closed",
       // Task Statuses
       task_status_pending: "Pending",
       task_status_pending_desc: "Task assigned but not yet started",
@@ -266,6 +327,15 @@ const resources = {
       priority_High_desc: "Requires prompt attention.",
       priority_Critical_label: "Critical",
       priority_Critical_desc: "Urgent safety hazards.",
+      priorityLow: "Low",
+      priorityMedium: "Medium",
+      priorityHigh: "High",
+      priorityCritical: "Critical",
+      // Category Display Keys
+      categoryPothole: "Pothole",
+      categoryStreetlight: "Streetlight",
+      categoryWaste: "Waste Management",
+      categorySubcategoryPair: "{{category}} → {{subcategory}}",
       // Templates
       template_pothole_title: "Pothole",
       template_pothole_desc: "There is a large pothole at this location.",
@@ -279,6 +349,7 @@ const resources = {
       // =================================================================
       // 8. Validation & Alerts
       // =================================================================
+      validationError: "Validation Error",
       alertLoginFailedTitle: "Login Failed",
       alertLoginFailedMessage:
         "Invalid credentials. Please check your email and password.",
@@ -317,6 +388,8 @@ const resources = {
       validation_selectSubcategory: "Please select a subcategory",
       validation_addPhoto: "Please add at least one photo",
       validation_selectLocation: "Please select a location",
+      validation_titleLength: "Title must be at least 5 characters.",
+      validation_descLength: "Description must be at least 10 characters.",
       errorEmailRequired: "Email is required",
       errorEmailInvalid: "Please enter a valid email",
       errorPasswordRequired: "Password is required",
@@ -328,7 +401,17 @@ const resources = {
       errorNameLength: "Name must be at least 2 characters",
       errorPhoneRequired: "Phone number is required",
       errorPhoneInvalid: "Please enter a valid phone number",
-
+      noContactInfo: "No contact information available for the reporter.",
+      completionNotesRequired: "Completion notes are required.",
+      beforePhotosRequired: "At least one 'Before' photo is required.",
+      afterPhotosRequired: "At least one 'After' photo is required.",
+      alertPrefUpdateError: "Could not update your preferences. Please try again.",
+      alertUserNotAuth: "User not authenticated.",
+      alertPasswordsNoMatch: "Passwords do not match.",
+      alertNameUpdateSuccess: "Your name has been updated.",
+      alertPasswordUpdateSuccess: "Your password has been updated.",
+      alertProfileUpdateError: "Could not update your profile. Please try again later.",
+      
       // =================================================================
       // 9. Location Screen
       // =================================================================
@@ -429,6 +512,175 @@ const resources = {
       camera_errorMessage: "Failed to take photo. Please try again.",
       camera_guidelineText: "Position the issue within the frame",
       camera_instructionText: "Tap to capture photo",
+      
+      // =================================================================
+      // 16. Time Formatting
+      // =================================================================
+      justNow: "just now",
+      minutesAgo_one: "{{count}} minute ago",
+      minutesAgo_other: "{{count}} minutes ago",
+      hoursAgo_one: "{{count}} hour ago",
+      hoursAgo_other: "{{count}} hours ago",
+      daysAgo_one: "{{count}} day ago",
+      daysAgo_other: "{{count}} days ago",
+
+      // =================================================================
+      // 17. Task Screens (List, Details, Completion)
+      // =================================================================
+      tasksTitle: "My Tasks",
+      tasksSubtitle: "View and manage your assigned tasks",
+      tasksSearchPlaceholder: "Search by ID, title, or address...",
+      tasksStatusAll: "All",
+      tasksLoading: "Loading your tasks...",
+      tasksErrorTitle: "Failed to Load Tasks",
+      tasksErrorBody: "There was an issue retrieving your tasks. Please check your connection and try again.",
+      tasksSignInRequiredTitle: "Sign In Required",
+      tasksSignInRequiredBody: "Please sign in to view your assigned tasks.",
+      tasksShowingResults_one: "Showing {{count}} result",
+      tasksShowingResults_other: "Showing {{count}} results",
+      taskPriorityLabel: "{{priority}} Priority",
+      taskCategoryLabel: "Category",
+      taskStart: "Start Task",
+      taskStartTitle: "Start Task",
+      taskStartMessage: "This will change the task status to 'Active'. Proceed?",
+      taskDetailsFetchError: "Could not fetch task details. Please try again.",
+      taskDetailsLoading: "Loading task details...",
+      taskDetailsNotFound: "Task details not found.",
+      taskAssignedTo: "Assignment Information",
+      assignedAtLabel: "Assigned At: {{date}}",
+      dueDateLabel: "Due Date: {{date}}",
+      taskActions: "Task Actions",
+      startTask: "Start Task",
+      completeTask: "Complete Task",
+      rejectTask: "Reject Task",
+      callReporter: "Call Reporter",
+      smsReporter: "Message Reporter",
+      taskHistory: "Task History",
+      taskComments: "Comments & Updates",
+      taskNotAccessible: "This task is not accessible or has already been completed.",
+      beforePhotos: "Before Photos",
+      beforePhotosDescription: "Please upload at least one photo showing the issue before you started working.",
+      beforePhotoCaption: "Before photo {{count}}",
+      afterPhotos: "After Photos",
+      afterPhotosDescription: "Please upload at least one photo showing the completed work.",
+      afterPhotoCaption: "After photo {{count}}",
+      completionNotes: "Completion Notes",
+      completionNotesPlaceholder: "Describe the work you performed, materials used, etc.",
+      submitting: "Submitting...",
+      submitCompletion: "Submit Completion",
+      taskCompletedByWorker: "Task marked as completed by worker {{workerName}}.",
+      taskCompletedSuccessfully: "Task has been successfully marked as completed.",
+      taskCompletionError: "There was an error submitting the task completion. Please try again.",
+      eventLogReportCreated: "Report created successfully.",
+
+      // =================================================================
+      // 18. Mock Data
+      // =================================================================
+      mockTaskTitle: "Welcome! This is a mock task.",
+      mockTaskDescription: "This is a sample task to show you how the task screen works. You can view task details, start tasks, and complete them.",
+      mockTaskAddress: "Your City, Your State",
+      mockTaskCategoryMain: "General",
+      mockTaskCategorySub: "Other",
+      mockResponseTime: "2.3 hrs",
+      mockQualityScore: "4.7/5.0",
+      mockWorkLocation: "Downtown Area",
+      mockWorkSchedule: "9 AM - 6 PM",
+
+      // =================================================================
+      // 19. Task & Component Specifics
+      // =================================================================
+      // TaskCard
+      timeRemainingOverdue: "Overdue",
+      timeRemainingDays_one: "{{count}}d left",
+      timeRemainingDays_other: "{{count}}d left",
+      timeRemainingHours_one: "{{count}}h left",
+      timeRemainingHours_other: "{{count}}h left",
+      timeRemainingDueSoon: "Due soon",
+      reporterAnonymous: "Anonymous",
+      reporterUnknown: "Unknown",
+      taskAssignedOn: "Assigned {{date}}",
+      photosCount_one: "{{count}} photo",
+      photosCount_other: "{{count}} photos",
+      start: "Start",
+      complete: "Complete",
+      reject: "Reject",
+      createdOn: "Created: {{date}}",
+      updatedOn: "Updated: {{date}}",
+      // TaskAnalytics
+      timeHoursMinutes: "{{hours}}h {{minutes}}m",
+      timeMinutes: "{{minutes}}m",
+      analyticsTitle: "Performance Analytics",
+      analyticsKeyMetrics: "Key Metrics",
+      analyticsTasksCompleted: "Tasks Completed",
+      analyticsPeriod: "This {{period}}",
+      analyticsSuccessRate: "Success rate",
+      analyticsAvgResponse: "Avg Response",
+      analyticsTimeToStart: "Time to start",
+      analyticsAvgCompletion: "Avg Completion",
+      analyticsTimeToFinish: "Time to finish",
+      qualityExcellent: "Excellent",
+      qualityGood: "Good",
+      qualityAverage: "Average",
+      qualityNeedsImprovement: "Needs Improvement",
+      quality5Stars: "5 Stars",
+      quality4Stars: "4 Stars",
+      quality3StarsAndBelow: "3 Stars or below",
+      monthlyPerformanceHistory: "Monthly Performance",
+      avgTime: "Avg Time",
+      quality: "Quality",
+      performanceInsights: "Performance Insights",
+      responseTimeInsightTitle: "Response Time",
+      responseTimeInsightExcellent: "Excellent response time! You're quick to start tasks.",
+      responseTimeInsightGood: "Good response time. Consider starting tasks even faster.",
+      responseTimeInsightNeedsImprovement: "Response time could be improved. Try to start tasks sooner.",
+      completionRateInsightTitle: "Completion Rate",
+      completionRateInsightExcellent: "Outstanding completion rate! Keep up the great work.",
+      completionRateInsightGood: "Good completion rate. Focus on finishing assigned tasks.",
+      completionRateInsightNeedsImprovement: "Completion rate needs improvement. Try to complete more tasks.",
+      qualityScoreInsightTitle: "Quality Score",
+      qualityScoreInsightExcellent: "Excellent quality! Your work consistently meets high standards.",
+      qualityScoreInsightGood: "Good quality. Focus on maintaining high standards.",
+      qualityScoreInsightNeedsImprovement: "Quality could be improved. Review feedback and adjust your approach.",
+      // CompletionForm
+      cameraRollPermissionRequired: "Camera roll permissions are required to upload photos.",
+      imagePickError: "Failed to pick image. Please try again.",
+      cameraPermissionRequired: "Camera permissions are required to take photos.",
+      takePhotoError: "Failed to take photo. Please try again.",
+      completionPhotosRequired: "At least one photo is required to complete the task.",
+      qualityRatingInvalid: "Quality rating must be between 1 and 5.",
+      qualityRatingTitle: "Quality Rating",
+      qualityRatingDescription: "How would you rate the quality of your work?",
+      photosTitle: "Photos",
+      photosDescription: "Upload photos showing the completed work (required).",
+      gallery: "Gallery",
+      completing: "Completing...",
+      // RejectionForm
+      rejectionEvidenceCaption: "Rejection evidence {{count}}",
+      rejectionReasonRequired: "Please select a rejection reason.",
+      rejectionNotesRequired: "Rejection explanation is required.",
+      rejectionPhotosRequired: "At least one photo is required to reject the task.",
+      taskRejectedByWorker: "Task rejected by worker {{workerName}} due to: {{reason}}.",
+      taskRejectedSuccessfully: "Task has been successfully rejected.",
+      taskRejectionError: "There was an error rejecting the task. Please try again.",
+      rejectTaskDescription: "Please provide a reason and evidence for rejecting this task.",
+      rejectionReasonTitle: "Reason for Rejection",
+      rejectionExplanationTitle: "Explanation",
+      rejectionExplanationDescription: "Provide a detailed explanation for rejecting this task.",
+      rejectionNotesPlaceholder: "Explain why this task cannot be completed...",
+      evidencePhotosTitle: "Evidence Photos",
+      evidencePhotosDescription: "Upload photos showing why this task cannot be completed (required).",
+      important: "Important",
+      rejectionWarning: "Task rejection will notify supervisors and may require approval. Please ensure your reason and evidence are accurate.",
+      rejecting: "Rejecting...",
+      submitRejection: "Submit Rejection",
+      task_rejection_reason_no_access: "No Access to Location",
+      task_rejection_reason_no_access_desc: "Cannot physically access the reported location due to barriers.",
+      task_rejection_reason_incorrect_info: "Incorrect Information",
+      task_rejection_reason_incorrect_info_desc: "The report details are inaccurate or the issue does not exist.",
+      task_rejection_reason_unsafe: "Unsafe Conditions",
+      task_rejection_reason_unsafe_desc: "It is unsafe to proceed with the task at this time.",
+      task_rejection_reason_other: "Other",
+      task_rejection_reason_other_desc: "Please provide specific details in the explanation below.",
     },
   },
   hi: {
@@ -445,8 +697,12 @@ const resources = {
       submit: "सबमिट करें",
       confirm: "पुष्टि करें",
       error: "त्रुटि",
+      success: "सफलता",
+      loading: "लोड हो रहा है...",
       upload: "अपलोड करें",
       clear: "साफ़ करें",
+      alertSuccess: "सफलता",
+      notAvailable: "लागू नहीं",
 
       // =================================================================
       // 2. Auth Screens (Login, Register)
@@ -478,7 +734,10 @@ const resources = {
       creatingAccount: "खाता बनाया जा रहा है...",
       createAccount: "खाता बनाएं",
       alreadyHaveAccount: "पहले से ही एक खाता है? ",
-
+      forgotPassword: "पासवर्ड भूल गए?",
+      dontHaveAccount: "क्या आपका खाता नहीं है?",
+      signInOrRegister: "साइन इन या रजिस्टर करें",
+      
       // Worker-specific auth translations
       workerLoginWelcome: "वापसी पर स्वागत है, कार्यकर्ता",
       workerLoginSubtext: "अपने सौंपे गए कार्यों तक पहुँच के लिए साइन इन करें",
@@ -490,10 +749,7 @@ const resources = {
       namePlaceholder: "अपना पूरा नाम दर्ज करें",
       registerButton: "कार्यकर्ता के रूप में पंजीकरण करें",
       registering: "पंजीकरण हो रहा है...",
-
-      // =================================================================
-      // 3. Main Tabs (Home, Reports, Notifications, Profile)
-      // =================================================================
+      
       // =================================================================
       // 3. Main Tabs (Home, Reports, Notifications, Profile)
       // =================================================================
@@ -505,16 +761,25 @@ const resources = {
       dashboardLocationError: "स्थान त्रुटि: {{error}}",
       dashboardQuickActions: "त्वरित कार्रवाइयां",
       dashboardViewAssignedTasks: "सौंपे गए कार्य देखें",
-      dashboardActiveTasks: "सक्रिय कार्य",
-      dashboardMyTasks: "मेरे कार्य",
+      dashboardNotifications: "सूचनाएं",
+      dashboardMyProfile: "मेरी प्रोफाइल",
+      dashboardTaskOverview: "कार्य अवलोकन",
+      dashboardTotalTasks: "कुल कार्य",
+      dashboardTasksActive: "सक्रिय",
+      dashboardTasksPending: "लंबित",
+      dashboardAlerts: "चेतावनी",
+      dashboardHighPriorityTasks: "उच्च प्राथमिकता वाले कार्यों पर ध्यान देने की आवश्यकता है।",
+      dashboardOverdueTasks: "कार्य अतिदेय हैं।",
+      dashboardRecentTasks: "हाल के कार्य",
+      dashboardTasksCompleted: "पूर्ण",
       dashboardPerformanceSummary: "प्रदर्शन सारांश",
-      dashboardTasksCompleted: "पूर्ण कार्य",
-      dashboardTasksActive: "सक्रिय कार्य",
-      dashboardTasksPending: "लंबित कार्य",
+      dashboardCompletionRate: "समापन दर",
+      dashboardTasksInProgress: "प्रगति में",
       dashboardJoinAsWorker: "कार्यकर्ता के रूप में शामिल हों",
       dashboardJoinAsWorkerSubtext:
         "अपने सौंपे गए कार्यों तक पहुँच प्राप्त करने और अपने प्रदर्शन को ट्रैक करने के लिए साइन इन करें या एक कार्यकर्ता खाता बनाएँ।",
       dashboardSignInOrRegister: "साइन इन या पंजीकरण करें",
+
       // Reports
       reportsTitle: "मेरी रिपोर्ट",
       reportsLoading: "रिपोर्ट लोड हो रही हैं...",
@@ -528,11 +793,21 @@ const resources = {
       reportsMockAddress: "अपनी पहली रिपोर्ट सबमिट करने के लिए + बटन पर टैप करें।",
       reportsButtonMarkAsSolved: "समाधान के रूप में चिह्नित करें",
       reportsButtonDelete: "हटाएं",
+
       // Notifications
       notificationsTitle: "सूचनाएं",
       notificationsSubtitle: "रिपोर्ट और अलर्ट पर अपडेट रहें",
       notificationUpdateOnReport: "रिपोर्ट #{{reportId}} पर अपडेट",
       noNotifications: "अभी तक कोई सूचना नहीं है।",
+      notificationTaskAssigned: "आपको रिपोर्ट #{{taskId}} के लिए एक नया कार्य सौंपा गया है।",
+      notificationTaskDueSoon: "रिपोर्ट #{{taskId}} के लिए कार्य जल्द ही देय है।",
+      notificationTaskOverdue: "रिपोर्ट #{{taskId}} के लिए कार्य अतिदेय है।",
+      noNotificationsDescription: "आप पूरी तरह से अपडेट हैं! नई सूचनाएं यहां दिखाई देंगी।",
+      noNotificationsForFilter: "'{{filter}}' फ़िल्टर के लिए कोई सूचना नहीं मिली।",
+      notificationsFilterAll: "सभी",
+      notificationsFilterTasks: "कार्य",
+      notificationsFilterAdmin: "एडमिन",
+      
       // Profile
       profileTitle: "प्रोफ़ाइल",
       profileSubtitle: "अपना खाता और प्राथमिकताएँ प्रबंधित करें",
@@ -546,6 +821,36 @@ const resources = {
       helpSupport: "सहायता और समर्थन",
       privacyPolicy: "गोपनीयता नीति",
       signOut: "साइन आउट करें",
+      loadingProfile: "प्रोफ़ाइल लोड हो रही है...",
+      loadingUserData: "उपयोगकर्ता डेटा लोड हो रहा है...",
+      profileJoinCommunity: "समुदाय में शामिल हों",
+      profileJoinCommunitySubtext: "अपने प्रभाव को ट्रैक करने और अपनी प्रोफ़ाइल प्रबंधित करने के लिए साइन इन करें।",
+      
+      // Worker Profile
+      workerProfileSubtitle: "अपने प्रदर्शन, सेटिंग्स और व्यक्तिगत जानकारी का प्रबंधन करें।",
+      workerPerformance: "प्रदर्शन का अवलोकन",
+      totalTasks: "कुल कार्य",
+      tasksCompleted: "पूर्ण किए गए कार्य",
+      tasksActive: "सक्रिय / लंबित",
+      completionRate: "पूर्णता दर",
+      averageResponseTime: "औसत प्रतिक्रिया समय",
+      qualityScore: "गुणवत्ता स्कोर",
+      monthlyPerformance: "मासिक प्रदर्शन",
+      performanceChartComingSoon: "प्रदर्शन चार्ट जल्द ही आ रहा है।",
+      workLocation: "कार्य स्थल",
+      workSchedule: "कार्य अनुसूची",
+      termsOfService: "सेवा की शर्तें",
+      workerIdLabel: "आईडी: {{id}}",
+
+      // Badges
+      badgeUnlocked: "अनलॉक किया गया",
+      badgeTasksRequired_one: "{{count}} कार्य",
+      badgeTasksRequired_other: "{{count}} कार्य",
+      badgeFirstTask: "पहला कार्य",
+      badgeReliableWorker: "विश्वसनीय कार्यकर्ता",
+      badgeEfficientSolver: "कुशल समाधानकर्ता",
+      badgeExpertTechnician: "विशेषज्ञ तकनीशियन",
+      badgeCityGuardian: "शहर का संरक्षक",
 
       // =================================================================
       // 4. Report Creation Flow (Create, Camera, Audio)
@@ -606,6 +911,8 @@ const resources = {
       audioNoteRecorded: "वॉयस नोट रिकॉर्ड हो गया।",
       audioPlay: "चलाएं",
       audioRerecord: "फिर से रिकॉर्ड करें",
+      audioBack: "वापस",
+      audioNext: "अगला",
 
       // =================================================================
       // 5. Report Details Screen
@@ -614,7 +921,7 @@ const resources = {
       reportDetailsNotFound: "रिपोर्ट नहीं मिली।",
       reportDetailsHistory: "इतिहास",
       reportDetailsComments: "टिप्पणियाँ",
-
+      
       // =================================================================
       // 6. Modals (Edit Profile, Badges, Language, Emergency)
       // =================================================================
@@ -633,7 +940,7 @@ const resources = {
       emergency_title: "आपातकालीन प्राथमिकता",
       emergency_body:
         "आपातकालीन रिपोर्ट तत्काल सुरक्षा खतरों के लिए हैं जिनके लिए तत्काल प्रतिक्रिया की आवश्यकता होती है। क्या आप निश्चित हैं कि इस मुद्दे पर आपातकालीन ध्यान देने की आवश्यकता है?",
-
+      
       // =================================================================
       // 7. Constants (Categories, Priorities, Templates, Statuses)
       // =================================================================
@@ -643,6 +950,10 @@ const resources = {
       reportsStatusInProgress: "प्रगति में है",
       reportsStatusResolved: "समाधान हो गया",
       reportsStatusClosed: "बंद",
+      statusReported: "रिपोर्ट किया गया",
+      statusInProgress: "प्रगति में है",
+      statusResolved: "समाधान हो गया",
+      statusClosed: "बंद",
       // Task Statuses
       task_status_pending: "लंबित",
       task_status_pending_desc: "कार्य सौंपा गया लेकिन अभी तक शुरू नहीं हुआ",
@@ -698,6 +1009,15 @@ const resources = {
       priority_High_desc: "शीघ्र ध्यान देने की आवश्यकता है।",
       priority_Critical_label: "गंभीर",
       priority_Critical_desc: "तत्काल सुरक्षा संबंधी खतरे।",
+      priorityLow: "कम",
+      priorityMedium: "मध्यम",
+      priorityHigh: "उच्च",
+      priorityCritical: "अत्यंत महत्वपूर्ण",
+      // Category Display Keys
+      categoryPothole: "गड्ढा",
+      categoryStreetlight: "स्ट्रीट लाइट",
+      categoryWaste: "कचरा प्रबंधन",
+      categorySubcategoryPair: "{{category}} → {{subcategory}}",
       // Templates
       template_pothole_title: "गड्ढा",
       template_pothole_desc: "इस स्थान पर एक बड़ा गड्ढा है।",
@@ -711,6 +1031,7 @@ const resources = {
       // =================================================================
       // 8. Validation & Alerts
       // =================================================================
+      validationError: "सत्यापन त्रुटि",
       alertLoginFailedTitle: "लॉगिन विफल",
       alertLoginFailedMessage:
         "अमान्य क्रेडेंशियल। कृपया अपना ईमेल और पासवर्ड जांचें।",
@@ -748,6 +1069,8 @@ const resources = {
       validation_selectSubcategory: "कृपया एक उपश्रेणी चुनें",
       validation_addPhoto: "कृपया कम से कम एक तस्वीर जोड़ें",
       validation_selectLocation: "कृपया एक स्थान चुनें",
+      validation_titleLength: "शीर्षक कम से कम 5 अक्षरों का होना चाहिए।",
+      validation_descLength: "विवरण कम से कम 10 अक्षरों का होना चाहिए।",
       errorEmailRequired: "ईमेल आवश्यक है",
       errorEmailInvalid: "कृपया एक वैध ईमेल दर्ज करें",
       errorPasswordRequired: "पासवर्ड आवश्यक है",
@@ -759,7 +1082,17 @@ const resources = {
       errorNameLength: "नाम कम से कम 2 अक्षरों का होना चाहिए",
       errorPhoneRequired: "फ़ोन नंबर आवश्यक है",
       errorPhoneInvalid: "कृपया एक वैध फ़ोन नंबर दर्ज करें",
-
+      noContactInfo: "रिपोर्टर के लिए कोई संपर्क जानकारी उपलब्ध नहीं है।",
+      completionNotesRequired: "समापन नोट्स आवश्यक हैं।",
+      beforePhotosRequired: "कम से कम एक 'पहले' की तस्वीर आवश्यक है।",
+      afterPhotosRequired: "कम से कम एक 'बाद' की तस्वीर आवश्यक है।",
+      alertPrefUpdateError: "आपकी प्राथमिकताएं अपडेट नहीं हो सकीं। कृपया पुनः प्रयास करें।",
+      alertUserNotAuth: "उपयोगकर्ता प्रमाणित नहीं है।",
+      alertPasswordsNoMatch: "पासवर्ड मेल नहीं खाते।",
+      alertNameUpdateSuccess: "आपका नाम अपडेट कर दिया गया है।",
+      alertPasswordUpdateSuccess: "आपका पासवर्ड अपडेट कर दिया गया है।",
+      alertProfileUpdateError: "आपकी प्रोफ़ाइल अपडेट नहीं हो सकी। कृपया बाद में पुनः प्रयास करें।",
+      
       // =================================================================
       // 9. Location Screen
       // =================================================================
@@ -779,7 +1112,7 @@ const resources = {
       location_modalLink: "जीपीएस निर्देशांक मानचित्र खोलें",
       location_alertInvalidCoordsTitle: "अमान्य निर्देशांक",
       location_alertInvalidCoordsBody: "कृपया मान्य अक्षांश (-90 से 90) और देशांतर (-180 से 180) दर्ज करें।",
-
+      
       // =================================================================
       // 10. About Us Screen
       // =================================================================
@@ -860,6 +1193,175 @@ const resources = {
       camera_errorMessage: "फ़ोटो लेने में विफल। कृपया पुन: प्रयास करें।",
       camera_guidelineText: "समस्या को फ्रेम के भीतर रखें",
       camera_instructionText: "फोटो खींचने के लिए टैप करें",
+
+      // =================================================================
+      // 16. Time Formatting
+      // =================================================================
+      justNow: "अभी-अभी",
+      minutesAgo_one: "{{count}} मिनट पहले",
+      minutesAgo_other: "{{count}} मिनट पहले",
+      hoursAgo_one: "{{count}} घंटा पहले",
+      hoursAgo_other: "{{count}} घंटे पहले",
+      daysAgo_one: "{{count}} दिन पहले",
+      daysAgo_other: "{{count}} दिन पहले",
+      
+      // =================================================================
+      // 17. Task Screens (List, Details, Completion)
+      // =================================================================
+      tasksTitle: "मेरे कार्य",
+      tasksSubtitle: "अपने सौंपे गए कार्यों को देखें और प्रबंधित करें",
+      tasksSearchPlaceholder: "आईडी, शीर्षक, या पते से खोजें...",
+      tasksStatusAll: "सभी",
+      tasksLoading: "आपके कार्य लोड हो रहे हैं...",
+      tasksErrorTitle: "कार्य लोड करने में विफल",
+      tasksErrorBody: "आपके कार्यों को पुनः प्राप्त करने में कोई समस्या थी। कृपया अपना कनेक्शन जांचें और पुनः प्रयास करें।",
+      tasksSignInRequiredTitle: "साइन इन आवश्यक है",
+      tasksSignInRequiredBody: "कृपया अपने सौंपे गए कार्यों को देखने के लिए साइन इन करें।",
+      tasksShowingResults_one: "{{count}} परिणाम दिखाया जा रहा है",
+      tasksShowingResults_other: "{{count}} परिणाम दिखाए जा रहे हैं",
+      taskPriorityLabel: "{{priority}} प्राथमिकता",
+      taskCategoryLabel: "श्रेणी",
+      taskStart: "कार्य शुरू करें",
+      taskStartTitle: "कार्य शुरू करें",
+      taskStartMessage: "यह कार्य की स्थिति को 'सक्रिय' में बदल देगा। आगे बढ़ें?",
+      taskDetailsFetchError: "कार्य विवरण प्राप्त नहीं हो सका। कृपया पुनः प्रयास करें।",
+      taskDetailsLoading: "कार्य विवरण लोड हो रहा है...",
+      taskDetailsNotFound: "कार्य विवरण नहीं मिला।",
+      taskAssignedTo: "असाइनमेंट जानकारी",
+      assignedAtLabel: "सौंपने की तिथि: {{date}}",
+      dueDateLabel: "नियत तारीख: {{date}}",
+      taskActions: "कार्य कार्रवाइयां",
+      startTask: "कार्य शुरू करें",
+      completeTask: "कार्य पूरा करें",
+      rejectTask: "कार्य अस्वीकार करें",
+      callReporter: "रिपोर्टर को कॉल करें",
+      smsReporter: "रिपोर्टर को संदेश भेजें",
+      taskHistory: "कार्य का इतिहास",
+      taskComments: "टिप्पणियाँ और अपडेट",
+      taskNotAccessible: "यह कार्य पहुंच योग्य नहीं है या पहले ही पूरा हो चुका है।",
+      beforePhotos: "पहले की तस्वीरें",
+      beforePhotosDescription: "कृपया काम शुरू करने से पहले समस्या दिखाते हुए कम से कम एक तस्वीर अपलोड करें।",
+      beforePhotoCaption: "पहले की तस्वीर {{count}}",
+      afterPhotos: "बाद की तस्वीरें",
+      afterPhotosDescription: "कृपया पूरा किया गया काम दिखाते हुए कम से कम एक तस्वीर अपलोड करें।",
+      afterPhotoCaption: "बाद की तस्वीर {{count}}",
+      completionNotes: "समापन नोट्स",
+      completionNotesPlaceholder: "आपके द्वारा किए गए कार्य, उपयोग की गई सामग्री आदि का वर्णन करें।",
+      submitting: "सबमिट हो रहा है...",
+      submitCompletion: "समापन सबमिट करें",
+      taskCompletedByWorker: "कार्य को कार्यकर्ता {{workerName}} द्वारा पूर्ण के रूप में चिह्नित किया गया।",
+      taskCompletedSuccessfully: "कार्य को सफलतापूर्वक पूर्ण के रूप में चिह्नित किया गया है।",
+      taskCompletionError: "कार्य समापन सबमिट करने में एक त्रुटि हुई। कृपया पुनः प्रयास करें।",
+      eventLogReportCreated: "रिपोर्ट सफलतापूर्वक बन गई।",
+      
+      // =================================================================
+      // 18. Mock Data
+      // =================================================================
+      mockTaskTitle: "स्वागत है! यह एक नमूना कार्य है।",
+      mockTaskDescription: "यह एक नमूना कार्य है जो आपको दिखाता है कि कार्य स्क्रीन कैसे काम करती है। आप कार्य विवरण देख सकते हैं, कार्य शुरू कर सकते हैं, और उन्हें पूरा कर सकते हैं।",
+      mockTaskAddress: "आपका शहर, आपका राज्य",
+      mockTaskCategoryMain: "सामान्य",
+      mockTaskCategorySub: "अन्य",
+      mockResponseTime: "२.३ घंटे",
+      mockQualityScore: "४.७/५.०",
+      mockWorkLocation: "डाउनटाउन क्षेत्र",
+      mockWorkSchedule: "सुबह ९ बजे - शाम ६ बजे",
+
+      // =================================================================
+      // 19. Task & Component Specifics
+      // =================================================================
+      // TaskCard
+      timeRemainingOverdue: "अतिदेय",
+      timeRemainingDays_one: "{{count}} दिन शेष",
+      timeRemainingDays_other: "{{count}} दिन शेष",
+      timeRemainingHours_one: "{{count}} घंटा शेष",
+      timeRemainingHours_other: "{{count}} घंटे शेष",
+      timeRemainingDueSoon: "जल्द ही देय",
+      reporterAnonymous: "गुमनाम",
+      reporterUnknown: "अज्ञात",
+      taskAssignedOn: "{{date}} को सौंपा गया",
+      photosCount_one: "{{count}} तस्वीर",
+      photosCount_other: "{{count}} तस्वीरें",
+      start: "शुरू करें",
+      complete: "पूर्ण करें",
+      reject: "अस्वीकार करें",
+      createdOn: "बनाया गया: {{date}}",
+      updatedOn: "अपडेट किया गया: {{date}}",
+      // TaskAnalytics
+      timeHoursMinutes: "{{hours}}घं {{minutes}}मि",
+      timeMinutes: "{{minutes}}मि",
+      analyticsTitle: "प्रदर्शन विश्लेषण",
+      analyticsKeyMetrics: "मुख्य मेट्रिक्स",
+      analyticsTasksCompleted: "पूर्ण किए गए कार्य",
+      analyticsPeriod: "इस {{period}}",
+      analyticsSuccessRate: "सफलता दर",
+      analyticsAvgResponse: "औसत प्रतिक्रिया",
+      analyticsTimeToStart: "शुरू करने का समय",
+      analyticsAvgCompletion: "औसत समापन",
+      analyticsTimeToFinish: "खत्म करने का समय",
+      qualityExcellent: "उत्कृष्ट",
+      qualityGood: "अच्छा",
+      qualityAverage: "औसत",
+      qualityNeedsImprovement: "सुधार की आवश्यकता है",
+      quality5Stars: "5 सितारे",
+      quality4Stars: "4 सितारे",
+      quality3StarsAndBelow: "3 सितारे या उससे कम",
+      monthlyPerformanceHistory: "मासिक प्रदर्शन",
+      avgTime: "औसत समय",
+      quality: "गुणवत्ता",
+      performanceInsights: "प्रदर्शन अंतर्दृष्टि",
+      responseTimeInsightTitle: "प्रतिक्रिया समय",
+      responseTimeInsightExcellent: "उत्कृष्ट प्रतिक्रिया समय! आप कार्यों को जल्दी शुरू करते हैं।",
+      responseTimeInsightGood: "अच्छा प्रतिक्रिया समय। कार्यों को और भी तेज़ी से शुरू करने पर विचार करें।",
+      responseTimeInsightNeedsImprovement: "प्रतिक्रिया समय में सुधार किया जा सकता है। कार्यों को जल्द शुरू करने का प्रयास करें।",
+      completionRateInsightTitle: "पूर्णता दर",
+      completionRateInsightExcellent: "उत्कृष्ट पूर्णता दर! बहुत अच्छा काम करते रहें।",
+      completionRateInsightGood: "अच्छी पूर्णता दर। सौंपे गए कार्यों को पूरा करने पर ध्यान दें।",
+      completionRateInsightNeedsImprovement: "पूर्णता दर में सुधार की आवश्यकता है। अधिक कार्यों को पूरा करने का प्रयास करें।",
+      qualityScoreInsightTitle: "गुणवत्ता स्कोर",
+      qualityScoreInsightExcellent: "उत्कृष्ट गुणवत्ता! आपका काम लगातार उच्च मानकों को पूरा करता है।",
+      qualityScoreInsightGood: "अच्छी गुणवत्ता। उच्च मानकों को बनाए रखने पर ध्यान दें।",
+      qualityScoreInsightNeedsImprovement: "गुणवत्ता में सुधार किया जा सकता है। प्रतिक्रिया की समीक्षा करें और अपने दृष्टिकोण को समायोजित करें।",
+      // CompletionForm
+      cameraRollPermissionRequired: "तस्वीरें अपलोड करने के लिए कैमरा रोल की अनुमति आवश्यक है।",
+      imagePickError: "छवि चुनने में विफल। कृपया पुन: प्रयास करें।",
+      cameraPermissionRequired: "तस्वीरें लेने के लिए कैमरे की अनुमति आवश्यक है।",
+      takePhotoError: "तस्वीर लेने में विफल। कृपया पुन: प्रयास करें।",
+      completionPhotosRequired: "कार्य को पूरा करने के लिए कम से कम एक तस्वीर आवश्यक है।",
+      qualityRatingInvalid: "गुणवत्ता रेटिंग 1 और 5 के बीच होनी चाहिए।",
+      qualityRatingTitle: "गुणवत्ता रेटिंग",
+      qualityRatingDescription: "आप अपने काम की गुणवत्ता को कैसे रेट करेंगे?",
+      photosTitle: "तस्वीरें",
+      photosDescription: "पूरा किया गया काम दिखाते हुए तस्वीरें अपलोड करें (आवश्यक)।",
+      gallery: "गैलरी",
+      completing: "पूरा हो रहा है...",
+      // RejectionForm
+      rejectionEvidenceCaption: "अस्वीकृति साक्ष्य {{count}}",
+      rejectionReasonRequired: "कृपया अस्वीकृति का कारण चुनें।",
+      rejectionNotesRequired: "अस्वीकृति का स्पष्टीकरण आवश्यक है।",
+      rejectionPhotosRequired: "कार्य को अस्वीकार करने के लिए कम से कम एक तस्वीर आवश्यक है।",
+      taskRejectedByWorker: "कार्यकर्ता {{workerName}} द्वारा कार्य अस्वीकार कर दिया गया: {{reason}}।",
+      taskRejectedSuccessfully: "कार्य सफलतापूर्वक अस्वीकार कर दिया गया है।",
+      taskRejectionError: "कार्य को अस्वीकार करने में एक त्रुटि हुई। कृपया पुनः प्रयास करें।",
+      rejectTaskDescription: "कृपया इस कार्य को अस्वीकार करने के लिए एक कारण और सबूत प्रदान करें।",
+      rejectionReasonTitle: "अस्वीकृति का कारण",
+      rejectionExplanationTitle: "स्पष्टीकरण",
+      rejectionExplanationDescription: "इस कार्य को अस्वीकार करने के लिए विस्तृत स्पष्टीकरण प्रदान करें।",
+      rejectionNotesPlaceholder: "बताएं कि यह कार्य क्यों पूरा नहीं किया जा सकता...",
+      evidencePhotosTitle: "सबूत तस्वीरें",
+      evidencePhotosDescription: "यह दिखाते हुए तस्वीरें अपलोड करें कि यह कार्य क्यों पूरा नहीं किया जा सकता (आवश्यक)।",
+      important: "महत्वपूर्ण",
+      rejectionWarning: "कार्य अस्वीकृति पर्यवेक्षकों को सूचित करेगी और अनुमोदन की आवश्यकता हो सकती है। कृपया सुनिश्चित करें कि आपका कारण और सबूत सटीक हैं।",
+      rejecting: "अस्वीकार हो रहा है...",
+      submitRejection: "अस्वीकृति सबमिट करें",
+      task_rejection_reason_no_access: "स्थान तक कोई पहुंच नहीं",
+      task_rejection_reason_no_access_desc: "बाधाओं के कारण रिपोर्ट किए गए स्थान तक भौतिक रूप से नहीं पहुंच सकते।",
+      task_rejection_reason_incorrect_info: "गलत जानकारी",
+      task_rejection_reason_incorrect_info_desc: "रिपोर्ट का विवरण गलत है या समस्या मौजूद नहीं है।",
+      task_rejection_reason_unsafe: "असुरक्षित स्थितियाँ",
+      task_rejection_reason_unsafe_desc: "इस समय कार्य को आगे बढ़ाना असुरक्षित है।",
+      task_rejection_reason_other: "अन्य",
+      task_rejection_reason_other_desc: "कृपया नीचे दिए गए स्पष्टीकरण में विशिष्ट विवरण प्रदान करें।",
     },
   },
   bn: {
@@ -876,9 +1378,13 @@ const resources = {
       submit: "জমা দিন",
       confirm: "নিশ্চিত করুন",
       error: "ত্রুটি",
+      success: "সাফল্য",
+      loading: "লোড হচ্ছে...",
       upload: "আপলোড করুন",
       clear: "পরিষ্কার করুন",
-
+      alertSuccess: "সাফল্য",
+      notAvailable: "প্রযোজ্য নয়",
+      
       // =================================================================
       // 2. Auth Screens (Login, Register)
       // =================================================================
@@ -909,7 +1415,10 @@ const resources = {
       creatingAccount: "অ্যাকাউন্ট তৈরি করা হচ্ছে...",
       createAccount: "অ্যাকাউন্ট তৈরি করুন",
       alreadyHaveAccount: "ইতিমধ্যে একটি অ্যাকাউন্ট আছে? ",
-
+      forgotPassword: "পাসওয়ার্ড ভুলে গেছেন?",
+      dontHaveAccount: "অ্যাকাউন্ট নেই?",
+      signInOrRegister: "সাইন ইন বা নিবন্ধন করুন",
+      
       // Worker-specific auth translations
       workerLoginWelcome: "আবারো স্বাগতম, কর্মী",
       workerLoginSubtext: "আপনার নির্ধারিত কাজগুলিতে অ্যাক্সেস করতে সাইন ইন করুন",
@@ -921,7 +1430,7 @@ const resources = {
       namePlaceholder: "আপনার পুরো নাম লিখুন",
       registerButton: "কর্মী হিসাবে নিবন্ধন করুন",
       registering: "নিবন্ধন করা হচ্ছে...",
-
+      
       // =================================================================
       // 3. Main Tabs (Home, Reports, Notifications, Profile)
       // =================================================================
@@ -933,19 +1442,25 @@ const resources = {
       dashboardLocationError: "অবস্থান ত্রুটি: {{error}}",
       dashboardQuickActions: "দ্রুত ক্রিয়াকলাপ",
       dashboardViewAssignedTasks: "নির্ধারিত কাজগুলি দেখুন",
-      dashboardActiveTasks: "সক্রিয় কাজ",
-      dashboardMyTasks: "আমার কাজ",
+      dashboardNotifications: "বিজ্ঞপ্তি",
+      dashboardMyProfile: "আমার প্রোফাইল",
+      dashboardTaskOverview: "কাজের সংক্ষিপ্ত বিবরণ",
+      dashboardTotalTasks: "মোট কাজ",
+      dashboardTasksActive: "সক্রিয়",
+      dashboardTasksPending: "মুলতুবি",
+      dashboardAlerts: "সতর্কতা",
+      dashboardHighPriorityTasks: "টি উচ্চ অগ্রাধিকারের কাজে মনোযোগ প্রয়োজন।",
+      dashboardOverdueTasks: "টি কাজ মেয়াদোত্তীর্ণ।",
+      dashboardRecentTasks: "সাম্প্রতিক কাজ",
+      dashboardTasksCompleted: "সম্পন্ন",
       dashboardPerformanceSummary: "কর্মক্ষমতা সারাংশ",
-      dashboardTasksCompleted: "সম্পন্ন কাজ",
-      dashboardTasksActive: "সক্রিয় কাজ",
-      dashboardTasksPending: "মুলতুবি কাজ",
+      dashboardCompletionRate: "সমাপ্তির হার",
+      dashboardTasksInProgress: "চলমান",
       dashboardJoinAsWorker: "কর্মী হিসাবে যোগ দিন",
       dashboardJoinAsWorkerSubtext:
         "আপনার নির্ধারিত কাজগুলিতে অ্যাক্সেস পেতে এবং আপনার কর্মক্ষমতা ট্র্যাক করতে সাইন ইন করুন বা একটি কর্মী অ্যাকাউন্ট তৈরি করুন।",
       dashboardSignInOrRegister: "সাইন ইন বা নিবন্ধন করুন",
-      homeJoinCommunitySubtext:
-        "আপনার অবদান ট্র্যাক করতে এবং সম্পূর্ণ অ্যাক্সেস পেতে সাইন ইন করুন বা একটি অ্যাকাউন্ট তৈরি করুন।",
-      homeSignInOrRegister: "সাইন ইন বা নিবন্ধন করুন",
+      
       // Reports
       reportsTitle: "আমার রিপোর্ট",
       reportsLoading: "রিপোর্ট লোড হচ্ছে...",
@@ -959,11 +1474,21 @@ const resources = {
       reportsMockAddress: "আপনার প্রথম রিপোর্ট জমা দিতে + বোতামে ট্যাপ করুন।",
       reportsButtonMarkAsSolved: "সমাধান হিসাবে চিহ্নিত করুন",
       reportsButtonDelete: "মুছুন",
+      
       // Notifications
       notificationsTitle: "বিজ্ঞপ্তি",
       notificationsSubtitle: "রিপোর্ট এবং সতর্কতার উপর আপডেট থাকুন",
       notificationUpdateOnReport: "রিপোর্ট #{{reportId}} এর আপডেট",
       noNotifications: "এখনও কোনও বিজ্ঞপ্তি নেই।",
+      notificationTaskAssigned: "আপনাকে রিপোর্ট #{{taskId}} এর জন্য একটি নতুন কাজ বরাদ্দ করা হয়েছে।",
+      notificationTaskDueSoon: "রিপোর্ট #{{taskId}} এর জন্য কাজটি শীঘ্রই শেষ করতে হবে।",
+      notificationTaskOverdue: "রিপোর্ট #{{taskId}} এর জন্য কাজটি মেয়াদোত্তীর্ণ।",
+      noNotificationsDescription: "আপনার সব পড়া শেষ! নতুন বিজ্ঞপ্তি এখানে দেখা যাবে।",
+      noNotificationsForFilter: "'{{filter}}' ফিল্টারের জন্য কোনো বিজ্ঞপ্তি পাওয়া যায়নি।",
+      notificationsFilterAll: "সব",
+      notificationsFilterTasks: "কাজ",
+      notificationsFilterAdmin: "অ্যাডমিন",
+      
       // Profile
       profileTitle: "প্রোফাইল",
       profileSubtitle: "আপনার অ্যাকাউন্ট এবং পছন্দ পরিচালনা করুন",
@@ -977,6 +1502,36 @@ const resources = {
       helpSupport: "সহায়তা এবং সমর্থন",
       privacyPolicy: "গোপনীয়তা নীতি",
       signOut: "সাইন আউট",
+      loadingProfile: "প্রোফাইল লোড হচ্ছে...",
+      loadingUserData: "ব্যবহারকারীর ডেটা লোড হচ্ছে...",
+      profileJoinCommunity: "কমিউনিটিতে যোগ দিন",
+      profileJoinCommunitySubtext: "আপনার প্রভাব ট্র্যাক করতে এবং আপনার প্রোফাইল পরিচালনা করতে সাইন ইন করুন।",
+      
+      // Worker Profile
+      workerProfileSubtitle: "আপনার কর্মক্ষমতা, সেটিংস এবং ব্যক্তিগত তথ্য পরিচালনা করুন।",
+      workerPerformance: "কর্মক্ষমতা ওভারভিউ",
+      totalTasks: "মোট কাজ",
+      tasksCompleted: "সম্পন্ন কাজ",
+      tasksActive: "সক্রিয় / মুলতুবি",
+      completionRate: "সমাপ্তির হার",
+      averageResponseTime: "গড় প্রতিক্রিয়া সময়",
+      qualityScore: "গুণমান স্কোর",
+      monthlyPerformance: "মাসিক কর্মক্ষমতা",
+      performanceChartComingSoon: "কর্মক্ষমতা চার্ট শীঘ্রই আসছে।",
+      workLocation: "কাজের অবস্থান",
+      workSchedule: "কাজের সময়সূচী",
+      termsOfService: "পরিষেবার শর্তাবলী",
+      workerIdLabel: "আইডি: {{id}}",
+
+      // Badges
+      badgeUnlocked: "আনলক করা হয়েছে",
+      badgeTasksRequired_one: "{{count}}টি কাজ",
+      badgeTasksRequired_other: "{{count}}টি কাজ",
+      badgeFirstTask: "প্রথম কাজ",
+      badgeReliableWorker: "নির্ভরযোগ্য কর্মী",
+      badgeEfficientSolver: "দক্ষ সমাধানকারী",
+      badgeExpertTechnician: "বিশেষজ্ঞ টেকনিশিয়ান",
+      badgeCityGuardian: "শহরের অভিভাবক",
 
       // =================================================================
       // 4. Report Creation Flow (Create, Camera, Audio)
@@ -1038,7 +1593,9 @@ const resources = {
       audioNoteRecorded: "ভয়েস নোট রেকর্ড করা হয়েছে।",
       audioPlay: "চালান",
       audioRerecord: "পুনরায় রেকর্ড করুন",
-
+      audioBack: "ফিরে যান",
+      audioNext: "পরবর্তী",
+      
       // =================================================================
       // 5. Report Details Screen
       // =================================================================
@@ -1075,6 +1632,10 @@ const resources = {
       reportsStatusInProgress: "চলছে",
       reportsStatusResolved: "সমাধান হয়েছে",
       reportsStatusClosed: "বন্ধ",
+      statusReported: "রিপোর্ট করা হয়েছে",
+      statusInProgress: "চলমান",
+      statusResolved: "সমাধান হয়েছে",
+      statusClosed: "বন্ধ",
       // Task Statuses
       task_status_pending: "মুলতুবি",
       task_status_pending_desc: "কাজ নির্ধারিত কিন্তু এখনও শুরু হয়নি",
@@ -1130,6 +1691,15 @@ const resources = {
       priority_High_desc: "দ্রুত মনোযোগ প্রয়োজন।",
       priority_Critical_label: "গুরুতর",
       priority_Critical_desc: "জরুরী নিরাপত্তা ঝুঁকি।",
+      priorityLow: "নিম্ন",
+      priorityMedium: "মাঝারি",
+      priorityHigh: "উচ্চ",
+      priorityCritical: "অত্যন্ত জরুরি",
+      // Category Display Keys
+      categoryPothole: "গর্ত",
+      categoryStreetlight: "রাস্তার আলো",
+      categoryWaste: "বর্জ্য ব্যবস্থাপনা",
+      categorySubcategoryPair: "{{category}} → {{subcategory}}",
       // Templates
       template_pothole_title: "গর্ত",
       template_pothole_desc: "এই স্থানে একটি বড় গর্ত আছে।",
@@ -1143,6 +1713,7 @@ const resources = {
       // =================================================================
       // 8. Validation & Alerts
       // =================================================================
+      validationError: "যাচাইকরণ ত্রুটি",
       alertLoginFailedTitle: "লগইন ব্যর্থ হয়েছে",
       alertLoginFailedMessage:
         "অবৈধ শংসাপত্র। আপনার ইমেল এবং পাসওয়ার্ড চেক করুন।",
@@ -1183,6 +1754,8 @@ const resources = {
       validation_selectSubcategory: "অনুগ্রহ করে একটি উপবিভাগ নির্বাচন করুন",
       validation_addPhoto: "অনুগ্রহ করে অন্তত একটি ছবি যোগ করুন",
       validation_selectLocation: "অনুগ্রহ করে একটি অবস্থান নির্বাচন করুন",
+      validation_titleLength: "শিরোনাম কমপক্ষে ৫ অক্ষরের হতে হবে।",
+      validation_descLength: "বিবরণ কমপক্ষে ১০ অক্ষরের হতে হবে।",
       errorEmailRequired: "ইমেইল প্রয়োজন",
       errorEmailInvalid: "অনুগ্রহ করে একটি বৈধ ইমেল লিখুন",
       errorPasswordRequired: "পাসওয়ার্ড প্রয়োজন",
@@ -1194,7 +1767,17 @@ const resources = {
       errorNameLength: "নাম অন্তত ২ অক্ষরের হতে হবে",
       errorPhoneRequired: "ফোন নম্বর প্রয়োজন",
       errorPhoneInvalid: "অনুগ্রহ করে একটি বৈধ ফোন নম্বর লিখুন",
-
+      noContactInfo: "রিপোর্টারের জন্য কোন যোগাযোগের তথ্য পাওয়া যায়নি।",
+      completionNotesRequired: "সমাপ্তি নোট প্রয়োজন।",
+      beforePhotosRequired: "অন্তত একটি 'আগের' ছবি প্রয়োজন।",
+      afterPhotosRequired: "অন্তত একটি 'পরের' ছবি প্রয়োজন।",
+      alertPrefUpdateError: "আপনার পছন্দগুলি আপডেট করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।",
+      alertUserNotAuth: "ব্যবহারকারী প্রমাণীকৃত নয়।",
+      alertPasswordsNoMatch: "পাসওয়ার্ড মেলে না।",
+      alertNameUpdateSuccess: "আপনার নাম আপডেট করা হয়েছে।",
+      alertPasswordUpdateSuccess: "আপনার পাসওয়ার্ড আপডেট করা হয়েছে।",
+      alertProfileUpdateError: "আপনার প্রোফাইল আপডেট করা যায়নি। অনুগ্রহ করে পরে আবার চেষ্টা করুন।",
+      
       // =================================================================
       // 9. Location Screen
       // =================================================================
@@ -1278,12 +1861,12 @@ const resources = {
       achievements_resolvedReports_other: "{{count}}টি সমাধান করা রিপোর্ট",
       achievements_none: "এখনও কোন অর্জন নেই। রিপোর্ট করতে থাকুন!",
       achievements_nextGoal: "পরবর্তী লক্ষ্য: {{count}}টি রিপোর্টে স্তর {{level}}",
-
+      
       // =================================================================
       // 14. Audio Recorder Component
       // =================================================================
       audio_transcribing: "প্রতিলিপি করা হচ্ছে...",
-
+      
       // =================================================================
       // 15. Camera View
       // =================================================================
@@ -1295,6 +1878,175 @@ const resources = {
       camera_errorMessage: "ছবি তুলতে ব্যর্থ। অনুগ্রহ করে আবার চেষ্টা করুন।",
       camera_guidelineText: "সমস্যাটি ফ্রেমের মধ্যে রাখুন",
       camera_instructionText: "ছবি তুলতে ট্যাপ করুন",
+
+      // =================================================================
+      // 16. Time Formatting
+      // =================================================================
+      justNow: "এই মাত্র",
+      minutesAgo_one: "{{count}} মিনিট আগে",
+      minutesAgo_other: "{{count}} মিনিট আগে",
+      hoursAgo_one: "{{count}} ঘন্টা আগে",
+      hoursAgo_other: "{{count}} ঘন্টা আগে",
+      daysAgo_one: "{{count}} দিন আগে",
+      daysAgo_other: "{{count}} দিন আগে",
+
+      // =================================================================
+      // 17. Task Screens (List, Details, Completion)
+      // =================================================================
+      tasksTitle: "আমার কাজ",
+      tasksSubtitle: "আপনার নির্ধারিত কাজগুলি দেখুন এবং পরিচালনা করুন",
+      tasksSearchPlaceholder: "আইডি, শিরোনাম, বা ঠিকানা দ্বারা অনুসন্ধান করুন...",
+      tasksStatusAll: "সব",
+      tasksLoading: "আপনার কাজগুলি লোড হচ্ছে...",
+      tasksErrorTitle: "কাজ লোড করতে ব্যর্থ",
+      tasksErrorBody: "আপনার কাজগুলি পুনরুদ্ধার করতে একটি সমস্যা ছিল। অনুগ্রহ করে আপনার সংযোগ পরীক্ষা করুন এবং আবার চেষ্টা করুন।",
+      tasksSignInRequiredTitle: "সাইন ইন প্রয়োজন",
+      tasksSignInRequiredBody: "আপনার নির্ধারিত কাজ দেখতে অনুগ্রহ করে সাইন ইন করুন।",
+      tasksShowingResults_one: "{{count}}টি ফলাফল দেখানো হচ্ছে",
+      tasksShowingResults_other: "{{count}}টি ফলাফল দেখানো হচ্ছে",
+      taskPriorityLabel: "{{priority}} অগ্রাধিকার",
+      taskCategoryLabel: "বিভাগ",
+      taskStart: "কাজ শুরু করুন",
+      taskStartTitle: "কাজ শুরু করুন",
+      taskStartMessage: "এটি কাজের স্থিতি 'সক্রিয়'-তে পরিবর্তন করবে। এগিয়ে যাবেন?",
+      taskDetailsFetchError: "কাজের বিবরণ আনা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।",
+      taskDetailsLoading: "কাজের বিবরণ লোড হচ্ছে...",
+      taskDetailsNotFound: "কাজের বিবরণ পাওয়া যায়নি।",
+      taskAssignedTo: "অ্যাসাইনমেন্টের তথ্য",
+      assignedAtLabel: "অ্যাসাইন করার তারিখ: {{date}}",
+      dueDateLabel: "নির্দিষ্ট তারিখ: {{date}}",
+      taskActions: "কাজের পদক্ষেপ",
+      startTask: "কাজ শুরু করুন",
+      completeTask: "কাজ সম্পন্ন করুন",
+      rejectTask: "কাজ প্রত্যাখ্যান করুন",
+      callReporter: "রিপোর্টারকে কল করুন",
+      smsReporter: "রিপোর্টারকে বার্তা পাঠান",
+      taskHistory: "কাজের ইতিহাস",
+      taskComments: "মন্তব্য ও আপডেট",
+      taskNotAccessible: "এই কাজটি অ্যাক্সেসযোগ্য নয় বা ইতিমধ্যে সম্পন্ন হয়েছে।",
+      beforePhotos: "আগের ছবি",
+      beforePhotosDescription: "কাজ শুরু করার আগে সমস্যাটি দেখানো অন্তত একটি ছবি আপলোড করুন।",
+      beforePhotoCaption: "আগের ছবি {{count}}",
+      afterPhotos: "পরের ছবি",
+      afterPhotosDescription: "সম্পন্ন কাজ দেখানো অন্তত একটি ছবি আপলোড করুন।",
+      afterPhotoCaption: "পরের ছবি {{count}}",
+      completionNotes: "সমাপ্তি নোট",
+      completionNotesPlaceholder: "আপনি যে কাজ করেছেন, ব্যবহৃত উপকরণ ইত্যাদি বর্ণনা করুন।",
+      submitting: "জমা দেওয়া হচ্ছে...",
+      submitCompletion: "সমাপ্তি জমা দিন",
+      taskCompletedByWorker: "কর্মী {{workerName}} দ্বারা কাজটি সম্পন্ন হিসাবে চিহ্নিত করা হয়েছে।",
+      taskCompletedSuccessfully: "কাজটি সফলভাবে সম্পন্ন হিসাবে চিহ্নিত করা হয়েছে।",
+      taskCompletionError: "কাজ সমাপ্তি জমা দিতে একটি ত্রুটি হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।",
+      eventLogReportCreated: "রিপোর্ট সফলভাবে তৈরি করা হয়েছে।",
+
+      // =================================================================
+      // 18. Mock Data
+      // =================================================================
+      mockTaskTitle: "স্বাগতম! এটি একটি নমুনা কাজ।",
+      mockTaskDescription: "এটি একটি নমুনা কাজ যা আপনাকে দেখায় কিভাবে টাস্ক স্ক্রিন কাজ করে। আপনি কাজের বিবরণ দেখতে, কাজ শুরু করতে এবং সেগুলি সম্পূর্ণ করতে পারেন।",
+      mockTaskAddress: "আপনার শহর, আপনার রাজ্য",
+      mockTaskCategoryMain: "সাধারণ",
+      mockTaskCategorySub: "অন্যান্য",
+      mockResponseTime: "২.৩ ঘন্টা",
+      mockQualityScore: "৪.৭/৫.০",
+      mockWorkLocation: "ডাউনটাউন এলাকা",
+      mockWorkSchedule: "সকাল ৯টা - সন্ধ্যা ৬টা",
+
+      // =================================================================
+      // 19. Task & Component Specifics
+      // =================================================================
+      // TaskCard
+      timeRemainingOverdue: "মেয়াদোত্তীর্ণ",
+      timeRemainingDays_one: "{{count}} দিন বাকি",
+      timeRemainingDays_other: "{{count}} দিন বাকি",
+      timeRemainingHours_one: "{{count}} ঘন্টা বাকি",
+      timeRemainingHours_other: "{{count}} ঘন্টা বাকি",
+      timeRemainingDueSoon: "শীঘ্রই देय",
+      reporterAnonymous: "নামবিহীন",
+      reporterUnknown: "অজানা",
+      taskAssignedOn: "{{date}} তারিখে অর্পিত",
+      photosCount_one: "{{count}}টি ছবি",
+      photosCount_other: "{{count}}টি ছবি",
+      start: "শুরু করুন",
+      complete: "সম্পন্ন করুন",
+      reject: "প্রত্যাখ্যান করুন",
+      createdOn: "তৈরি হয়েছে: {{date}}",
+      updatedOn: "আপডেট হয়েছে: {{date}}",
+      // TaskAnalytics
+      timeHoursMinutes: "{{hours}}ঘন্টা {{minutes}}মিনিট",
+      timeMinutes: "{{minutes}}মিনিট",
+      analyticsTitle: "কর্মক্ষমতা বিশ্লেষণ",
+      analyticsKeyMetrics: "মূল মেট্রিক্স",
+      analyticsTasksCompleted: "সম্পন্ন কাজ",
+      analyticsPeriod: "এই {{period}}",
+      analyticsSuccessRate: "সাফল্যের হার",
+      analyticsAvgResponse: "গড় প্রতিক্রিয়া",
+      analyticsTimeToStart: "শুরু করার সময়",
+      analyticsAvgCompletion: "গড় সমাপ্তি",
+      analyticsTimeToFinish: "শেষ করার সময়",
+      qualityExcellent: "চমৎকার",
+      qualityGood: "ভাল",
+      qualityAverage: "গড়",
+      qualityNeedsImprovement: "উন্নতির প্রয়োজন",
+      quality5Stars: "৫ তারা",
+      quality4Stars: "৪ তারা",
+      quality3StarsAndBelow: "৩ তারা বা তার কম",
+      monthlyPerformanceHistory: "মাসিক কর্মক্ষমতা",
+      avgTime: "গড় সময়",
+      quality: "গুণমান",
+      performanceInsights: "কর্মক্ষমতা অন্তর্দৃষ্টি",
+      responseTimeInsightTitle: "প্রতিক্রিয়া সময়",
+      responseTimeInsightExcellent: "চমৎকার প্রতিক্রিয়া সময়! আপনি দ্রুত কাজ শুরু করেন।",
+      responseTimeInsightGood: "ভাল প্রতিক্রিয়া সময়। আরও দ্রুত কাজ শুরু করার কথা ভাবুন।",
+      responseTimeInsightNeedsImprovement: "প্রতিক্রিয়া সময় উন্নত করা যেতে পারে। তাড়াতাড়ি কাজ শুরু করার চেষ্টা করুন।",
+      completionRateInsightTitle: "সমাপ্তির হার",
+      completionRateInsightExcellent: "অসাধারণ সমাপ্তির হার! দুর্দান্ত কাজ চালিয়ে যান।",
+      completionRateInsightGood: "ভাল সমাপ্তির হার। নির্ধারিত কাজগুলি শেষ করার দিকে মনোযোগ দিন।",
+      completionRateInsightNeedsImprovement: "সমাপ্তির হার উন্নত করা প্রয়োজন। আরও কাজ সম্পন্ন করার চেষ্টা করুন।",
+      qualityScoreInsightTitle: "গুণমান স্কোর",
+      qualityScoreInsightExcellent: "চমৎকার গুণমান! আপনার কাজ ক্রমাগত উচ্চ মান পূরণ করে।",
+      qualityScoreInsightGood: "ভাল গুণমান। উচ্চ মান বজায় রাখার দিকে মনোযোগ দিন।",
+      qualityScoreInsightNeedsImprovement: "গুণমান উন্নত করা যেতে পারে। প্রতিক্রিয়া পর্যালোচনা করুন এবং আপনার পদ্ধতি সামঞ্জস্য করুন।",
+      // CompletionForm
+      cameraRollPermissionRequired: "ছবি আপলোড করার জন্য ক্যামেরা রোলের অনুমতি প্রয়োজন।",
+      imagePickError: "ছবি বাছাই করতে ব্যর্থ। অনুগ্রহ করে আবার চেষ্টা করুন।",
+      cameraPermissionRequired: "ছবি তোলার জন্য ক্যামেরার অনুমতি প্রয়োজন।",
+      takePhotoError: "ছবি তুলতে ব্যর্থ। অনুগ্রহ করে আবার চেষ্টা করুন।",
+      completionPhotosRequired: "কাজটি সম্পন্ন করার জন্য অন্তত একটি ছবি প্রয়োজন।",
+      qualityRatingInvalid: "গুণমান রেটিং ১ থেকে ৫ এর মধ্যে হতে হবে।",
+      qualityRatingTitle: "গুণমান রেটিং",
+      qualityRatingDescription: "আপনি আপনার কাজের গুণমানকে কীভাবে রেট দেবেন?",
+      photosTitle: "ছবি",
+      photosDescription: "সম্পন্ন কাজ দেখানো ছবি আপলোড করুন (প্রয়োজন)।",
+      gallery: "গ্যালারি",
+      completing: "সম্পন্ন হচ্ছে...",
+      // RejectionForm
+      rejectionEvidenceCaption: "প্রত্যাখ্যানের প্রমাণ {{count}}",
+      rejectionReasonRequired: "অনুগ্রহ করে প্রত্যাখ্যানের একটি কারণ নির্বাচন করুন।",
+      rejectionNotesRequired: "প্রত্যাখ্যানের ব্যাখ্যা প্রয়োজন।",
+      rejectionPhotosRequired: "কাজটি প্রত্যাখ্যান করার জন্য অন্তত একটি ছবি প্রয়োজন।",
+      taskRejectedByWorker: "কর্মী {{workerName}} দ্বারা কাজটি প্রত্যাখ্যান করা হয়েছে: {{reason}}।",
+      taskRejectedSuccessfully: "কাজটি সফলভাবে প্রত্যাখ্যান করা হয়েছে।",
+      taskRejectionError: "কাজ প্রত্যাখ্যান করতে একটি ত্রুটি হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।",
+      rejectTaskDescription: "অনুগ্রহ করে এই কাজটি প্রত্যাখ্যান করার জন্য একটি কারণ এবং প্রমাণ দিন।",
+      rejectionReasonTitle: "প্রত্যাখ্যানের কারণ",
+      rejectionExplanationTitle: "ব্যাখ্যা",
+      rejectionExplanationDescription: "এই কাজটি প্রত্যাখ্যান করার জন্য একটি বিস্তারিত ব্যাখ্যা দিন।",
+      rejectionNotesPlaceholder: "কেন এই কাজটি সম্পন্ন করা যাবে না তা ব্যাখ্যা করুন...",
+      evidencePhotosTitle: "প্রমাণস্বরূপ ছবি",
+      evidencePhotosDescription: "কেন এই কাজটি সম্পন্ন করা যাবে না তা দেখানো ছবি আপলোড করুন (প্রয়োজন)।",
+      important: "গুরুত্বপূর্ণ",
+      rejectionWarning: "কাজ প্রত্যাখ্যান সুপারভাইজারদের অবহিত করবে এবং অনুমোদনের প্রয়োজন হতে পারে। অনুগ্রহ করে নিশ্চিত করুন যে আপনার কারণ এবং প্রমাণ সঠিক।",
+      rejecting: "প্রত্যাখ্যান করা হচ্ছে...",
+      submitRejection: "প্রত্যাখ্যান জমা দিন",
+      task_rejection_reason_no_access: "স্থানে অ্যাক্সেস নেই",
+      task_rejection_reason_no_access_desc: "বাধার কারণে রিপোর্ট করা স্থানে শারীরিকভাবে অ্যাক্সেস করা যাচ্ছে না।",
+      task_rejection_reason_incorrect_info: "ভুল তথ্য",
+      task_rejection_reason_incorrect_info_desc: "রিপোর্টের বিবরণ ভুল বা সমস্যাটি বিদ্যমান নেই।",
+      task_rejection_reason_unsafe: "অনিরাপদ অবস্থা",
+      task_rejection_reason_unsafe_desc: "এই মুহূর্তে কাজটি এগিয়ে নিয়ে যাওয়া অনিরাপদ।",
+      task_rejection_reason_other: "অন্যান্য",
+      task_rejection_reason_other_desc: "অনুগ্রহ করে নীচের ব্যাখ্যায় নির্দিষ্ট বিবরণ দিন।",
     },
   },
 };

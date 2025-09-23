@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 import { TASK_STATUSES, TaskStatus } from '../../constants';
 
@@ -14,6 +15,7 @@ const TaskStatusBadge: React.FC<TaskStatusBadgeProps> = ({
     showIcon = true,
     size = 'sm'
 }) => {
+    const { t } = useTranslation();
     const statusConfig = TASK_STATUSES[status];
 
     if (!statusConfig) {
@@ -64,10 +66,10 @@ const TaskStatusBadge: React.FC<TaskStatusBadgeProps> = ({
                 />
             )}
             <Text
-                className={`${sizeClasses.text} font-semibold ml-1 capitalize`}
+                className={`${sizeClasses.text} font-semibold ml-1`}
                 style={{ color: statusConfig.color }}
             >
-                {status}
+                {t(statusConfig.translationKey)}
             </Text>
         </View>
     );
