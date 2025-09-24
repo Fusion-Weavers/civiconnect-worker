@@ -6,6 +6,7 @@ import {
 } from "expo-camera";
 import * as ImageManipulator from "expo-image-manipulator";
 import React, { useRef, useState } from "react";
+import { useTranslation } from "react-i18next"; // Import useTranslation
 import {
   Alert,
   Dimensions,
@@ -14,7 +15,6 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { useTranslation } from "react-i18next"; // Import useTranslation
 
 interface CameraViewProps {
   onPhotoTaken: (uri: string) => void;
@@ -297,3 +297,5 @@ const styles = StyleSheet.create({
     borderRadius: 20,
   },
 });
+
+export default CameraView;

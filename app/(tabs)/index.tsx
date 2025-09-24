@@ -8,11 +8,12 @@ import CustomAlert from "../../components/CustomAlert";
 import { TASK_STATUSES } from "../../constants";
 import { useAuth } from "../../contexts/AuthContext";
 import { db } from "../../lib/firebase";
+import { FirebaseDebugService } from "../../lib/services/FirebaseDebugService";
 import { useLocationStore } from "../../stores/locationStore";
 import { IssueReport } from "../../types";
 
 export default function DashboardScreen() {
-  const { t } = useTranslation(); 
+  const { t } = useTranslation();
   const { user, isAuthenticated } = useAuth();
   const { fetchLocation, loading: locationLoading, error: locationError } = useLocationStore();
   const [stats, setStats] = useState({
@@ -27,13 +28,39 @@ export default function DashboardScreen() {
   const [recentTasks, setRecentTasks] = useState<IssueReport[]>([]);
   const [isAlertVisible, setAlertVisible] = useState(false);
 
+  console.log('Dashboard render:', { user: user ? 'exists' : 'null', isAuthenticated });
+
+  // Early return if user is not available
+  if (!user || !isAuthenticated) {
+    console.log('Dashboard: No user or not authenticated');
+    return (
+      <View className="flex-1 justify-center items-center bg-gray-100">
+        <Text className="text-gray-600">Loading user data...</Text>
+      </View>
+    );
+  }
+
   useEffect(() => {
-    if (!user?.id) return;
+    if (!user?.employeeId) return;
+
+    let isActive = true; // Flag to prevent state updates after cleanup
+
+    console.log('Dashboard: Starting Firebase queries for user:', user.employeeId);
+
+    // Debug Firebase data
+    FirebaseDebugService.debugFirestoreData(user.employeeId);
+    FirebaseDebugService.debugPerformanceService(user.employeeId);
 
     const reportsCollection = collection(db, "reports");
-    const q = query(reportsCollection, where("assignedWorkerId", "==", user.id), orderBy("createdAt", "desc"));
+    // Fixed query - use assignedTo directly, not assignedTo.workerId
+    const q = query(reportsCollection, where("assignedTo", "==", user.employeeId), orderBy("createdAt", "desc"));
+
+    console.log('Dashboard: Setting up real-time listener...');
 
     const unsubscribe = onSnapshot(q, (querySnapshot) => {
+      if (!isActive) return; // Don't update state if component is unmounted/logged out
+
+      console.log('Dashboard: Firebase snapshot received, size:', querySnapshot.size);
       let completed = 0;
       let active = 0;
       let pending = 0;
@@ -43,7 +70,10 @@ export default function DashboardScreen() {
       const tasks: IssueReport[] = [];
 
       querySnapshot.forEach((doc) => {
-        const report = doc.data() as IssueReport;
+        const data = doc.data();
+        console.log('Dashboard: Processing document:', doc.id, data);
+
+        const report = data as IssueReport;
         const taskStatus = (report.status as any) || 'pending';
 
         if (taskStatus === 'completed' || report.status === 'Resolved' || report.status === 'Closed') {
@@ -56,35 +86,44 @@ export default function DashboardScreen() {
           rejected++;
         }
 
-        // Check priority
-        if (report.priority === 'High' || report.priority === 'Critical') {
-          highPriority++;
-        }
+        // Only count alerts for non-verified tasks
+        const isVerified = report.status.toLowerCase() === 'verified';
+        if (!isVerified) {
+          // Check priority
+          if (report.priority === 'High' || report.priority === 'Critical') {
+            highPriority++;
+          }
 
-        // Check if overdue (simplified - tasks older than 7 days)
-        const createdDate = new Date(report.createdAt);
-        const sevenDaysAgo = new Date();
-        sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
-        if (createdDate < sevenDaysAgo && (taskStatus === 'pending' || taskStatus === 'active')) {
-          overdue++;
+          // Check if overdue (simplified - tasks older than 7 days)
+          const createdDate = new Date(report.createdAt);
+          const sevenDaysAgo = new Date();
+          sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+          if (createdDate < sevenDaysAgo && (taskStatus === 'pending' || taskStatus === 'active')) {
+            overdue++;
+          }
         }
 
         tasks.push(report);
       });
 
-      setStats({
-        tasks: querySnapshot.size,
-        completed,
-        active,
-        pending,
-        rejected,
-        highPriority,
-        overdue
-      });
-      setRecentTasks(tasks.slice(0, 3)); // Show only 3 most recent tasks
+      if (isActive) {
+        setStats({
+          tasks: querySnapshot.size,
+          completed,
+          active,
+          pending,
+          rejected,
+          highPriority,
+          overdue
+        });
+        setRecentTasks(tasks.slice(0, 3)); // Show only 3 most recent tasks
+      }
     });
 
-    return () => unsubscribe();
+    return () => {
+      isActive = false;
+      unsubscribe();
+    };
   }, [user]);
 
   const handleViewAssignedTasks = () => {
@@ -170,18 +209,18 @@ export default function DashboardScreen() {
             </View>
           </View>
 
-          {/* Task Overview Stats */}
+          {/* Task Overview Stats - now shows overall worker metrics */}
           <View className="bg-white rounded-2xl p-4 mb-4 shadow-sm">
             <Text className="text-lg font-semibold text-slate-900 mb-4">
               {t("dashboardTaskOverview")}
             </Text>
             <View className="flex-row justify-between mb-4">
               <View className="items-center flex-1">
-                <Text className="text-2xl font-bold text-teal-600">{stats.tasks}</Text>
+                <Text className="text-2xl font-bold text-teal-600">{user.completedTasksCount + user.activeTasksCount}</Text>
                 <Text className="text-slate-500 text-xs mt-1">{t("dashboardTotalTasks")}</Text>
               </View>
               <View className="items-center flex-1">
-                <Text className="text-2xl font-bold text-emerald-500">{stats.active}</Text>
+                <Text className="text-2xl font-bold text-emerald-500">{user.activeTasksCount}</Text>
                 <Text className="text-slate-500 text-xs mt-1">{t("dashboardTasksActive")}</Text>
               </View>
               <View className="items-center flex-1">
@@ -189,7 +228,7 @@ export default function DashboardScreen() {
                 <Text className="text-slate-500 text-xs mt-1">{t("dashboardTasksPending")}</Text>
               </View>
               <View className="items-center flex-1">
-                <Text className="text-2xl font-bold text-slate-500">{stats.completed}</Text>
+                <Text className="text-2xl font-bold text-slate-500">{user.completedTasksCount}</Text>
                 <Text className="text-slate-500 text-xs mt-1">{t("dashboardTasksCompleted")}</Text>
               </View>
             </View>
@@ -252,30 +291,6 @@ export default function DashboardScreen() {
             </View>
           )}
 
-          {/* Performance Summary */}
-          <View className="bg-white rounded-2xl p-4 mb-4 shadow-sm">
-            <Text className="text-lg font-semibold text-slate-900 mb-4">
-              {t("dashboardPerformanceSummary")}
-            </Text>
-            <View className="flex-row justify-around">
-              <View className="items-center">
-                <Text className="text-3xl font-bold text-teal-600">
-                  {stats.tasks > 0 ? Math.round((stats.completed / stats.tasks) * 100) : 0}%
-                </Text>
-                <Text className="text-slate-500 text-sm mt-1">{t("dashboardCompletionRate")}</Text>
-              </View>
-              <View className="items-center">
-                <Text className="text-3xl font-bold text-emerald-500">{stats.completed}</Text>
-                <Text className="text-slate-500 text-sm mt-1">{t("dashboardTasksCompleted")}</Text>
-              </View>
-              <View className="items-center">
-                <Text className="text-3xl font-bold text-sky-500">
-                  {stats.active + stats.pending}
-                </Text>
-                <Text className="text-slate-500 text-sm mt-1">{t("dashboardTasksInProgress")}</Text>
-              </View>
-            </View>
-          </View>
 
           {!isAuthenticated ? (
             <View className="bg-white rounded-2xl p-4 shadow-sm">

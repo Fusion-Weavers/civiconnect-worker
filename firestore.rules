@@ -1,0 +1,10 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Allow read/write access to all documents (like your previous working rule)
+    match /{document=**} {
+      allow read, write: if true; // For development - replace with proper auth when ready
+    }
+  }
+}

@@ -126,7 +126,7 @@ export default function NotificationsScreen() {
     const reportsCollection = collection(db, "reports");
     const q = query(
       reportsCollection,
-      where("assignedWorkerId", "==", user.id),
+      where("assignedTo.workerId", "==", user.employeeId),
       orderBy("createdAt", "desc")
     );
 

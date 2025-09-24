@@ -1,16 +1,13 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import { collection, onSnapshot, query, where } from "firebase/firestore";
 import React, { FC, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Alert, Image, Modal, ScrollView, StatusBar, Text, TextInput, TouchableOpacity, View } from "react-native";
-import { ActionRow, SettingRow } from "../../components/InfoRows";
+import { Image, Modal, ScrollView, StatusBar, Text, TouchableOpacity, View } from "react-native";
+import { ActionRow } from "../../components/InfoRows";
 import { LoadingScreen } from "../../components/LoadingScreen";
 import { useAuth } from "../../contexts/AuthContext";
-import { AuthService } from "../../lib/auth";
-import { userDB } from "../../lib/database";
-import { db } from "../../lib/firebase";
-import { IssueReport } from "../../types";
+import { TaskService } from "../../lib/services/TaskService";
+import { Report } from "../../types/worker-integration";
 
 // Type Definition and Component for the Impact Stats
 type PerformanceStatProps = { value: number | string; label: string; color: string; icon: string; };
@@ -69,15 +66,30 @@ const languageMap: { [key: string]: string } = {
 
 export default function ProfileScreen() {
   const { t, i18n } = useTranslation();
-  const { user, isAuthenticated, isLoading, logout, updateUser } = useAuth();
-  const [notifications, setNotifications] = useState(user?.preferences?.notifications ?? true);
-  const [isEditModalVisible, setEditModalVisible] = useState(false);
+  const { user, isAuthenticated, isLoading, logout } = useAuth();
   const [badgesModalVisible, setBadgesModalVisible] = useState(false);
   const [languageModalVisible, setLanguageModalVisible] = useState(false);
-  const [newName, setNewName] = useState(user?.name || "");
-  const [newPassword, setNewPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [stats, setStats] = useState({ reports: 0, resolved: 0, pending: 0 });
+  type StatsType = {
+    reports: number;
+    tasks: number;
+    resolved: number;
+    active: number;
+    pending: number;
+    completed: number;
+    highPriority: number;
+    overdue: number;
+  };
+  const [stats, setStats] = useState<StatsType>({
+    reports: 0,
+    tasks: 0,
+    resolved: 0,
+    active: 0,
+    pending: 0,
+    completed: 0,
+    highPriority: 0,
+    overdue: 0
+  });
+  // ...existing code...
 
   const achievements: Achievement[] = [
     { level: 1, reports: 1, labelKey: 'badgeFirstTask', image: require('../../assets/images/badges/level1.png') },
@@ -88,85 +100,71 @@ export default function ProfileScreen() {
   ];
 
   useEffect(() => {
-    if (user?.preferences) {
-      setNotifications(user.preferences.notifications);
-    }
-    if (!user?.id) return;
+    if (!user?.employeeId || !user?.uid) return;
 
-    const reportsCollection = collection(db, "reports");
-    const q = query(reportsCollection, where("assignedWorkerId", "==", user.id));
+    let isActive = true; // Flag to prevent state updates after cleanup
 
-    const unsubscribe = onSnapshot(q, (querySnapshot) => {
+    // No monthly fetch needed for overall metrics
+
+    const unsubscribe = TaskService.subscribeToTasks(user.employeeId, (tasks: Report[]) => {
+      if (!isActive) return; // Don't update state if component is unmounted/logged out
+
+      console.log('[DEBUG] TaskService.subscribeToTasks result:', tasks);
       let completed = 0;
       let active = 0;
       let pending = 0;
-      const tasksCount = querySnapshot.size;
-      querySnapshot.forEach((doc) => {
-        const report = doc.data() as IssueReport;
-        const taskStatus = (report.status as any) || 'pending';
-        if (taskStatus === 'completed' || report.status === 'Resolved' || report.status === 'Closed') {
+      let highPriority = 0;
+      let overdue = 0;
+      const now = new Date();
+      tasks.forEach((task) => {
+        if (task.status === 'Completed' || task.status === 'Verified' || task.status === 'Closed') {
           completed++;
-        } else if (taskStatus === 'active' || report.status === 'In Progress') {
+        } else if (task.status === 'Assigned' || task.status === 'In Progress') {
           active++;
-        } else if (taskStatus === 'pending' || report.status === 'Reported') {
+          // Check for overdue: if a due date field exists and is past
+          const dueDate = (task as any).dueDate || (task as any).dueAt || (task as any).deadline;
+          if (dueDate && dueDate < now) {
+            overdue++;
+          }
+          // Check for high priority
+          if (task.priority === 'High') {
+            highPriority++;
+          }
+        } else {
           pending++;
         }
       });
-      setStats({ reports: tasksCount, resolved: completed, pending: active + pending });
+
+      if (isActive) {
+        setStats({
+          reports: tasks.length,
+          tasks: tasks.length,
+          resolved: completed,
+          active,
+          pending,
+          completed,
+          highPriority,
+          overdue
+        });
+      }
     });
 
-    return () => unsubscribe();
+    return () => {
+      isActive = false;
+      unsubscribe();
+    };
   }, [user]);
 
-  const handlePreferenceChange = async (
-    preferenceKey: 'notifications',
-    value: boolean
-  ) => {
-    if (!user?.id) return;
-
-    try {
-      if (preferenceKey === 'notifications') setNotifications(value);
-      const newPreferences = { ...user.preferences, [preferenceKey]: value };
-      await userDB.update(user.id, { preferences: newPreferences });
-      updateUser({ preferences: newPreferences });
-    } catch (error) {
-      console.error("Error updating preferences:", error);
-      Alert.alert(t("error"), t("alertPrefUpdateError"));
-      if (preferenceKey === 'notifications') setNotifications(!value);
-    }
-  };
-
   const handleSignOut = async () => {
-    await logout();
-    router.replace("/(auth)/login");
-  };
-
-  const handleSaveProfile = async () => {
-    if (!user?.id) {
-      Alert.alert(t("error"), t("alertUserNotAuth"));
-      return;
-    }
-    if (newPassword && newPassword !== confirmPassword) {
-      Alert.alert(t("error"), t("alertPasswordsNoMatch"));
-      return;
-    }
     try {
-      if (newName !== user.name) {
-        await AuthService.updateWorkerProfile(user.id, { name: newName });
-        await userDB.update(user.id, { name: newName });
-        updateUser({ name: newName });
-        Alert.alert(t("alertSuccess"), t("alertNameUpdateSuccess"));
-      }
-      if (newPassword) {
-        await AuthService.updatePassword(newPassword);
-        Alert.alert(t("alertSuccess"), t("alertPasswordUpdateSuccess"));
-        setNewPassword("");
-        setConfirmPassword("");
-      }
-      setEditModalVisible(false);
+      console.log("Starting signout process...");
+      await logout();
+      console.log("Logout successful, navigating to login...");
+      router.replace("/(auth)/login");
     } catch (error) {
-      console.error("Error updating profile:", error);
-      Alert.alert(t("error"), t("alertProfileUpdateError"));
+      console.error("Error during signout:", error);
+      // Force navigation to login even if logout fails
+      router.replace("/(auth)/login");
     }
   };
 
@@ -212,77 +210,78 @@ export default function ProfileScreen() {
           <View className="ml-4 flex-1">
             <Text className="text-xl font-bold text-white shadow-sm">{user.name}</Text>
             <Text className="text-sm text-teal-100">{user.email}</Text>
-            {user.workerProfile && (
-              <View className="mt-1">
-                <Text className="text-xs text-teal-200">{user.workerProfile.position}</Text>
-                <Text className="text-xs text-teal-200">{t('workerIdLabel', { id: user.workerProfile.employeeId })}</Text>
-              </View>
-            )}
+            <View className="mt-1">
+              <Text className="text-xs text-teal-200">{user.position}</Text>
+              <Text className="text-xs text-teal-200">{t('workerIdLabel', { id: user.employeeId })}</Text>
+            </View>
           </View>
-          <TouchableOpacity className="bg-teal-500 p-2 rounded-full" onPress={() => setEditModalVisible(true)}>
-            <Ionicons name="pencil-outline" size={20} color="white" />
-          </TouchableOpacity>
         </View>
       </View>
 
+
       <ScrollView showsVerticalScrollIndicator={false}>
+
+
         <View className="p-6 pb-12">
-          {/* Performance Overview */}
+          {/* Overall Performance Metrics */}
           <View className="bg-white p-4 rounded-2xl mb-6 shadow-sm">
-            <Text className="text-lg font-semibold text-slate-800 mb-4">{t('workerPerformance')}</Text>
-            <View className="flex-row justify-between mb-4">
-              <PerformanceStat value={stats.reports} label={t('dashboardTotalTasks')} color="#0D9488" icon="briefcase-outline" />
-              <PerformanceStat value={stats.resolved} label={t('dashboardTasksCompleted')} color="#10b981" icon="checkmark-circle-outline" />
-              <PerformanceStat value={stats.pending} label={t('dashboardTasksActive')} color="#0ea5e9" icon="play-circle-outline" />
+            <View className="flex-row justify-between items-center mb-4">
+              <Text className="text-lg font-semibold text-slate-800">{t('performanceMetrics')}</Text>
             </View>
 
-            {/* Performance Metrics */}
+            <View className="flex-row justify-between mb-4">
+              <PerformanceStat
+                value={user.completedTasksCount ?? 0}
+                label={t('tasksCompleted')}
+                color="#0D9488"
+                icon="checkmark-circle-outline"
+              />
+              <PerformanceStat
+                value={user.activeTasksCount ?? 0}
+                label={t('activeTasks')}
+                color="#0ea5e9"
+                icon="briefcase-outline"
+              />
+              <PerformanceStat
+                value={user.completedTasksCount + user.activeTasksCount}
+                label={t('totalTasks')}
+                color="#10b981"
+                icon="list-outline"
+              />
+            </View>
+
             <View className="border-t border-slate-100 pt-4">
               <View className="flex-row justify-between items-center mb-3">
-                <Text className="text-slate-600">{t('completionRate')}</Text>
+                <Text className="text-slate-600">{t('avgCompletionTime')}</Text>
                 <Text className="font-semibold text-slate-800">
-                  {stats.reports > 0 ? Math.round((stats.resolved / stats.reports) * 100) : 0}%
+                  {typeof user.averageCompletionTime === 'number'
+                    ? (user.averageCompletionTime < 24
+                      ? `${user.averageCompletionTime.toFixed(1)}h`
+                      : `${Math.floor(user.averageCompletionTime / 24)}d ${(user.averageCompletionTime % 24).toFixed(1)}h`)
+                    : '0h'}
                 </Text>
               </View>
               <View className="flex-row justify-between items-center mb-3">
-                <Text className="text-slate-600">{t('averageResponseTime')}</Text>
-                <Text className="font-semibold text-slate-800">{t('mockResponseTime')}</Text>
+                <Text className="text-slate-600">{t('lastActivity')}</Text>
+                <Text className="font-semibold text-slate-800">
+                  {user.lastActivity ? new Date(user.lastActivity).toLocaleString() : t('unknown')}
+                </Text>
               </View>
               <View className="flex-row justify-between items-center">
-                <Text className="text-slate-600">{t('qualityScore')}</Text>
-                <Text className="font-semibold text-slate-800">{t('mockQualityScore')}</Text>
+                <Text className="text-slate-600">{t('currentStatus')}</Text>
+                <Text className="font-semibold text-slate-800">
+                  {user.currentStatus ? t(user.currentStatus) : t('unknown')}
+                </Text>
               </View>
-            </View>
-          </View>
-
-          {/* Monthly Performance Chart Placeholder */}
-          <View className="bg-white p-4 rounded-2xl mb-6 shadow-sm">
-            <Text className="text-lg font-semibold text-slate-800 mb-4">{t('monthlyPerformance')}</Text>
-            <View className="items-center py-8">
-              <Ionicons name="bar-chart-outline" size={48} color="#94a3b8" />
-              <Text className="text-slate-500 mt-2">{t('performanceChartComingSoon')}</Text>
             </View>
           </View>
 
           <View className="bg-white rounded-2xl mb-6 shadow-sm">
-            <SettingRow icon="notifications-outline" label={t('pushNotifications')} value={notifications} onValueChange={(val) => handlePreferenceChange('notifications', val)} />
             <ActionRow
               icon="language-outline"
               label={t('language')}
               value={t(languageMap[i18n.language])}
               onPress={() => setLanguageModalVisible(true)}
-            />
-            <ActionRow
-              icon="location-outline"
-              label={t('workLocation')}
-              value={t('mockWorkLocation')}
-              onPress={() => {/* Handle location settings */ }}
-            />
-            <ActionRow
-              icon="time-outline"
-              label={t('workSchedule')}
-              value={t('mockWorkSchedule')}
-              onPress={() => {/* Handle schedule settings */ }}
             />
           </View>
 
@@ -290,7 +289,6 @@ export default function ProfileScreen() {
             <ActionRow icon="information-circle-outline" label={t('aboutUs')} onPress={() => router.push("/settings/about")} />
             <ActionRow icon="help-circle-outline" label={t('helpSupport')} onPress={() => router.push("/settings/help")} />
             <ActionRow icon="shield-checkmark-outline" label={t('privacyPolicy')} onPress={() => router.push("/settings/privacy")} />
-            <ActionRow icon="document-text-outline" label={t('termsOfService')} onPress={() => {/* Handle terms */ }} />
           </View>
 
           <TouchableOpacity
@@ -306,62 +304,12 @@ export default function ProfileScreen() {
       <Modal
         animationType="slide"
         transparent={true}
-        visible={isEditModalVisible}
-        onRequestClose={() => setEditModalVisible(false)}
-      >
-        <View className="flex-1 justify-center items-center bg-black/50">
-          <View className="bg-white rounded-2xl p-6 w-11/12">
-            <Text className="text-xl font-bold text-slate-900 mb-4">{t('editProfileTitle')}</Text>
-            <Text className="text-sm font-medium text-slate-600 mb-2">{t('nameLabel')}</Text>
-            <TextInput
-              className="bg-slate-100 border border-slate-200 rounded-xl p-4 text-base mb-4"
-              value={newName}
-              onChangeText={setNewName}
-              placeholder={t('newNamePlaceholder')}
-            />
-            <Text className="text-sm font-medium text-slate-600 mb-2">{t('newPasswordLabel')}</Text>
-            <TextInput
-              className="bg-slate-100 border border-slate-200 rounded-xl p-4 text-base mb-4"
-              value={newPassword}
-              onChangeText={setNewPassword}
-              placeholder={t('newPasswordPlaceholder')}
-              secureTextEntry
-            />
-            <Text className="text-sm font-medium text-slate-600 mb-2">{t('confirmPasswordLabel')}</Text>
-            <TextInput
-              className="bg-slate-100 border border-slate-200 rounded-xl p-4 text-base mb-6"
-              value={confirmPassword}
-              onChangeText={setConfirmPassword}
-              placeholder={t('confirmPasswordPlaceholder')}
-              secureTextEntry
-            />
-            <View className="flex-row space-x-3">
-              <TouchableOpacity
-                className="flex-1 bg-slate-100 rounded-lg py-3 items-center"
-                onPress={() => setEditModalVisible(false)}
-              >
-                <Text className="text-slate-700 font-semibold">{t('cancel')}</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                className="flex-1 bg-teal-600 rounded-lg py-3 items-center"
-                onPress={handleSaveProfile}
-              >
-                <Text className="text-white font-semibold">{t('save')}</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        </View>
-      </Modal>
-
-      <Modal
-        animationType="slide"
-        transparent={true}
         visible={badgesModalVisible}
         onRequestClose={() => setBadgesModalVisible(false)}
       >
         <View className="flex-1 justify-center items-center bg-black/50 p-4">
           <View className="bg-white rounded-2xl p-6 w-full max-w-md">
-            <BadgesModalContent resolvedReports={stats.resolved} achievements={achievements} />
+            <BadgesModalContent resolvedReports={user.completedTasksCount} achievements={achievements} />
             <TouchableOpacity
               className="mt-6 bg-slate-100 rounded-lg py-3 items-center"
               onPress={() => setBadgesModalVisible(false)}

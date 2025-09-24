@@ -1,5 +1,4 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { getAuth } from "firebase/auth";
 import React, {
   createContext,
   ReactNode,
@@ -7,73 +6,63 @@ import React, {
   useEffect,
   useReducer,
 } from "react";
-import { AuthService } from "../lib/auth";
-import { User, WorkerAuthState, WorkerProfile } from "../types";
+import { WorkerAuthService } from "../lib/services/AuthService";
+import { WorkerProfile } from "../types/worker-integration";
 
 // Auth actions
-
 type AuthAction =
   | { type: "SET_LOADING"; payload: boolean }
-  | { type: "LOGIN_SUCCESS"; payload: { user: User; token: string } }
+  | { type: "LOGIN_SUCCESS"; payload: { user: WorkerProfile } }
   | { type: "LOGOUT" }
-  | { type: "UPDATE_USER"; payload: User }
-  | { type: "SET_TOKEN"; payload: string };
+  | { type: "UPDATE_USER"; payload: WorkerProfile };
 
 // Auth context type
-
-interface AuthContextType extends WorkerAuthState {
-  login: (email: string, password: string) => Promise<void>;
-  register: (userData: Partial<User>, password: string) => Promise<void>;
+interface AuthContextType {
+  user: WorkerProfile | null;
+  isAuthenticated: boolean;
+  isLoading: boolean;
+  login: (emailOrEmployeeId: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
-  updateUser: (userData: Partial<User>) => Promise<void>;
-  refreshToken: () => Promise<void>;
-  updatePassword: (password: string) => Promise<void>;
-  updateProfile: (data: { name: string }) => Promise<void>;
+  updateUser: (userData: Partial<WorkerProfile>) => Promise<void>;
+}
+
+// Auth state type
+interface AuthState {
+  user: WorkerProfile | null;
+  isAuthenticated: boolean;
+  isLoading: boolean;
 }
 
 // Initial state
-
-const initialState: WorkerAuthState = {
-  user: null as any, // WorkerAuthState allows null user
+const initialState: AuthState = {
+  user: null,
   isAuthenticated: false,
   isLoading: true,
-  token: undefined,
-  currentTask: undefined,
-  assignedTasks: [],
-  notifications: [],
 };
 
 // Auth reducer
-
-const authReducer = (state: WorkerAuthState, action: AuthAction): WorkerAuthState => {
+const authReducer = (state: AuthState, action: AuthAction): AuthState => {
   switch (action.type) {
     case "SET_LOADING":
       return { ...state, isLoading: action.payload };
     case "LOGIN_SUCCESS":
       return {
         ...state,
-        user: action.payload.user as User & { role: 'worker'; workerProfile: WorkerProfile },
-        token: action.payload.token,
+        user: action.payload.user,
         isAuthenticated: true,
         isLoading: false,
       };
     case "LOGOUT":
       return {
         ...state,
-        user: null as any, // WorkerAuthState allows null user
-        token: undefined,
+        user: null,
         isAuthenticated: false,
         isLoading: false,
       };
     case "UPDATE_USER":
       return {
         ...state,
-        user: action.payload as User & { role: 'worker'; workerProfile: WorkerProfile },
-      };
-    case "SET_TOKEN":
-      return {
-        ...state,
-        token: action.payload,
+        user: action.payload,
       };
     default:
       return state;
@@ -81,65 +70,39 @@ const authReducer = (state: WorkerAuthState, action: AuthAction): WorkerAuthStat
 };
 
 // Create context
-
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-// Storage keys
-
-const STORAGE_KEYS = {
-  TOKEN: "@civic_app_token",
-  USER: "@civic_app_user",
-} as const;
-
 // Auth provider component
-
 export const AuthProvider: React.FC<{ children: ReactNode }> = ({
   children,
 }) => {
   const [state, dispatch] = useReducer(authReducer, initialState);
 
   useEffect(() => {
-    const unsubscribe = AuthService.onAuthStateChanged(async (user) => {
-      if (user) {
-        const token = await getAuth().currentUser?.getIdToken();
-        if (token) {
-          await AsyncStorage.setItem(STORAGE_KEYS.TOKEN, token);
-          await AsyncStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(user));
-          dispatch({ type: "LOGIN_SUCCESS", payload: { user, token } });
+    const checkAuthStatus = async () => {
+      dispatch({ type: "SET_LOADING", payload: true });
+      try {
+        const user = await WorkerAuthService.getCurrentWorker();
+        if (user) {
+          dispatch({ type: "LOGIN_SUCCESS", payload: { user } });
         } else {
           dispatch({ type: "LOGOUT" });
         }
-      } else {
+      } catch (e) {
         dispatch({ type: "LOGOUT" });
+      } finally {
+        dispatch({ type: "SET_LOADING", payload: false });
       }
-    });
+    };
 
-    return () => unsubscribe();
+    checkAuthStatus();
   }, []);
 
-  const login = async (email: string, password: string) => {
+  const login = async (emailOrEmployeeId: string, password: string) => {
+    dispatch({ type: "SET_LOADING", payload: true });
     try {
-      dispatch({ type: "SET_LOADING", payload: true });
-      const response = await AuthService.login({ email, password });
-      await AsyncStorage.setItem(STORAGE_KEYS.TOKEN, response.token);
-      await AsyncStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(response.user));
-      dispatch({ type: "LOGIN_SUCCESS", payload: { user: response.user, token: response.token } });
-    } catch (error) {
-      dispatch({ type: "SET_LOADING", payload: false });
-      throw error;
-    }
-  };
-
-  const register = async (userData: Partial<User>, password: string) => {
-    try {
-      dispatch({ type: "SET_LOADING", payload: true });
-      const response = await AuthService.registerWorker({
-        userData: { ...userData, role: 'worker' },
-        password,
-      });
-      await AsyncStorage.setItem(STORAGE_KEYS.TOKEN, response.token);
-      await AsyncStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(response.user));
-      dispatch({ type: "LOGIN_SUCCESS", payload: { user: response.user, token: response.token } });
+      const user = await WorkerAuthService.login(emailOrEmployeeId, password);
+      dispatch({ type: "LOGIN_SUCCESS", payload: { user } });
     } catch (error) {
       dispatch({ type: "SET_LOADING", payload: false });
       throw error;
@@ -147,86 +110,40 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
   };
 
   const logout = async () => {
+    dispatch({ type: "SET_LOADING", payload: true });
     try {
-      await AuthService.logout();
-      await Promise.all([
-        AsyncStorage.removeItem(STORAGE_KEYS.TOKEN),
-        AsyncStorage.removeItem(STORAGE_KEYS.USER),
-      ]);
-      dispatch({ type: "LOGOUT" });
-    } catch (error) {
-      console.error("Error during logout:", error);
-      dispatch({ type: "LOGOUT" });
-    }
-  };
-
-  const updateUser = async (userData: Partial<User>) => {
-    try {
-      if (!state.user) return;
-
-      const updatedUser = {
-        ...state.user,
-        ...userData,
-        updatedAt: new Date(),
-      };
-
-      await AsyncStorage.setItem(
-        STORAGE_KEYS.USER,
-        JSON.stringify(updatedUser)
-      );
-
-      dispatch({ type: "UPDATE_USER", payload: updatedUser });
-    } catch (error) {
-      console.error("Error updating user:", error);
-      throw error;
-    }
-  };
-
-  const refreshToken = async () => {
-    try {
-      const user = getAuth().currentUser;
-      if (user) {
-        const token = await AuthService.refreshToken(user);
-        if (token) {
-          await AsyncStorage.setItem(STORAGE_KEYS.TOKEN, token);
-          dispatch({ type: "SET_TOKEN", payload: token });
-        } else {
-          await logout();
+      if (state.user?.employeeId) {
+        try {
+          await WorkerAuthService.logout(state.user.employeeId);
+        } catch (error) {
+          console.error("Error during WorkerAuthService logout:", error);
+          // Continue with local logout even if service call fails
         }
-      } else {
-        await logout();
       }
+
+      // Always dispatch logout to clear local state
+      dispatch({ type: "LOGOUT" });
+      console.log("Logout completed successfully");
+
     } catch (error) {
-      console.error("Error refreshing token:", error);
-      await logout();
+      console.error("Critical error during logout:", error);
+      // Force logout even if there are errors
+      dispatch({ type: "LOGOUT" });
     }
   };
 
-  const updatePassword = async (password: string) => {
-    await AuthService.updatePassword(password);
-  };
-
-  const updateProfile = async (data: { name: string }) => {
-    const user = getAuth().currentUser;
-    if (user) {
-      await AuthService.updateWorkerProfile(user.uid, { name: data.name });
-      const updatedUser = { ...state.user, name: data.name, updatedAt: new Date() } as User;
-      await AsyncStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(updatedUser));
-      dispatch({ type: "UPDATE_USER", payload: updatedUser });
-    } else {
-      throw new Error("No authenticated user found to update profile.");
-    }
+  const updateUser = async (userData: Partial<WorkerProfile>) => {
+    if (!state.user) return;
+    const updatedUser: WorkerProfile = { ...state.user, ...userData };
+    await AsyncStorage.setItem('worker_profile', JSON.stringify(updatedUser));
+    dispatch({ type: "UPDATE_USER", payload: updatedUser });
   };
 
   const contextValue: AuthContextType = {
     ...state,
     login,
-    register,
     logout,
     updateUser,
-    refreshToken,
-    updatePassword,
-    updateProfile,
   };
 
   return (
@@ -235,7 +152,6 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
 };
 
 // Custom hook to use auth context
-
 export const useAuth = (): AuthContextType => {
   const context = useContext(AuthContext);
   if (!context) {

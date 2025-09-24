@@ -14,6 +14,7 @@ export default function CameraScreen() {
 
   const handlePhotoTaken = async (uri: string) => {
     try {
+      console.log("Photo taken with uri:", uri);
       setIsProcessing(true);
 
       const processedUri = await processImage(uri, {
@@ -22,6 +23,7 @@ export default function CameraScreen() {
         quality: 0.8,
       });
 
+      console.log("Setting captured image:", processedUri);
       setCapturedImage(processedUri);
       router.back();
     } catch (error) {

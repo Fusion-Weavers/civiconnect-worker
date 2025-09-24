@@ -27,7 +27,7 @@ const waveTop = require("../../assets/images/wave3.png");
 const waveBottom = require("../../assets/images/wave1.png");
 
 interface WorkerLoginForm {
-  email: string;
+  emailOrEmployeeId: string;
   password: string;
 }
 
@@ -35,7 +35,7 @@ export default function LoginScreen() {
   const { t } = useTranslation();
   const { login, isLoading } = useAuth();
   const [form, setForm] = useState<WorkerLoginForm>({
-    email: "",
+    emailOrEmployeeId: "",
     password: "",
   });
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
@@ -44,9 +44,17 @@ export default function LoginScreen() {
 
   // Moved validation rules inside the component to access `t`
   const loginValidationRules = {
-    email: (value: string) => {
+    emailOrEmployeeId: (value: string) => {
       if (!value) return t("errorEmailRequired");
-      if (!isValidEmail(value)) return t("errorEmailInvalid");
+      // Accept both email format and employee ID format
+      if (value.includes('@')) {
+        if (!isValidEmail(value)) return t("errorEmailInvalid");
+      } else {
+        // Validate employee ID format (e.g., WB_KOL_PW_001)
+        if (!/^[A-Z]{2}_[A-Z]{3}_[A-Z]{2}_\d{3}$/.test(value)) {
+          return "Please enter a valid Employee ID (e.g., WB_KOL_PW_001) or email address";
+        }
+      }
       return null;
     },
     password: (value: string) => {
@@ -76,7 +84,7 @@ export default function LoginScreen() {
         return;
       }
       setErrors([]);
-      await login(form.email, form.password);
+      await login(form.emailOrEmployeeId, form.password);
       router.replace("/(tabs)");
     } catch (error) {
       console.error("Login error:", error);
@@ -129,27 +137,27 @@ export default function LoginScreen() {
                   {t("emailLabel")}
                 </Text>
                 <View
-                  className={`flex-row items-center bg-white rounded-full border px-4 ${getFieldError("email")
-                      ? "border-red-600"
-                      : "border-slate-300"
+                  className={`flex-row items-center bg-white rounded-full border px-4 ${getFieldError("emailOrEmployeeId")
+                    ? "border-red-600"
+                    : "border-slate-300"
                     }`}
                 >
                   <EnvelopeIcon size={20} color="#9CA3AF" />
                   <TextInput
                     className="flex-1 ml-3 py-4 text-base text-slate-800"
-                    placeholder={t("emailPlaceholder")}
+                    placeholder="Employee ID or Email"
                     placeholderTextColor="#9CA3AF"
-                    value={form.email}
-                    onChangeText={(value) => handleInputChange("email", value)}
+                    value={form.emailOrEmployeeId}
+                    onChangeText={(value) => handleInputChange("emailOrEmployeeId", value)}
                     keyboardType="email-address"
                     autoCapitalize="none"
                     autoComplete="email"
                     editable={!isSubmitting && !isLoading}
                   />
                 </View>
-                {getFieldError("email") ? (
+                {getFieldError("emailOrEmployeeId") ? (
                   <Text className="text-red-600 text-xs mt-2 ml-4">
-                    {getFieldError("email")}
+                    {getFieldError("emailOrEmployeeId")}
                   </Text>
                 ) : null}
               </View>
@@ -160,8 +168,8 @@ export default function LoginScreen() {
                 </Text>
                 <View
                   className={`flex-row items-center bg-white rounded-full border px-4 ${getFieldError("password")
-                      ? "border-red-600"
-                      : "border-slate-300"
+                    ? "border-red-600"
+                    : "border-slate-300"
                     }`}
                 >
                   <LockClosedIcon size={20} color="#9CA3AF" />
@@ -223,15 +231,6 @@ export default function LoginScreen() {
               >
                 <Text className="text-teal-600 font-semibold text-base">
                   {t("forgotPassword")}
-                </Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                onPress={() => router.replace("/register")}
-                className="mt-4"
-              >
-                <Text className="text-slate-600 font-medium">
-                  {t("dontHaveAccount")}
                 </Text>
               </TouchableOpacity>
             </View>

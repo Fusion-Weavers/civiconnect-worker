@@ -55,7 +55,7 @@ const resources = {
       alreadyHaveAccount: "Already have an account? ",
       forgotPassword: "Forgot Password?",
       dontHaveAccount: "Don't have an account?",
-      signInOrRegister: "Sign In or Register",
+      signInOrRegister: "Sign In",
 
       // Worker-specific auth translations
       workerLoginWelcome: "Welcome Back, Worker",
@@ -97,8 +97,8 @@ const resources = {
       dashboardJoinAsWorker: "Join as Worker",
       dashboardJoinAsWorkerSubtext:
         "Sign in or create a worker account to access your assigned tasks and track your performance.",
-      dashboardSignInOrRegister: "Sign In or Register",
-      
+      dashboardSignInOrRegister: "Sign In",
+
       // Reports
       reportsTitle: "My Reports",
       reportsLoading: "Loading reports...",
@@ -170,7 +170,7 @@ const resources = {
       badgeEfficientSolver: "Efficient Solver",
       badgeExpertTechnician: "Expert Technician",
       badgeCityGuardian: "City Guardian",
-      
+
       // =================================================================
       // 4. Report Creation Flow (Create, Camera, Audio)
       // =================================================================
@@ -281,6 +281,50 @@ const resources = {
       task_status_completed_desc: "Task has been successfully completed",
       task_status_rejected: "Rejected",
       task_status_rejected_desc: "Task was rejected by the worker",
+
+      // Missing TaskCard specific keys
+      statusPending: "Pending",
+      statusActive: "Active",
+      statusCompleted: "Completed",
+      statusRejected: "Rejected",
+      statusAssigned: "Assigned",
+
+      // Verification status messages
+      awaitingCompletionVerification: "Awaiting Completion Verification",
+      awaitingRejectionVerification: "Awaiting Rejection Verification",
+      districtOfficerVerificationPending: "Your submission is pending verification by the district officer. You will be notified once the verification is complete.",
+
+      // Rejection and completion related
+      rejectionEvidence: "Rejection Evidence",
+      rejectionReason: "Rejection Reason",
+      rejectionNotes: "Rejection Notes",
+      evidence: "Evidence",
+      after: "After",
+      original: "Original",
+
+      // Time related and action keys
+      assignedTime: "Assigned",
+      cannotMakeCall: "Unable to make phone call",
+      updateTaskStatus: "Update Status",
+      selectNewStatus: "Select new status:",
+
+      // Task Detail Screen (new keys only)
+      taskDetails: "Task Details",
+      reporterInformation: "Reporter Information",
+      reporterIdVerified: "Identity Verified",
+      issueImages: "Issue Images",
+      workerActions: "Worker Actions",
+      contactReporter: "Contact Reporter",
+      sendSMS: "Send SMS",
+      cannotSendSMS: "Unable to send SMS",
+      workerSMSTemplate: "Hello, I'm {{workerName}}, your assigned worker for task #{{taskId}}. I'll keep you updated on the progress.",
+      reportedOn: "Reported On",
+      assignedOn: "Assigned On",
+
+      // Task Completion Screen (unique keys only)
+      beforeAfterComparison: "Before & After Comparison",
+      addPhoto: "Add Photo",
+      minimumOnePhotoRequired: "Minimum 1 completion photo required",
       // Categories
       category_publicWorks: "Public Works",
       subcategory_potholes: "Potholes",
@@ -411,7 +455,7 @@ const resources = {
       alertNameUpdateSuccess: "Your name has been updated.",
       alertPasswordUpdateSuccess: "Your password has been updated.",
       alertProfileUpdateError: "Could not update your profile. Please try again later.",
-      
+
       // =================================================================
       // 9. Location Screen
       // =================================================================
@@ -512,7 +556,7 @@ const resources = {
       camera_errorMessage: "Failed to take photo. Please try again.",
       camera_guidelineText: "Position the issue within the frame",
       camera_instructionText: "Tap to capture photo",
-      
+
       // =================================================================
       // 16. Time Formatting
       // =================================================================
@@ -549,6 +593,17 @@ const resources = {
       taskAssignedTo: "Assignment Information",
       assignedAtLabel: "Assigned At: {{date}}",
       dueDateLabel: "Due Date: {{date}}",
+
+      // TaskCard Component Keys
+      taskCard_primaryInfo: "Primary Info",
+      taskCard_secondaryInfo: "Secondary Info",
+      taskCard_assignedTo: "Assigned to {{workerName}}",
+      taskCard_estimatedTime: "Est. {{time}}",
+      taskCard_viewDetails: "View Details",
+      taskCard_completeTask: "Complete",
+      taskCard_rejectTask: "Reject",
+      taskCard_contactReporter: "Contact Reporter",
+
       taskActions: "Task Actions",
       startTask: "Start Task",
       completeTask: "Complete Task",
@@ -737,7 +792,7 @@ const resources = {
       forgotPassword: "पासवर्ड भूल गए?",
       dontHaveAccount: "क्या आपका खाता नहीं है?",
       signInOrRegister: "साइन इन या रजिस्टर करें",
-      
+
       // Worker-specific auth translations
       workerLoginWelcome: "वापसी पर स्वागत है, कार्यकर्ता",
       workerLoginSubtext: "अपने सौंपे गए कार्यों तक पहुँच के लिए साइन इन करें",
@@ -749,7 +804,7 @@ const resources = {
       namePlaceholder: "अपना पूरा नाम दर्ज करें",
       registerButton: "कार्यकर्ता के रूप में पंजीकरण करें",
       registering: "पंजीकरण हो रहा है...",
-      
+
       // =================================================================
       // 3. Main Tabs (Home, Reports, Notifications, Profile)
       // =================================================================
@@ -807,7 +862,7 @@ const resources = {
       notificationsFilterAll: "सभी",
       notificationsFilterTasks: "कार्य",
       notificationsFilterAdmin: "एडमिन",
-      
+
       // Profile
       profileTitle: "प्रोफ़ाइल",
       profileSubtitle: "अपना खाता और प्राथमिकताएँ प्रबंधित करें",
@@ -825,7 +880,7 @@ const resources = {
       loadingUserData: "उपयोगकर्ता डेटा लोड हो रहा है...",
       profileJoinCommunity: "समुदाय में शामिल हों",
       profileJoinCommunitySubtext: "अपने प्रभाव को ट्रैक करने और अपनी प्रोफ़ाइल प्रबंधित करने के लिए साइन इन करें।",
-      
+
       // Worker Profile
       workerProfileSubtitle: "अपने प्रदर्शन, सेटिंग्स और व्यक्तिगत जानकारी का प्रबंधन करें।",
       workerPerformance: "प्रदर्शन का अवलोकन",
@@ -921,7 +976,7 @@ const resources = {
       reportDetailsNotFound: "रिपोर्ट नहीं मिली।",
       reportDetailsHistory: "इतिहास",
       reportDetailsComments: "टिप्पणियाँ",
-      
+
       // =================================================================
       // 6. Modals (Edit Profile, Badges, Language, Emergency)
       // =================================================================
@@ -940,7 +995,7 @@ const resources = {
       emergency_title: "आपातकालीन प्राथमिकता",
       emergency_body:
         "आपातकालीन रिपोर्ट तत्काल सुरक्षा खतरों के लिए हैं जिनके लिए तत्काल प्रतिक्रिया की आवश्यकता होती है। क्या आप निश्चित हैं कि इस मुद्दे पर आपातकालीन ध्यान देने की आवश्यकता है?",
-      
+
       // =================================================================
       // 7. Constants (Categories, Priorities, Templates, Statuses)
       // =================================================================
@@ -1092,7 +1147,7 @@ const resources = {
       alertNameUpdateSuccess: "आपका नाम अपडेट कर दिया गया है।",
       alertPasswordUpdateSuccess: "आपका पासवर्ड अपडेट कर दिया गया है।",
       alertProfileUpdateError: "आपकी प्रोफ़ाइल अपडेट नहीं हो सकी। कृपया बाद में पुनः प्रयास करें।",
-      
+
       // =================================================================
       // 9. Location Screen
       // =================================================================
@@ -1112,7 +1167,7 @@ const resources = {
       location_modalLink: "जीपीएस निर्देशांक मानचित्र खोलें",
       location_alertInvalidCoordsTitle: "अमान्य निर्देशांक",
       location_alertInvalidCoordsBody: "कृपया मान्य अक्षांश (-90 से 90) और देशांतर (-180 से 180) दर्ज करें।",
-      
+
       // =================================================================
       // 10. About Us Screen
       // =================================================================
@@ -1204,7 +1259,7 @@ const resources = {
       hoursAgo_other: "{{count}} घंटे पहले",
       daysAgo_one: "{{count}} दिन पहले",
       daysAgo_other: "{{count}} दिन पहले",
-      
+
       // =================================================================
       // 17. Task Screens (List, Details, Completion)
       // =================================================================
@@ -1230,6 +1285,17 @@ const resources = {
       taskAssignedTo: "असाइनमेंट जानकारी",
       assignedAtLabel: "सौंपने की तिथि: {{date}}",
       dueDateLabel: "नियत तारीख: {{date}}",
+
+      // TaskCard Component Keys
+      taskCard_primaryInfo: "प्राथमिक जानकारी",
+      taskCard_secondaryInfo: "द्वितीयक जानकारी",
+      taskCard_assignedTo: "{{workerName}} को सौंपा गया",
+      taskCard_estimatedTime: "अनु. {{time}}",
+      taskCard_viewDetails: "विवरण देखें",
+      taskCard_completeTask: "पूरा करें",
+      taskCard_rejectTask: "अस्वीकार करें",
+      taskCard_contactReporter: "रिपोर्टर से संपर्क करें",
+
       taskActions: "कार्य कार्रवाइयां",
       startTask: "कार्य शुरू करें",
       completeTask: "कार्य पूरा करें",
@@ -1253,7 +1319,7 @@ const resources = {
       taskCompletedSuccessfully: "कार्य को सफलतापूर्वक पूर्ण के रूप में चिह्नित किया गया है।",
       taskCompletionError: "कार्य समापन सबमिट करने में एक त्रुटि हुई। कृपया पुनः प्रयास करें।",
       eventLogReportCreated: "रिपोर्ट सफलतापूर्वक बन गई।",
-      
+
       // =================================================================
       // 18. Mock Data
       // =================================================================
@@ -1384,7 +1450,7 @@ const resources = {
       clear: "পরিষ্কার করুন",
       alertSuccess: "সাফল্য",
       notAvailable: "প্রযোজ্য নয়",
-      
+
       // =================================================================
       // 2. Auth Screens (Login, Register)
       // =================================================================
@@ -1418,7 +1484,7 @@ const resources = {
       forgotPassword: "পাসওয়ার্ড ভুলে গেছেন?",
       dontHaveAccount: "অ্যাকাউন্ট নেই?",
       signInOrRegister: "সাইন ইন বা নিবন্ধন করুন",
-      
+
       // Worker-specific auth translations
       workerLoginWelcome: "আবারো স্বাগতম, কর্মী",
       workerLoginSubtext: "আপনার নির্ধারিত কাজগুলিতে অ্যাক্সেস করতে সাইন ইন করুন",
@@ -1430,7 +1496,7 @@ const resources = {
       namePlaceholder: "আপনার পুরো নাম লিখুন",
       registerButton: "কর্মী হিসাবে নিবন্ধন করুন",
       registering: "নিবন্ধন করা হচ্ছে...",
-      
+
       // =================================================================
       // 3. Main Tabs (Home, Reports, Notifications, Profile)
       // =================================================================
@@ -1460,7 +1526,7 @@ const resources = {
       dashboardJoinAsWorkerSubtext:
         "আপনার নির্ধারিত কাজগুলিতে অ্যাক্সেস পেতে এবং আপনার কর্মক্ষমতা ট্র্যাক করতে সাইন ইন করুন বা একটি কর্মী অ্যাকাউন্ট তৈরি করুন।",
       dashboardSignInOrRegister: "সাইন ইন বা নিবন্ধন করুন",
-      
+
       // Reports
       reportsTitle: "আমার রিপোর্ট",
       reportsLoading: "রিপোর্ট লোড হচ্ছে...",
@@ -1474,7 +1540,7 @@ const resources = {
       reportsMockAddress: "আপনার প্রথম রিপোর্ট জমা দিতে + বোতামে ট্যাপ করুন।",
       reportsButtonMarkAsSolved: "সমাধান হিসাবে চিহ্নিত করুন",
       reportsButtonDelete: "মুছুন",
-      
+
       // Notifications
       notificationsTitle: "বিজ্ঞপ্তি",
       notificationsSubtitle: "রিপোর্ট এবং সতর্কতার উপর আপডেট থাকুন",
@@ -1488,7 +1554,7 @@ const resources = {
       notificationsFilterAll: "সব",
       notificationsFilterTasks: "কাজ",
       notificationsFilterAdmin: "অ্যাডমিন",
-      
+
       // Profile
       profileTitle: "প্রোফাইল",
       profileSubtitle: "আপনার অ্যাকাউন্ট এবং পছন্দ পরিচালনা করুন",
@@ -1506,7 +1572,7 @@ const resources = {
       loadingUserData: "ব্যবহারকারীর ডেটা লোড হচ্ছে...",
       profileJoinCommunity: "কমিউনিটিতে যোগ দিন",
       profileJoinCommunitySubtext: "আপনার প্রভাব ট্র্যাক করতে এবং আপনার প্রোফাইল পরিচালনা করতে সাইন ইন করুন।",
-      
+
       // Worker Profile
       workerProfileSubtitle: "আপনার কর্মক্ষমতা, সেটিংস এবং ব্যক্তিগত তথ্য পরিচালনা করুন।",
       workerPerformance: "কর্মক্ষমতা ওভারভিউ",
@@ -1595,7 +1661,7 @@ const resources = {
       audioRerecord: "পুনরায় রেকর্ড করুন",
       audioBack: "ফিরে যান",
       audioNext: "পরবর্তী",
-      
+
       // =================================================================
       // 5. Report Details Screen
       // =================================================================
@@ -1777,7 +1843,7 @@ const resources = {
       alertNameUpdateSuccess: "আপনার নাম আপডেট করা হয়েছে।",
       alertPasswordUpdateSuccess: "আপনার পাসওয়ার্ড আপডেট করা হয়েছে।",
       alertProfileUpdateError: "আপনার প্রোফাইল আপডেট করা যায়নি। অনুগ্রহ করে পরে আবার চেষ্টা করুন।",
-      
+
       // =================================================================
       // 9. Location Screen
       // =================================================================
@@ -1861,12 +1927,12 @@ const resources = {
       achievements_resolvedReports_other: "{{count}}টি সমাধান করা রিপোর্ট",
       achievements_none: "এখনও কোন অর্জন নেই। রিপোর্ট করতে থাকুন!",
       achievements_nextGoal: "পরবর্তী লক্ষ্য: {{count}}টি রিপোর্টে স্তর {{level}}",
-      
+
       // =================================================================
       // 14. Audio Recorder Component
       // =================================================================
       audio_transcribing: "প্রতিলিপি করা হচ্ছে...",
-      
+
       // =================================================================
       // 15. Camera View
       // =================================================================
@@ -1915,6 +1981,17 @@ const resources = {
       taskAssignedTo: "অ্যাসাইনমেন্টের তথ্য",
       assignedAtLabel: "অ্যাসাইন করার তারিখ: {{date}}",
       dueDateLabel: "নির্দিষ্ট তারিখ: {{date}}",
+
+      // TaskCard Component Keys
+      taskCard_primaryInfo: "প্রাথমিক তথ্য",
+      taskCard_secondaryInfo: "দ্বিতীয় তথ্য",
+      taskCard_assignedTo: "{{workerName}}-এর কাছে অর্পিত",
+      taskCard_estimatedTime: "আনু. {{time}}",
+      taskCard_viewDetails: "বিস্তারিত দেখুন",
+      taskCard_completeTask: "সম্পন্ন করুন",
+      taskCard_rejectTask: "প্রত্যাখ্যান করুন",
+      taskCard_contactReporter: "রিপোর্টারের সাথে যোগাযোগ করুন",
+
       taskActions: "কাজের পদক্ষেপ",
       startTask: "কাজ শুরু করুন",
       completeTask: "কাজ সম্পন্ন করুন",

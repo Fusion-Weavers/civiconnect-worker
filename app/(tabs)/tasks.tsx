@@ -1,118 +1,17 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import { collection, onSnapshot, orderBy, query, where } from "firebase/firestore";
+import { collection, getDocs, limit, onSnapshot, orderBy, query, where } from "firebase/firestore";
 import React, { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, Alert, ScrollView, StatusBar, Text, TouchableOpacity, View } from "react-native";
-import { TASK_STATUSES } from "../../constants";
+import { ActivityIndicator, ScrollView, StatusBar, Text, TouchableOpacity, View } from "react-native";
+import TaskCard from "../../components/TaskCard";
 import { useAuth } from "../../contexts/AuthContext";
 import { db } from "../../lib/firebase";
 import { IssueReport } from "../../types";
+import { Report } from "../../types/worker-integration";
+import { inspectFirebaseData } from "../../utils/firebaseInspector";
 
 type TaskStatus = 'All' | 'pending' | 'active' | 'completed' | 'rejected';
-
-const TaskCard = ({ task }: { task: IssueReport }) => {
-    const { t } = useTranslation();
-
-    const getTranslatedStatus = (status: string) => {
-        const statusKey = status.toLowerCase() as keyof typeof TASK_STATUSES;
-        // Assuming TASK_STATUSES maps statuses to their translation keys, e.g., { pending: { translationKey: 'task_status_pending' } }
-        return t(TASK_STATUSES[statusKey]?.translationKey || status);
-    };
-
-    const statusColors: Record<string, string> = {
-        pending: "bg-slate-100 text-slate-800",
-        active: "bg-sky-100 text-sky-800",
-        completed: "bg-emerald-100 text-emerald-800",
-        rejected: "bg-red-100 text-red-800",
-    };
-
-    const statusIcons: Record<string, keyof typeof Ionicons.glyphMap> = {
-        pending: "time-outline",
-        active: "play-circle-outline",
-        completed: "checkmark-circle-outline",
-        rejected: "close-circle-outline",
-    };
-
-    const statusIconColors: Record<string, string> = {
-        pending: '#64748b',
-        active: '#0ea5e9',
-        completed: '#10b981',
-        rejected: '#dc2626',
-    };
-
-    const currentStatus = (task.status as any)?.toLowerCase() || 'pending';
-    const statusColorClass = statusColors[currentStatus] || 'bg-slate-200 text-slate-800';
-    const statusIconName = statusIcons[currentStatus] || 'help-circle-outline';
-    const statusIconColor = statusIconColors[currentStatus] || '#64748b';
-    const statusTextColor = statusColorClass.split(' ')[1] || 'text-slate-800';
-
-    const getPriorityColor = (priority: string) => {
-        switch (priority) {
-            case 'Critical': return '#dc2626';
-            case 'High': return '#ea580c';
-            case 'Medium': return '#ca8a04';
-            case 'Low': return '#16a34a';
-            default: return '#64748b';
-        }
-    };
-
-    const handleViewTask = () => {
-        router.push(`/report/${task.id}`);
-    };
-
-    const handleStartTask = async () => {
-        Alert.alert(t("taskStartTitle"), t("taskStartMessage"));
-    };
-
-    return (
-        <View className="bg-white p-4 rounded-2xl mb-4 shadow-sm">
-            <TouchableOpacity onPress={handleViewTask}>
-                <View className="flex-row items-start">
-                    <View className="flex-1">
-                        <View className="flex-row items-center mb-2">
-                            <Text className="text-base font-bold text-slate-800 leading-snug flex-1">
-                                <Text className="text-teal-600 font-bold">#{task.id} </Text>{task.title}
-                            </Text>
-                            <View
-                                className="w-3 h-3 rounded-full ml-2"
-                                style={{ backgroundColor: getPriorityColor(task.priority) }}
-                            />
-                        </View>
-                        <Text className="text-sm text-slate-500 mt-1">{task.location.address}</Text>
-                        <Text className="text-xs text-slate-400 mt-1">
-                            {new Date(task.createdAt).toLocaleDateString()} • {t('taskPriorityLabel', { priority: task.priority })}
-                        </Text>
-                    </View>
-                    <View className={`flex-row items-center rounded-full px-2.5 py-1 ml-2 ${statusColorClass}`}>
-                        <Ionicons name={statusIconName} size={12} color={statusIconColor} />
-                        <Text className={`text-xs font-semibold ml-1.5 ${statusTextColor}`}>
-                            {getTranslatedStatus(currentStatus)}
-                        </Text>
-                    </View>
-                </View>
-                <View className="border-t border-slate-100 mt-3 pt-2 flex-row justify-between items-center">
-                    <Text className="text-xs text-slate-400">
-                        {t('taskCategoryLabel')}: {task.category.main}
-                    </Text>
-                    <Ionicons name="chevron-forward" size={20} color="#94a3b8" />
-                </View>
-            </TouchableOpacity>
-
-            {(currentStatus === 'pending') && (
-                <View className="border-t border-slate-100 mt-3 pt-3 flex-row justify-end space-x-2 gap-2">
-                    <TouchableOpacity
-                        onPress={handleStartTask}
-                        className="bg-teal-100 px-3 py-1.5 rounded-lg flex-row items-center"
-                    >
-                        <Ionicons name="play-outline" size={16} color="#0D9488" />
-                        <Text className="text-teal-800 font-semibold text-xs ml-1">{t("taskStart")}</Text>
-                    </TouchableOpacity>
-                </View>
-            )}
-        </View>
-    );
-};
 
 const FilterButton = ({ label, onPress, isActive }: { label: string, onPress: () => void, isActive: boolean }) => (
     <TouchableOpacity
@@ -132,25 +31,139 @@ export default function TasksScreen() {
     const [activeFilter, setActiveFilter] = useState<TaskStatus>('All');
     const [searchQuery, setSearchQuery] = useState('');
 
+    // Convert IssueReport to Report format for the new TaskCard
+    const convertIssueReportToReport = (issue: IssueReport): Report => {
+        return {
+            id: issue.id,
+            title: issue.title,
+            description: issue.description || '',
+            category: issue.category,
+            status: issue.status as string,
+            priority: issue.priority as 'Low' | 'Medium' | 'High' | 'Critical',
+            location: {
+                address: issue.location.address,
+                lat: issue.location.lat,
+                lng: issue.location.lng,
+                districtId: ''  // Default empty since IssueReport doesn't have this
+            },
+            attachments: issue.images || [],
+            images: issue.images || [],
+            assignedTo: typeof issue.assignedTo === 'string' ? issue.assignedTo : issue.assignedTo?.workerId,
+            assignedAt: issue.assignedTo?.assignedAt || new Date(issue.createdAt),
+            createdAt: new Date(issue.createdAt),
+            updatedAt: new Date(issue.updatedAt || issue.createdAt),
+            userId: issue.reporter?.userId || '',
+            districtId: '' // Default empty since IssueReport doesn't have this
+        };
+    };
+
     useEffect(() => {
-        if (!user?.id) return;
+        if (!user?.employeeId) return;
+
+        let isActive = true; // Flag to prevent state updates after cleanup
 
         setLoading(true);
         const reportsCollection = collection(db, "reports");
-        const q = query(reportsCollection, where("assignedWorkerId", "==", user.id), orderBy("createdAt", "desc"));
 
-        const unsubscribe = onSnapshot(q, (querySnapshot) => {
-            setError(null);
-            const tasksData: IssueReport[] = querySnapshot.docs.map(doc => doc.data() as IssueReport);
-            setAllTasks(tasksData);
-            setLoading(false);
-        }, (err) => {
-            console.error("Error fetching tasks: ", err);
-            setError(t("tasksErrorBody"));
-            setLoading(false);
-        });
+        console.log(`🔍 Searching for tasks for worker: ${user.employeeId}`);
 
-        return () => unsubscribe();
+        // Call inspector to see all data
+        inspectFirebaseData();
+
+        // Try multiple query patterns to find where tasks are stored
+        const tryQueries = async () => {
+            try {
+                // Pattern 1: assignedTo (direct string field) - This should be the correct one!
+                console.log('📋 Trying: assignedTo (direct string) query...');
+                const q1 = query(reportsCollection, where("assignedTo", "==", user.employeeId));
+                const snapshot1 = await getDocs(q1);
+                console.log(`Found ${snapshot1.size} tasks with assignedTo`);
+
+                // Pattern 2: assignedTo.workerId (nested object)
+                console.log('📋 Trying: assignedTo.workerId query...');
+                const q2 = query(reportsCollection, where("assignedTo.workerId", "==", user.employeeId));
+                const snapshot2 = await getDocs(q2);
+                console.log(`Found ${snapshot2.size} tasks with assignedTo.workerId`);
+
+                // Pattern 3: assignedWorkerId (direct field)
+                console.log('📋 Trying: assignedWorkerId query...');
+                const q3 = query(reportsCollection, where("assignedWorkerId", "==", user.employeeId));
+                const snapshot3 = await getDocs(q3);
+                console.log(`Found ${snapshot3.size} tasks with assignedWorkerId`);
+
+                // Pattern 4: Check all tasks and log their structure
+                console.log('📋 Getting all tasks to analyze structure...');
+                const allTasksQuery = query(reportsCollection, limit(5));
+                const allSnapshot = await getDocs(allTasksQuery);
+
+                console.log(`📊 Total tasks found: ${allSnapshot.size}`);
+                allSnapshot.docs.forEach((doc: any, index: number) => {
+                    const data = doc.data();
+                    console.log(`📄 Task ${index + 1} (${doc.id}):`, {
+                        assignedTo: data.assignedTo,
+                        assignedWorkerId: data.assignedWorkerId,
+                        status: data.status,
+                        title: data.title
+                    });
+                });
+
+                // Use the pattern that found results, prioritizing direct assignedTo
+                let finalQuery;
+                if (snapshot1.size > 0) {
+                    console.log('✅ Using assignedTo (direct string) pattern');
+                    finalQuery = query(reportsCollection, where("assignedTo", "==", user.employeeId), orderBy("createdAt", "desc"));
+                } else if (snapshot2.size > 0) {
+                    console.log('✅ Using assignedTo.workerId pattern');
+                    finalQuery = query(reportsCollection, where("assignedTo.workerId", "==", user.employeeId), orderBy("createdAt", "desc"));
+                } else if (snapshot3.size > 0) {
+                    console.log('✅ Using assignedWorkerId pattern');
+                    finalQuery = query(reportsCollection, where("assignedWorkerId", "==", user.employeeId), orderBy("createdAt", "desc"));
+                } else {
+                    console.log('⚠️ No tasks found with any pattern, using assignedTo as default');
+                    finalQuery = query(reportsCollection, where("assignedTo", "==", user.employeeId), orderBy("createdAt", "desc"));
+                }
+
+                // Set up real-time listener
+                const unsubscribe = onSnapshot(finalQuery, (querySnapshot) => {
+                    if (!isActive) return; // Don't update state if component is unmounted/logged out
+
+                    setError(null);
+                    const tasksData: IssueReport[] = querySnapshot.docs.map(doc => {
+                        const data = doc.data();
+                        return {
+                            ...data,
+                            id: doc.id
+                        } as IssueReport;
+                    });
+
+                    if (isActive) {
+                        setAllTasks(tasksData);
+                        console.log(`📈 Real-time update: Found ${tasksData.length} tasks for worker ${user.employeeId}`);
+                        setLoading(false);
+                    }
+                }, (err) => {
+                    if (!isActive) return;
+                    console.error("❌ Error fetching tasks: ", err);
+                    setError(t("tasksErrorBody"));
+                    setLoading(false);
+                });
+
+                return unsubscribe;
+            } catch (error) {
+                console.error("❌ Error in tryQueries:", error);
+                setLoading(false);
+                setError("Failed to fetch tasks");
+            }
+        };
+
+        const unsubscribePromise = tryQueries();
+
+        return () => {
+            isActive = false;
+            unsubscribePromise.then(unsubscribe => {
+                if (unsubscribe) unsubscribe();
+            });
+        };
     }, [user, t]);
 
     const tasksToDisplay = useMemo(() => {
@@ -172,7 +185,22 @@ export default function TasksScreen() {
             );
         }
 
-        return filtered.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+        return filtered.sort((a, b) => {
+            // First sort by task priority: In Progress and pending tasks at top, verified at bottom
+            const getStatusPriority = (status: string) => {
+                const statusLower = status.toLowerCase();
+                if (statusLower === 'in progress') return 0;
+                if (statusLower === 'pending' || statusLower === 'reported') return 1;
+                if (statusLower === 'verified') return 3;
+                return 2; // Other statuses (completed, rejected, etc.) in between
+            };
+
+            const statusPriorityDiff = getStatusPriority(a.status) - getStatusPriority(b.status);
+            if (statusPriorityDiff !== 0) return statusPriorityDiff;
+
+            // If same status priority, sort by creation date (newest first)
+            return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+        });
     }, [allTasks, activeFilter, searchQuery]);
 
     const handleSignIn = () => router.push("/(auth)/login");
@@ -260,28 +288,37 @@ export default function TasksScreen() {
                             title: t("mockTaskTitle"),
                             description: t("mockTaskDescription"),
                             location: {
-                                latitude: 20.5937,
-                                longitude: 78.9629,
+                                lat: 22.5726,
+                                lng: 88.3639,
                                 address: t("mockTaskAddress"),
+                                districtId: "district-1"
                             },
                             category: {
-                                main: t("mockTaskCategoryMain"),
+                                main: "publicWorks",
                                 sub: t("mockTaskCategorySub"),
                             },
                             status: "pending",
-                            priority: "Medium",
-                            createdAt: new Date().toISOString(),
-                            updatedAt: new Date().toISOString(),
-                            reporterId: "system",
-                            assignedWorkerId: user?.id || "worker-1",
-                            media: [],
+                            priority: "Medium" as 'Medium',
+                            createdAt: new Date(),
+                            updatedAt: new Date(),
+                            assignedTo: user?.employeeId || "worker-1",
+                            assignedAt: new Date(),
+                            attachments: [],
+                            images: [],
+                            userId: "system",
+                            districtId: "district-1"
                         }} />
                     ) : (
                         <>
                             <Text className="text-slate-600 mb-4">
                                 {t("tasksShowingResults", { count: tasksToDisplay.length })}
                             </Text>
-                            {tasksToDisplay.map(task => <TaskCard key={task.id} task={task} />)}
+                            {tasksToDisplay.map(task => (
+                                <TaskCard
+                                    key={task.id}
+                                    task={convertIssueReportToReport(task)}
+                                />
+                            ))}
                         </>
                     )}
                 </View>

@@ -1,28 +1,25 @@
 import { Ionicons } from '@expo/vector-icons';
-import * as Linking from 'expo-linking';
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Alert, SafeAreaView, ScrollView, StatusBar, Text, TouchableOpacity, View } from 'react-native';
 
-import CommentForm from '../../components/CommentForm';
-import CommentList from '../../components/CommentList';
 import { TASK_STATUSES } from '../../constants';
 import { useAuth } from '../../contexts/AuthContext';
-import { commentDB, reportDB } from '../../lib/database';
-import { Comment, IssueReport } from '../../types';
+import { TaskService } from '../../lib/services/TaskService';
+import { Report } from '../../types/worker-integration';
 
 export default function TaskDetailScreen() {
     const { id } = useLocalSearchParams();
     const { t } = useTranslation();
     const { user } = useAuth();
-    const [report, setReport] = useState<IssueReport | null>(null);
+    const [report, setReport] = useState<Report | null>(null);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         const fetchReport = async () => {
             try {
-                const fetchedReport = await reportDB.getById(id as string);
+                const fetchedReport = await TaskService.getTaskById(id as string);
                 setReport(fetchedReport);
             } catch (error) {
                 console.error('Error fetching report:', error);
@@ -42,12 +39,13 @@ export default function TaskDetailScreen() {
         if (TASK_STATUSES[taskStatus]) {
             return t(TASK_STATUSES[taskStatus].translationKey);
         }
-        // Fallback for report statuses
         const keyMap: Record<string, string> = {
             Reported: "statusReported",
             "In Progress": "statusInProgress",
             Resolved: "statusResolved",
             Closed: "statusClosed",
+            Assigned: "statusAssigned",
+            Completed: "statusCompleted",
         };
         return t(keyMap[status] || status);
     };
@@ -62,19 +60,16 @@ export default function TaskDetailScreen() {
         return t(keyMap[priority] || priority);
     };
 
-    const getTranslatedCategory = (category: string) => {
-        // Basic mapping, can be expanded
-        const keyMap: Record<string, string> = {
-            pothole: "categoryPothole",
-            streetlight: "categoryStreetlight",
-            'waste-management': "categoryWaste",
-            other: "categoryOther",
-        };
-        return t(keyMap[category.toLowerCase()] || category);
-    };
-
-    const handleStartTask = () => {
-        router.push(`/task/complete?id=${id}` as any);
+    const handleStartTask = async () => {
+        if (!report || !user) return;
+        try {
+            await TaskService.startTask(report.id, user.employeeId);
+            Alert.alert(t('success'), t('taskStartedSuccess'));
+            router.back();
+        } catch (error) {
+            console.error('Error starting task:', error);
+            Alert.alert(t('error'), t('taskStartError'));
+        }
     };
 
     const handleCompleteTask = () => {
@@ -85,26 +80,8 @@ export default function TaskDetailScreen() {
         router.push(`/task/reject?id=${id}` as any);
     };
 
-    const handleCallReporter = () => {
-        if (report?.reporter.contact) {
-            const phoneNumber = report.reporter.contact.replace(/\D/g, ''); // Remove non-digits
-            Linking.openURL(`tel:${phoneNumber}`);
-        } else {
-            Alert.alert(t('error'), t('noContactInfo'));
-        }
-    };
-
-    const handleSmsReporter = () => {
-        if (report?.reporter.contact) {
-            const phoneNumber = report.reporter.contact.replace(/\D/g, ''); // Remove non-digits
-            Linking.openURL(`sms:${phoneNumber}`);
-        } else {
-            Alert.alert(t('error'), t('noContactInfo'));
-        }
-    };
-
-    const isAssignedToCurrentUser = report?.assignedTo?.workerId === user?.id;
-    const canTakeActions = isAssignedToCurrentUser && report?.assignedTo?.status !== 'completed' && report?.assignedTo?.status !== 'rejected';
+    const isAssignedToCurrentUser = report?.assignedTo === user?.employeeId;
+    const canTakeActions = isAssignedToCurrentUser && report?.status !== 'Completed' && report?.status !== 'Verified';
 
     if (loading) {
         return (
@@ -122,16 +99,6 @@ export default function TaskDetailScreen() {
             </View>
         );
     }
-
-    const handleCommentAdded = async (comment: Omit<Comment, 'id' | 'createdAt'>) => {
-        try {
-            await commentDB.insert(report!.id, comment as Comment);
-            const fetchedReport = await reportDB.getById(id as string);
-            setReport(fetchedReport);
-        } catch (error) {
-            console.error("Error adding comment:", error);
-        }
-    };
 
     return (
         <SafeAreaView className="flex-1 bg-slate-100">
@@ -152,7 +119,7 @@ export default function TaskDetailScreen() {
 
                         <View className="flex-row items-center mt-4 flex-wrap">
                             <View className={`px-3 py-1 rounded-full bg-teal-100 mr-2 mb-2`}>
-                                <Text className={`text-teal-800 text-xs font-semibold`}>{getTranslatedCategory(report.category.main)}</Text>
+                                <Text className={`text-teal-800 text-xs font-semibold`}>{report.category as string}</Text>
                             </View>
                             <View className={`px-3 py-1 rounded-full bg-amber-100 mr-2 mb-2`}>
                                 <Text className={`text-amber-800 text-xs font-semibold`}>{getTranslatedPriority(report.priority)}</Text>
@@ -169,16 +136,11 @@ export default function TaskDetailScreen() {
                             <View className="mt-6 p-4 bg-slate-50 rounded-xl">
                                 <Text className="text-sm font-semibold text-slate-700 mb-2">{t('taskAssignedTo')}</Text>
                                 <Text className="text-slate-600 text-sm">
-                                    {t('assignedAtLabel', { date: new Date(report.assignedTo.assignedAt).toLocaleDateString() })}
+                                    {t('assignedToLabel', { workerId: report.assignedTo })}
                                 </Text>
-                                {report.assignedTo.dueDate && (
-                                    <Text className="text-slate-600 text-sm">
-                                        {t('dueDateLabel', { date: new Date(report.assignedTo.dueDate).toLocaleDateString() })}
-                                    </Text>
-                                )}
-                                <Text className="text-slate-600 text-sm">
-                                    {t('taskPriorityLabel', { priority: getTranslatedPriority(report.assignedTo.priority) })}
-                                </Text>
+                                {report.assignedAt && <Text className="text-slate-600 text-sm">
+                                    {t('assignedAtLabel', { date: new Date(report.assignedAt).toLocaleDateString() })}
+                                </Text>}
                             </View>
                         )}
                     </View>
@@ -188,21 +150,21 @@ export default function TaskDetailScreen() {
                         <View className="bg-white p-5 rounded-2xl shadow-sm mb-4">
                             <Text className="text-lg font-bold text-slate-900 mb-4">{t('taskActions')}</Text>
                             <View className="flex-row flex-wrap gap-3">
-                                <TouchableOpacity
+                                {report.status === 'Assigned' && <TouchableOpacity
                                     onPress={handleStartTask}
                                     className="flex-row items-center bg-teal-600 px-4 py-3 rounded-xl flex-1 min-w-[140px]"
                                 >
                                     <Ionicons name="play" size={20} color="white" />
                                     <Text className="text-white font-semibold ml-2">{t('startTask')}</Text>
-                                </TouchableOpacity>
+                                </TouchableOpacity>}
 
-                                <TouchableOpacity
+                                {report.status === 'In Progress' && <TouchableOpacity
                                     onPress={handleCompleteTask}
                                     className="flex-row items-center bg-green-600 px-4 py-3 rounded-xl flex-1 min-w-[140px]"
                                 >
                                     <Ionicons name="checkmark" size={20} color="white" />
                                     <Text className="text-white font-semibold ml-2">{t('completeTask')}</Text>
-                                </TouchableOpacity>
+                                </TouchableOpacity>}
 
                                 <TouchableOpacity
                                     onPress={handleRejectTask}
@@ -212,56 +174,8 @@ export default function TaskDetailScreen() {
                                     <Text className="text-white font-semibold ml-2">{t('rejectTask')}</Text>
                                 </TouchableOpacity>
                             </View>
-
-                            {/* Communication Buttons */}
-                            <View className="flex-row gap-3 mt-3">
-                                <TouchableOpacity
-                                    onPress={handleCallReporter}
-                                    className="flex-row items-center bg-blue-600 px-4 py-3 rounded-xl flex-1"
-                                >
-                                    <Ionicons name="call" size={20} color="white" />
-                                    <Text className="text-white font-semibold ml-2">{t('callReporter')}</Text>
-                                </TouchableOpacity>
-
-                                <TouchableOpacity
-                                    onPress={handleSmsReporter}
-                                    className="flex-row items-center bg-blue-500 px-4 py-3 rounded-xl flex-1"
-                                >
-                                    <Ionicons name="chatbubble" size={20} color="white" />
-                                    <Text className="text-white font-semibold ml-2">{t('smsReporter')}</Text>
-                                </TouchableOpacity>
-                            </View>
                         </View>
                     )}
-
-                    {/* Task History */}
-                    {report.eventLog && report.eventLog.length > 0 ? (
-                        <View className="mt-4 p-5 bg-white rounded-2xl shadow-sm">
-                            <Text className="text-xl font-bold text-slate-900 mb-4">{t("taskHistory")}</Text>
-                            <View>
-                                {report.eventLog.slice().sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()).map((event, index) => (
-                                    <View key={event.id} className={`flex-row items-start ${index < report.eventLog.length - 1 ? 'pb-4 mb-4 border-b border-slate-100' : ''}`}>
-                                        <View className="w-10 h-10 rounded-full bg-slate-100 items-center justify-center mr-4">
-                                            <Ionicons name="time-outline" size={24} color="#6b7280" />
-                                        </View>
-                                        <View className="flex-1">
-                                            <Text className="text-slate-800 font-semibold">{event.description}</Text>
-                                            <Text className="text-slate-500 text-xs mt-1">
-                                                {new Date(event.timestamp).toLocaleString()}
-                                            </Text>
-                                        </View>
-                                    </View>
-                                ))}
-                            </View>
-                        </View>
-                    ) : null}
-
-                    {/* Comments Section */}
-                    <View className="mt-4 p-5 bg-white rounded-2xl shadow-sm">
-                        <Text className="text-xl font-bold text-slate-900">{t("taskComments")}</Text>
-                        <CommentList reportId={report.id} />
-                        <CommentForm reportId={report.id} onCommentAdded={handleCommentAdded} />
-                    </View>
                 </View>
             </ScrollView>
         </SafeAreaView>
