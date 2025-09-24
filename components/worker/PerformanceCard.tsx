@@ -46,11 +46,11 @@ export const PerformanceCard: React.FC<PerformanceCardProps> = ({
 
     const formatCompletionTime = (hours: number) => {
         if (hours < 24) {
-            return `${hours.toFixed(1)}h`;
+            return t('timeHours', { hours: hours.toFixed(1) });
         }
         const days = Math.floor(hours / 24);
         const remainingHours = hours % 24;
-        return `${days}d ${remainingHours.toFixed(1)}h`;
+        return t('timeDaysHours', { days, hours: remainingHours.toFixed(1) });
     };
 
     const getStarRating = (rating: number) => {
@@ -70,7 +70,7 @@ export const PerformanceCard: React.FC<PerformanceCardProps> = ({
             <View className="flex-row justify-between items-center mb-4">
                 <View>
                     <Text className="text-lg font-bold text-slate-900">
-                        {t('monthlyPerformance')} - {metrics.month} {metrics.year}
+                        {t('monthlyPerformanceTitle', { month: metrics.month, year: metrics.year })}
                     </Text>
                     {isCurrentMonth && (
                         <View className="bg-teal-100 px-2 py-1 rounded-full mt-1 self-start">
@@ -79,7 +79,7 @@ export const PerformanceCard: React.FC<PerformanceCardProps> = ({
                     )}
                 </View>
                 <View className={`px-3 py-1 rounded-full ${getPerformanceBadgeColor(completionRate)}`}>
-                    <Text className="text-xs font-bold">{completionRate}% {t('completion')}</Text>
+                    <Text className="text-xs font-bold">{t('completionRateValue', { rate: completionRate })}</Text>
                 </View>
             </View>
 
@@ -92,7 +92,7 @@ export const PerformanceCard: React.FC<PerformanceCardProps> = ({
                         <Text className="text-sm font-semibold text-slate-700 ml-2">{t('tasksCompleted')}</Text>
                     </View>
                     <Text className="text-2xl font-bold text-slate-900">{metrics.completedTasks}</Text>
-                    <Text className="text-xs text-slate-500">{t('outOf')} {metrics.totalAssigned}</Text>
+                    <Text className="text-xs text-slate-500">{t('outOfTotal', { total: metrics.totalAssigned })}</Text>
                 </View>
 
                 {/* Average Completion Time */}
@@ -114,9 +114,9 @@ export const PerformanceCard: React.FC<PerformanceCardProps> = ({
                         <Text className="text-sm font-semibold text-slate-700 ml-2">{t('onTimeDelivery')}</Text>
                     </View>
                     <Text className={`text-2xl font-bold ${getPerformanceColor(onTimeRate)}`}>
-                        {onTimeRate}%
+                        {t('percentage', { value: onTimeRate })}
                     </Text>
-                    <Text className="text-xs text-slate-500">{metrics.tasksOnTime} {t('onTime')}</Text>
+                    <Text className="text-xs text-slate-500">{t('tasksOnTime', { count: metrics.tasksOnTime })}</Text>
                 </View>
 
                 {/* Satisfaction Rating */}

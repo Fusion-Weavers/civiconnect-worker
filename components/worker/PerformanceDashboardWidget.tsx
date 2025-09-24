@@ -99,14 +99,14 @@ export const PerformanceDashboardWidget: React.FC<PerformanceDashboardWidgetProp
 
                         <View className="items-center flex-1">
                             <Text className={`text-2xl font-bold ${getPerformanceColor(completionRate)}`}>
-                                {completionRate}%
+                                {t('percentageValue', { value: completionRate })}
                             </Text>
                             <Text className="text-xs text-slate-500 text-center">{t('completionRate')}</Text>
                         </View>
 
                         <View className="items-center flex-1">
                             <Text className={`text-2xl font-bold ${getPerformanceColor(onTimeRate)}`}>
-                                {onTimeRate}%
+                                {t('percentageValue', { value: onTimeRate })}
                             </Text>
                             <Text className="text-xs text-slate-500 text-center">{t('onTime')}</Text>
                         </View>
@@ -116,7 +116,7 @@ export const PerformanceDashboardWidget: React.FC<PerformanceDashboardWidgetProp
                     <View className="bg-slate-50 rounded-xl p-3">
                         <View className="flex-row items-center">
                             <View className={`w-3 h-3 rounded-full mr-2 ${completionRate >= 90 ? 'bg-green-500' :
-                                    completionRate >= 75 ? 'bg-yellow-500' : 'bg-red-500'
+                                completionRate >= 75 ? 'bg-yellow-500' : 'bg-red-500'
                                 }`} />
                             <Text className="text-sm text-slate-700 flex-1">
                                 {getPerformanceMessage()}

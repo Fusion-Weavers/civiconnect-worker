@@ -47,7 +47,7 @@ export default function TaskDetailScreen() {
             Assigned: "statusAssigned",
             Completed: "statusCompleted",
         };
-        return t(keyMap[status] || status);
+        return t(keyMap[status] || status, status);
     };
 
     const getTranslatedPriority = (priority: string) => {
@@ -57,8 +57,25 @@ export default function TaskDetailScreen() {
             High: "priorityHigh",
             Critical: "priorityCritical",
         };
-        return t(keyMap[priority] || priority);
+        return t(keyMap[priority] || priority, priority);
     };
+
+    const getTranslatedCategory = (category: Report['category']) => {
+        if (typeof category === 'object' && category.main && category.sub) {
+            const mainKey = `category_${category.main}`;
+            const subKey = `subcategory_${category.sub}`;
+            return t('categorySubcategoryPair', {
+                category: t(mainKey, category.main),
+                subcategory: t(subKey, category.sub),
+            });
+        }
+        if (typeof category === 'string') {
+            const mainKey = `category_${category}`;
+            return t(mainKey, category);
+        }
+        return t('notAvailable');
+    };
+
 
     const handleStartTask = async () => {
         if (!report || !user) return;
@@ -119,7 +136,7 @@ export default function TaskDetailScreen() {
 
                         <View className="flex-row items-center mt-4 flex-wrap">
                             <View className={`px-3 py-1 rounded-full bg-teal-100 mr-2 mb-2`}>
-                                <Text className={`text-teal-800 text-xs font-semibold`}>{report.category as string}</Text>
+                                <Text className={`text-teal-800 text-xs font-semibold`}>{getTranslatedCategory(report.category)}</Text>
                             </View>
                             <View className={`px-3 py-1 rounded-full bg-amber-100 mr-2 mb-2`}>
                                 <Text className={`text-amber-800 text-xs font-semibold`}>{getTranslatedPriority(report.priority)}</Text>

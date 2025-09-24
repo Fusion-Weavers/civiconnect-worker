@@ -25,7 +25,7 @@ export default function TaskCard({ task, onStatusUpdate, showActions = true, com
             'rejected': 'statusRejected',
             'assigned': 'statusAssigned',
         };
-        return t(keyMap[status.toLowerCase()] || status);
+        return t(keyMap[status.toLowerCase()] || status, status);
     };
 
     const getTranslatedPriority = (priority: string) => {
@@ -35,8 +35,14 @@ export default function TaskCard({ task, onStatusUpdate, showActions = true, com
             'High': 'priorityHigh',
             'Critical': 'priorityCritical',
         };
-        return t(keyMap[priority] || priority);
+        return t(keyMap[priority] || priority, priority);
     };
+
+    const getTranslatedCategory = (category: Report['category']) => {
+        const categoryMain = typeof category === 'string' ? category : category.main;
+        const key = `category_${categoryMain}`;
+        return t(key, categoryMain);
+    }
 
     const getStatusBadgeStyle = (status: string) => {
         const statusLower = status.toLowerCase();
@@ -83,7 +89,7 @@ export default function TaskCard({ task, onStatusUpdate, showActions = true, com
 
         if (diffHours < 1) {
             const diffMinutes = Math.floor(diffMs / (1000 * 60));
-            return diffMinutes <= 0 ? t('justNow') : t('minutesAgo', { count: diffMinutes });
+            return diffMinutes <= 1 ? t('justNow') : t('minutesAgo', { count: diffMinutes });
         } else if (diffHours < 24) {
             return t('hoursAgo', { count: diffHours });
         } else if (diffDays === 1) {
@@ -115,7 +121,7 @@ export default function TaskCard({ task, onStatusUpdate, showActions = true, com
 
     // Action handlers
     const handleViewDetails = () => {
-        router.push(`/report/${task.id}`);
+        router.push(`/task/details?id=${task.id}`);
     };
 
     if (compact) {
@@ -127,7 +133,7 @@ export default function TaskCard({ task, onStatusUpdate, showActions = true, com
                 <View className="flex-row justify-between items-start">
                     <View className="flex-1">
                         <Text className="font-bold text-slate-900 text-sm" numberOfLines={1}>
-                            <Text className="text-teal-600">#{task.id.slice(-6)} </Text>
+                            <Text className="text-teal-600">{t('taskIDShort', { id: task.id.slice(-6) })} </Text>
                             {task.title}
                         </Text>
                         <Text className="text-xs text-slate-500 mt-1" numberOfLines={1}>
@@ -149,7 +155,7 @@ export default function TaskCard({ task, onStatusUpdate, showActions = true, com
                 <View className="flex-row justify-between items-start mb-3">
                     <View className="flex-1 mr-3">
                         <Text className="text-xs font-semibold text-teal-600 mb-1">
-                            #{task.id.slice(-8).toUpperCase()}
+                            {t('taskID', { id: task.id.slice(-8).toUpperCase() })}
                         </Text>
                         <Text className="text-lg font-bold text-slate-900 leading-tight" numberOfLines={2}>
                             {task.title}
@@ -173,7 +179,7 @@ export default function TaskCard({ task, onStatusUpdate, showActions = true, com
 
                 {/* Assigned Date */}
                 <Text className="text-xs text-slate-400 mb-3">
-                    <Ionicons name="time-outline" size={12} color="#9ca3af" /> {t('assignedTime')}: {getRelativeTime(task.assignedAt || task.createdAt)}
+                    <Ionicons name="time-outline" size={12} color="#9ca3af" /> {t('assignedTimeLabel', { time: getRelativeTime(task.assignedAt || task.createdAt) })}
                 </Text>
 
                 {/* Secondary Information */}
@@ -182,13 +188,13 @@ export default function TaskCard({ task, onStatusUpdate, showActions = true, com
                         <View className="flex-row items-center">
                             <Ionicons name={getCategoryIcon(task.category)} size={14} color="#64748b" />
                             <Text className="text-sm text-slate-600 ml-1">
-                                {typeof task.category === 'string' ? task.category : task.category.main}
+                                {getTranslatedCategory(task.category)}
                             </Text>
                         </View>
                         {task.images && task.images.length > 0 && (
                             <View className="flex-row items-center">
                                 <Ionicons name="images-outline" size={14} color="#64748b" />
-                                <Text className="text-xs text-slate-500 ml-1">{task.images.length}</Text>
+                                <Text className="text-xs text-slate-500 ml-1">{t('photosCount', { count: task.images.length })}</Text>
                             </View>
                         )}
                     </View>
@@ -213,7 +219,7 @@ export default function TaskCard({ task, onStatusUpdate, showActions = true, com
                         ))}
                         {task.images.length > 3 && (
                             <View className="w-16 h-16 bg-slate-100 rounded-lg items-center justify-center">
-                                <Text className="text-xs font-semibold text-slate-600">+{task.images.length - 3}</Text>
+                                <Text className="text-xs font-semibold text-slate-600">{t('moreImages', { count: task.images.length - 3 })}</Text>
                             </View>
                         )}
                     </ScrollView>
