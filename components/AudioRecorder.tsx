@@ -10,7 +10,9 @@ interface AudioRecorderProps {
   onTextConverted: (text: string) => void;
 }
 
-const API_KEY = "AIzaSyCbxPKIvcTmh4QQrwkARK0FzRZbSc_FfTQ";
+import { googleConfig } from '../lib/config';
+
+const API_KEY = googleConfig.apiKey;
 
 const genAI = new GoogleGenerativeAI(API_KEY);
 

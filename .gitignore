@@ -9,7 +9,21 @@ node_modules
 .DS_Store
 *.js.map
 *.d.ts
+
+# Environment Variables - CRITICAL SECURITY
 .env
+.env.local
+.env.*.local
+.env.development
+.env.production
+.env.test
+
+# Sensitive Configuration Files
+app/google-services.json
+android/app/google-services.json
+ios/GoogleService-Info.plist
+firebase-config.json
+serviceAccountKey.json
 
 # metro
 .expo/

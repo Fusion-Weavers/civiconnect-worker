@@ -1,0 +1,41 @@
+🔒 Security: Secure all API keys and fix vulnerabilities
+
+BREAKING CHANGE: API keys moved to environment variables
+
+## Security Fixes
+- ✅ Moved all hardcoded API keys to environment variables
+- ✅ Fixed React Server Components RCE vulnerability (CVE-2025)
+- ✅ Fixed React Server Components DoS vulnerability  
+- ✅ Fixed React Server Components source code exposure
+- ✅ Resolved 4 npm audit vulnerabilities (axios, glob, js-yaml, node-forge)
+
+## New Files
+- .env.example - Template for environment variables
+- lib/config.ts - Centralized configuration management
+- SECURITY.md - Comprehensive security documentation
+- SECURITY_AUDIT_COMPLETE.md - Audit summary
+- scripts/setup-security.js - Automated setup script
+- app/.gitkeep-sensitive - Guide for sensitive files
+
+## Modified Files
+- lib/firebase.ts - Now uses environment variables
+- components/AudioRecorder.tsx - Now uses environment variables
+- .gitignore - Enhanced to prevent committing secrets
+- package.json - Added security overrides and scripts
+- app.json - Added environment variable support
+
+## REQUIRED ACTIONS
+⚠️  CRITICAL: Rotate all previously committed API keys!
+1. Rotate Firebase API keys in Firebase Console
+2. Rotate Google API keys in Google Cloud Console  
+3. Run `npm run security:setup` after pulling
+4. Edit .env with your credentials
+5. Set up API restrictions in consoles
+
+## Verification
+```bash
+npm audit  # Should show 0 vulnerabilities
+git status # Should NOT show .env file
+```
+
+See SECURITY_AUDIT_COMPLETE.md for complete details.

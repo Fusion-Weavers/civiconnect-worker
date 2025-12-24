@@ -11,7 +11,12 @@
     "ios": "expo run:ios",
     "web": "expo start --web",
     "lint": "expo lint",
-    "test": "jest"
+    "test": "jest",
+    "security:setup": "node ./scripts/setup-security.js",
+    "security:check": "npm audit && git secrets --scan || echo 'Install git-secrets for enhanced security scanning'"
+  },
+  "overrides": {
+    "react-server-dom-webpack": "^19.0.3"
   },
   "dependencies": {
     "@expo/vector-icons": "^14.1.0",

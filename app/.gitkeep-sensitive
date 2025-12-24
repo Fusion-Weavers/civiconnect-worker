@@ -1,0 +1,35 @@
+# 🔒 Sensitive Files - DO NOT COMMIT
+
+This directory should contain sensitive configuration files that are ignored by Git.
+
+## Files that belong here (and must be in .gitignore):
+- `google-services.json` (Android Firebase config)
+- `GoogleService-Info.plist` (iOS Firebase config)  
+- `serviceAccountKey.json` (Firebase Admin SDK)
+- Any `.p12`, `.jks`, `.key` files
+- Any other files containing API keys or secrets
+
+## ⚠️ CRITICAL SECURITY WARNING
+
+**NEVER commit these files to Git!**
+
+If you accidentally commit sensitive files:
+1. Immediately rotate all exposed API keys
+2. Remove the files from Git history
+3. Notify the security team
+
+## Setup Instructions
+
+1. Download your `google-services.json` from Firebase Console:
+   - Go to Project Settings > Your apps
+   - Download the config file
+   - Place it in `app/google-services.json`
+
+2. The file is already in `.gitignore` but verify:
+   ```bash
+   git status  # Should NOT show google-services.json
+   ```
+
+## Need Help?
+
+See `SECURITY.md` in the root directory for complete security guidelines.
