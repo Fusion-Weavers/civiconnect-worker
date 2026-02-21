@@ -56,17 +56,17 @@ export default function PerformanceScreen() {
             return acc + rate;
         }, 0) / performanceHistory.length;
 
-        if (avgCompletion >= 90) return t('excellent');
-        if (avgCompletion >= 75) return t('good');
-        if (avgCompletion >= 60) return t('satisfactory');
-        return t('needsImprovement');
+        if (avgCompletion >= 90) return t('qualityExcellent');
+        if (avgCompletion >= 75) return t('qualityGood');
+        if (avgCompletion >= 60) return t('qualityAverage');
+        return t('qualityNeedsImprovement');
     };
 
     const getRatingColor = (rating: string) => {
         switch (rating) {
-            case t('excellent'): return 'text-green-600';
-            case t('good'): return 'text-blue-600';
-            case t('satisfactory'): return 'text-yellow-600';
+            case t('qualityExcellent'): return 'text-green-600';
+            case t('qualityGood'): return 'text-blue-600';
+            case t('qualityAverage'): return 'text-yellow-600';
             default: return 'text-red-600';
         }
     };
@@ -120,7 +120,7 @@ export default function PerformanceScreen() {
                                 {getOverallRating()}
                             </Text>
                             <Text className="text-sm text-slate-500 mt-1">
-                                {t('basedOnLast')} {performanceHistory.length} {t('months')}
+                                {t('basedOnLastMonths', { count: performanceHistory.length })}
                             </Text>
                         </View>
 
@@ -156,7 +156,7 @@ export default function PerformanceScreen() {
                 {/* Performance History */}
                 {performanceHistory.length > 0 && (
                     <View className="px-4">
-                        <Text className="text-lg font-bold text-slate-900 mb-3">{t('performanceHistory')}</Text>
+                        <Text className="text-lg font-bold text-slate-900 mb-3">{t('monthlyPerformanceHistory')}</Text>
                         {performanceHistory
                             .filter(metrics => !(
                                 metrics.month === new Date().toLocaleString('default', { month: 'long' }) &&

@@ -152,7 +152,7 @@ export default function TasksScreen() {
             } catch (error) {
                 console.error("❌ Error in tryQueries:", error);
                 setLoading(false);
-                setError("Failed to fetch tasks");
+                setError(t("tasksErrorBody"));
             }
         };
 

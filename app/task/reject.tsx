@@ -205,7 +205,7 @@ export default function TaskRejectionScreen() {
 
                     {/* Rejection Reason */}
                     <View className="bg-white p-5 rounded-2xl shadow-sm mb-6">
-                        <Text className="text-lg font-bold text-slate-900 mb-4">{t('rejectionReason')} *</Text>
+                        <Text className="text-lg font-bold text-slate-900 mb-4">{t('rejectionReasonTitle')} *</Text>
                         <View className="space-y-3">
                             {Object.entries(TASK_REJECTION_REASONS).map(([key, reason]) => (
                                 <TouchableOpacity
@@ -225,7 +225,7 @@ export default function TaskRejectionScreen() {
 
                     {/* Evidence Photos */}
                     <View className="bg-white p-5 rounded-2xl shadow-sm mb-6">
-                        <Text className="text-lg font-bold text-slate-900 mb-4">{t('evidencePhotos')}</Text>
+                        <Text className="text-lg font-bold text-slate-900 mb-4">{t('evidencePhotosTitle')}</Text>
                         <View className="flex-row flex-wrap gap-3 mb-4">
                             {rejectionPhotos.map((uri, index) => (
                                 <View key={index} className="relative">

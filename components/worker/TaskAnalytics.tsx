@@ -26,7 +26,14 @@ const TaskAnalytics: React.FC<TaskAnalyticsProps> = ({
     };
 
     const formatPercentage = (value: number) => {
-        return `${Math.round(value)}%`;
+        return t('percentageValue', { value: Math.round(value) });
+    };
+
+    const getTranslatedMonth = (monthName: string) => {
+        if (!monthName) return '';
+        const lowerMonth = monthName.toLowerCase();
+        const key = `month_${lowerMonth}`; // e.g. month_september
+        return t(key, monthName); // Fallback to original name if key not found
     };
 
     const getQualityColor = (score: number) => {
@@ -83,7 +90,7 @@ const TaskAnalytics: React.FC<TaskAnalyticsProps> = ({
             <View className="mb-4">
                 <View className="flex-row justify-between items-center mb-2">
                     <Text className="text-sm font-medium text-slate-700">{label}</Text>
-                    <Text className="text-sm text-slate-600">{value}/{maxValue}</Text>
+                    <Text className="text-sm text-slate-600">{t('valueOutOfMax', { value, max: maxValue })}</Text>
                 </View>
                 <View className="bg-gray-200 rounded-full h-2">
                     <View
@@ -152,9 +159,8 @@ const TaskAnalytics: React.FC<TaskAnalyticsProps> = ({
                         <View className="flex-row items-center">
                             <Ionicons name="star" size={24} color="#fbbf24" />
                             <Text className={`text-3xl font-bold ml-2 ${getQualityColor(metrics.qualityScore)}`}>
-                                {metrics.qualityScore.toFixed(1)}
+                                {t('scoreOutOfFive', { score: metrics.qualityScore.toFixed(1) })}
                             </Text>
-                            <Text className="text-slate-600 ml-1">/ 5.0</Text>
                         </View>
                         <View className={`px-3 py-1 rounded-full ${getQualityBgColor(metrics.qualityScore)}`}>
                             <Text className={`text-sm font-semibold ${getQualityColor(metrics.qualityScore)}`}>
@@ -199,7 +205,7 @@ const TaskAnalytics: React.FC<TaskAnalyticsProps> = ({
                                 {metrics.monthlyStats.slice(-6).map((month, index) => (
                                     <View key={index} className="bg-gray-50 rounded-lg p-4 min-w-[120px]">
                                         <Text className="text-sm font-semibold text-slate-900 mb-2">
-                                            {month.month}
+                                            {getTranslatedMonth(month.month)}
                                         </Text>
                                         <View className="space-y-2">
                                             <View className="flex-row justify-between">
